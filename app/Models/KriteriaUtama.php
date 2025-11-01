@@ -11,9 +11,6 @@ class KriteriaUtama extends Model
         'bobot_global',
     ];
 
-    /**
-     * Relasi ke subkriteria (jika nanti ada)
-     */
     public function subKriterias()
     {
         return $this->hasMany(SubKriteria::class, 'kriteria_utama_id');

@@ -13,9 +13,6 @@ class SubKriteria extends Model
         'bobot_lokal',
     ];
 
-    /**
-     * Relasi ke kriteria utama
-     */
     public function kriteriaUtama()
     {
         return $this->belongsTo(KriteriaUtama::class, 'kriteria_utama_id');
