@@ -16,6 +16,13 @@ class HasilPerhitungan extends Model
         'skor_akhir_smart',
         'peringkat',
         'status_rekomendasi',
+        'detail_skor',
+        'catatan',
+    ];
+
+    protected $casts = [
+        'skor_akhir_smart' => 'decimal:6',
+        'detail_skor' => 'array',
     ];
 
     public function calonPenerima()

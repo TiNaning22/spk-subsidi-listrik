@@ -10,10 +10,20 @@ class ParameterNilai extends Model
         'sub_kriteria_id',
         'deskripsi',
         'nilai_mentah',
+        'urutan',
+    ];
+
+    protected $casts = [
+        'bobot_global' => 'decimal:4',
     ];
 
     public function subKriteria()
     {
         return $this->belongsTo(SubKriteria::class, 'sub_kriteria_id');
+    }
+
+    public function penilaians()
+    {
+        return $this->hasMany(Penilaian::class, 'parameter_nilai_id');
     }
 }

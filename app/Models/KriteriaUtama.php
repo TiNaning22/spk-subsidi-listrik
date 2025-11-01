@@ -7,8 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 class KriteriaUtama extends Model
 {
     protected $fillable = [
+        'kode_kriteria',
         'nama_kriteria',
         'bobot_global',
+        'tipe',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'bobot_global' => 'decimal:4',
+        'is_active' => 'boolean',
     ];
 
     public function subKriterias()

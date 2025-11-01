@@ -9,12 +9,30 @@ class SubKriteria extends Model
    
     protected $fillable = [
         'kriteria_utama_id',
+        'kode_parameter',
         'nama_parameter',
         'bobot_lokal',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'bobot_lokal' => 'decimal:4',
+        'is_active' => 'boolean',
     ];
 
     public function kriteriaUtama()
     {
         return $this->belongsTo(KriteriaUtama::class, 'kriteria_utama_id');
+    }
+
+    public function parameterNilais()
+    {
+        return $this->hasMany(ParameterNilai::class, 'sub_kriteria_id')
+                    ->orderBy('urutan');
+    }
+
+    public function penilaians()
+    {
+        return $this->hasMany(Penilaian::class, 'sub_kriteria_id');
     }
 }
