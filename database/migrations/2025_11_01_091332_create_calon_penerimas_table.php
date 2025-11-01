@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('calon_penerimas', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('nama_kepala_keluarga');
+            $table->string('no_kk')->unique();
+            $table->string('id_pelanggan_pln')->nullable();
+            $table->text('alamat');
+            $table->enum('status', ['pending', 'dinilai', 'final'])->default('pending');
             $table->timestamps();
         });
     }

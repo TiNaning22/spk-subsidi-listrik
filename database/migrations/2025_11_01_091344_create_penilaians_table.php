@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('penilaians', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('calon_penerima_id')->constrained('calon_penerima')->cascadeOnDelete();
+            $table->foreignId('sub_parameter_nilai_id')->constrained('parameter_nilai')->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });
     }

@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('kriteria_utamas', function (Blueprint $table) {
             $table->id();
+            $table->string('nama_kriteria');
+            $table->float('bobot_global', 5, 2)->comment('Contoh: 0.35 (35%)');
             $table->timestamps();
         });
     }

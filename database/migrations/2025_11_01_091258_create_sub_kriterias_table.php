@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('sub_kriterias', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('kriteria_utama_id')->constrained('kriteria_utama')->cascadeOnDelete();
+            $table->string('nama_parameter');
+            $table->float('bobot_lokal', 5, 2);
             $table->timestamps();
         });
     }
