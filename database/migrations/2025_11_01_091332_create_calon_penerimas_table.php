@@ -18,8 +18,18 @@ return new class extends Migration
             $table->string('no_kk')->unique();
             $table->string('id_pelanggan_pln')->nullable();
             $table->text('alamat');
+            $table->string('rt', 5)->nullable();
+            $table->string('rw', 5)->nullable();
+            $table->string('kelurahan')->nullable();
+            $table->string('kecamatan')->nullable();
+            $table->string('no_hp', 15)->nullable();
+            $table->text('keterangan')->nullable();
             $table->enum('status', ['pending', 'dinilai', 'final'])->default('pending');
             $table->timestamps();
+            $table->softDeletes();
+
+            $table->index('status');
+            $table->index('user_id');
         });
     }
 

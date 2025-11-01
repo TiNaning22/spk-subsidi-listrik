@@ -13,11 +13,17 @@ return new class extends Migration
     {
         Schema::create('hasil_perhitungans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('calon_penerima_id')->unique()->constrained('calon_penerima')->cascadeOnDelete();
+            $table->foreignId('calon_penerima_id')->unique()->constrained('calon_penerimas')->cascadeOnDelete();
             $table->float('skor_akhir_smart', 6, 2);
             $table->integer('peringkat')->nullable();
             $table->enum('status_rekomendasi', ['Layak', 'Tidak Layak'])->default('Tidak Layak');
+            $table->json('detail_skor')->nullable();
+            $table->text('catatan')->nullable();
             $table->timestamps();
+
+            $table->index('skor_akhir_smart');
+            $table->index('peringkat');
+            $table->index('status_rekomendasi');
         });
     }
 

@@ -13,8 +13,11 @@ return new class extends Migration
     {
         Schema::create('kriteria_utamas', function (Blueprint $table) {
             $table->id();
+            $table->string('kode_kriteria', 10)->unique();
             $table->string('nama_kriteria');
             $table->float('bobot_global', 5, 2)->comment('Contoh: 0.35 (35%)');
+            $table->enum('tipe', ['benefit', 'cost'])->default('benefit');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

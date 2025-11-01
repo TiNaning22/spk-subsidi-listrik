@@ -13,10 +13,24 @@ return new class extends Migration
     {
         Schema::create('penilaians', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('calon_penerima_id')->constrained('calon_penerimas')->cascadeOnDelete();
-            $table->foreignId('sub_parameter_nilai_id')->constrained('parameter_nilais')->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('calon_penerima_id')
+                  ->constrained('calon_penerimas')
+                  ->cascadeOnDelete();
+            $table->foreignId('sub_kriteria_id')
+                  ->constrained('sub_kriterias')
+                  ->cascadeOnDelete();
+            $table->foreignId('parameter_nilai_id')
+                  ->constrained('parameter_nilais')
+                  ->cascadeOnDelete();
+            $table->foreignId('user_id')
+                  ->constrained('users')
+                  ->cascadeOnDelete();
+            $table->decimal('nilai_normalisasi', 5, 4)->nullable()->comment('Nilai hasil normalisasi');
+            $table->text('keterangan')->nullable();
             $table->timestamps();
+
+            $table->index('calon_penerima_id');
+            $table->index('user_id');
         });
     }
 

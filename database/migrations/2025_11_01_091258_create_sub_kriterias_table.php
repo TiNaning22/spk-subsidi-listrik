@@ -13,9 +13,13 @@ return new class extends Migration
     {
         Schema::create('sub_kriterias', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('kriteria_utama_id')->constrained('kriteria_utama')->cascadeOnDelete();
+            $table->foreignId('kriteria_utama_id')
+                    ->constrained('kriteria_utamas')
+                    ->cascadeOnDelete();
+            $table->string('kode_parameter', 15)->unique();
             $table->string('nama_parameter');
             $table->float('bobot_lokal', 5, 2);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }
