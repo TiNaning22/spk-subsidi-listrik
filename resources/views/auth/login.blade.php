@@ -77,10 +77,9 @@
                     {{-- Input Password --}}
                     <div>
                         <label for="password" class="sr-only">Password</label>
-                        <input id="password" name="password" type="password" autocomplete="current-password" required
+                        <input id="password" name="password" type="password" required
                                class="w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md
-                               focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-pln-lightblue"
-                               placeholder="Password">
+                               focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-pln-lightblue">
                         <p id="passwordError" class="text-red-600 text-sm mt-1 hidden"></p>
                     </div>
                 </div>
