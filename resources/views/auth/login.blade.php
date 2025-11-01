@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Sistem Verifikasi Subsidi</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -23,6 +24,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #125d72;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body class="bg-pln-yellow min-h-screen flex items-center justify-center">
@@ -47,7 +60,7 @@
                 </p>
             </div>
 
-            <form class="space-y-6" action="" method="POST">
+            <form id="loginForm" class="space-y-6">
                 @csrf
 
                 <div class="space-y-3">
@@ -56,9 +69,9 @@
                         <label for="email" class="sr-only">Alamat Email</label>
                         <input id="email" name="email" type="email" autocomplete="email" required
                                class="w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md
-                               focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-pln-lightblue
-                               @error('email') border-red-500 @enderror"
-                               placeholder="Alamat Email" value="{{ old('email') }}">
+                               focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-pln-lightblue"
+                               placeholder="Alamat Email">
+                        <p id="emailError" class="text-red-600 text-sm mt-1 hidden"></p>
                     </div>
 
                     {{-- Input Password --}}
@@ -66,22 +79,23 @@
                         <label for="password" class="sr-only">Password</label>
                         <input id="password" name="password" type="password" autocomplete="current-password" required
                                class="w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md
-                               focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-pln-lightblue
-                               @error('password') border-red-500 @enderror"
+                               focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-pln-lightblue"
                                placeholder="Password">
+                        <p id="passwordError" class="text-red-600 text-sm mt-1 hidden"></p>
                     </div>
                 </div>
 
                 {{-- Error Message --}}
-                @if ($errors->any())
-                    <div class="text-red-600 text-sm">
-                        <ul class="list-disc pl-5">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+                <div id="errorMessage" class="hidden bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                    <strong class="font-bold">Error!</strong>
+                    <span id="errorText" class="block sm:inline"></span>
+                </div>
+
+                {{-- Success Message --}}
+                <div id="successMessage" class="hidden bg-green-50 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
+                    <strong class="font-bold">Berhasil!</strong>
+                    <span id="successText" class="block sm:inline">Login berhasil, mengarahkan...</span>
+                </div>
 
                 <div class="flex items-center justify-between">
                     <div class="flex items-center">
@@ -92,11 +106,12 @@
                 </div>
 
                 <div>
-                    <button type="submit"
+                    <button type="submit" id="loginButton"
                             class="w-full py-3 px-4 text-sm font-medium rounded-md text-white bg-pln-darkblue
                                    hover:bg-pln-lightblue focus:outline-none focus:ring-2 focus:ring-offset-2
-                                   focus:ring-pln-darkblue transition duration-300">
-                        Masuk
+                                   focus:ring-pln-darkblue transition duration-300 flex items-center justify-center">
+                        <span id="buttonText">Masuk</span>
+                        <div id="buttonSpinner" class="spinner ml-2 hidden"></div>
                     </button>
                 </div>
             </form>
@@ -106,6 +121,117 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Reset error messages
+            document.getElementById('emailError').classList.add('hidden');
+            document.getElementById('passwordError').classList.add('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+
+            // Get form data
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Show loading state
+            const button = document.getElementById('loginButton');
+            const buttonText = document.getElementById('buttonText');
+            const buttonSpinner = document.getElementById('buttonSpinner');
+            
+            button.disabled = true;
+            buttonText.textContent = 'Memproses...';
+            buttonSpinner.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // Save token to localStorage
+                    localStorage.setItem('auth_token', data.data.token);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+
+                    // Show success message
+                    document.getElementById('successMessage').classList.remove('hidden');
+
+                    // Redirect based on role
+                    setTimeout(() => {
+                        if (data.data.user.role === 'admin') {
+                            window.location.href = '/dashboard/index';
+                        } else if (data.data.user.role === 'surveyor') {
+                            window.location.href = '/surveyor/dashboard';
+                        } else {
+                            window.location.href = '/dashboard';
+                        }
+                    }, 1500);
+                } else {
+                    // Handle validation errors
+                    if (data.errors) {
+                        if (data.errors.email) {
+                            const emailError = document.getElementById('emailError');
+                            emailError.textContent = data.errors.email[0];
+                            emailError.classList.remove('hidden');
+                        }
+                        if (data.errors.password) {
+                            const passwordError = document.getElementById('passwordError');
+                            passwordError.textContent = data.errors.password[0];
+                            passwordError.classList.remove('hidden');
+                        }
+                    } else {
+                        // Show general error message
+                        const errorMessage = document.getElementById('errorMessage');
+                        const errorText = document.getElementById('errorText');
+                        errorText.textContent = data.message || 'Login gagal. Silakan coba lagi.';
+                        errorMessage.classList.remove('hidden');
+                    }
+
+                    // Reset button
+                    button.disabled = false;
+                    buttonText.textContent = 'Masuk';
+                    buttonSpinner.classList.add('hidden');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                
+                // Show error message
+                const errorMessage = document.getElementById('errorMessage');
+                const errorText = document.getElementById('errorText');
+                errorText.textContent = 'Terjadi kesalahan. Silakan coba lagi.';
+                errorMessage.classList.remove('hidden');
+
+                // Reset button
+                button.disabled = false;
+                buttonText.textContent = 'Masuk';
+                buttonSpinner.classList.add('hidden');
+            }
+        });
+
+        // Clear error on input
+        document.getElementById('email').addEventListener('input', function() {
+            document.getElementById('emailError').classList.add('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+        });
+
+        document.getElementById('password').addEventListener('input', function() {
+            document.getElementById('passwordError').classList.add('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+        });
+    </script>
 
 </body>
 </html>
