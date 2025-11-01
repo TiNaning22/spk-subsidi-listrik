@@ -13,6 +13,7 @@ class CalonPenerima extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'nama_kepala_keluarga',
         'no_kk',
         'id_pelanggan_pln',
