@@ -10,5 +10,6 @@ Route::middleware('auth:sanctum')->group(function(){
 
     Route::controller(AuthController::class)->group(function() {
         Route::post('/register', 'register');
+        Route::get('/me', 'profile');
     });
 });

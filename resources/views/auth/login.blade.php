@@ -123,113 +123,110 @@
 
     <script>
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        e.preventDefault();
 
-            // Reset error messages
-            document.getElementById('emailError').classList.add('hidden');
-            document.getElementById('passwordError').classList.add('hidden');
-            document.getElementById('errorMessage').classList.add('hidden');
-            document.getElementById('successMessage').classList.add('hidden');
+        // Reset error messages
+        document.getElementById('emailError').classList.add('hidden');
+        document.getElementById('passwordError').classList.add('hidden');
+        document.getElementById('errorMessage').classList.add('hidden');
+        document.getElementById('successMessage').classList.add('hidden');
 
-            // Get form data
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
+        // Get form data
+        const formData = new FormData(this);
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
 
-            // Show loading state
-            const button = document.getElementById('loginButton');
-            const buttonText = document.getElementById('buttonText');
-            const buttonSpinner = document.getElementById('buttonSpinner');
-            
-            button.disabled = true;
-            buttonText.textContent = 'Memproses...';
-            buttonSpinner.classList.remove('hidden');
+        // Show loading state
+        const button = document.getElementById('loginButton');
+        const buttonText = document.getElementById('buttonText');
+        const buttonSpinner = document.getElementById('buttonSpinner');
+        
+        button.disabled = true;
+        buttonText.textContent = 'Memproses...';
+        buttonSpinner.classList.remove('hidden');
 
-            try {
-                const response = await fetch('/api/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    body: JSON.stringify({
-                        email: email,
-                        password: password
-                    })
-                });
+        try {
+            // Gunakan fetch dengan credentials untuk session
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            });
 
-                const data = await response.json();
+            const data = await response.json();
 
-                if (response.ok && data.success) {
-                    // Save token to localStorage
-                    localStorage.setItem('auth_token', data.data.token);
-                    localStorage.setItem('user', JSON.stringify(data.data.user));
+            if (response.ok && data.success) {
+                // Save token to localStorage untuk API calls
+                localStorage.setItem('auth_token', data.data.token);
+                localStorage.setItem('user', JSON.stringify(data.data.user));
 
-                    // Show success message
-                    document.getElementById('successMessage').classList.remove('hidden');
+                // Show success message
+                document.getElementById('successMessage').classList.remove('hidden');
 
-                    // Redirect based on role
-                    setTimeout(() => {
-                        if (data.data.user.role === 'admin') {
-                            window.location.href = '/dashboard/index';
-                        } else if (data.data.user.role === 'surveyor') {
-                            window.location.href = '/surveyor/dashboard';
-                        } else {
-                            window.location.href = '/dashboard';
-                        }
-                    }, 1500);
-                } else {
-                    // Handle validation errors
-                    if (data.errors) {
-                        if (data.errors.email) {
-                            const emailError = document.getElementById('emailError');
-                            emailError.textContent = data.errors.email[0];
-                            emailError.classList.remove('hidden');
-                        }
-                        if (data.errors.password) {
-                            const passwordError = document.getElementById('passwordError');
-                            passwordError.textContent = data.errors.password[0];
-                            passwordError.classList.remove('hidden');
-                        }
-                    } else {
-                        // Show general error message
-                        const errorMessage = document.getElementById('errorMessage');
-                        const errorText = document.getElementById('errorText');
-                        errorText.textContent = data.message || 'Login gagal. Silakan coba lagi.';
-                        errorMessage.classList.remove('hidden');
+                // Redirect based on role - gunakan window.location.replace untuk menghindari history
+                setTimeout(() => {
+                    switch(data.data.user.role) {
+                        case 'admin':
+                            window.location.replace('/dashboard');
+                            break;
+                        case 'surveyor':
+                            window.location.replace('/surveyor/dashboard');
+                            break;
+                        case 'pimpinan':
+                            window.location.replace('/pimpinan/dashboard');
+                            break;
+                        default:
+                            window.location.replace('/dashboard');
                     }
-
-                    // Reset button
-                    button.disabled = false;
-                    buttonText.textContent = 'Masuk';
-                    buttonSpinner.classList.add('hidden');
+                }, 1000);
+            } else {
+                // Handle validation errors
+                if (data.errors) {
+                    if (data.errors.email) {
+                        const emailError = document.getElementById('emailError');
+                        emailError.textContent = data.errors.email[0];
+                        emailError.classList.remove('hidden');
+                    }
+                    if (data.errors.password) {
+                        const passwordError = document.getElementById('passwordError');
+                        passwordError.textContent = data.errors.password[0];
+                        passwordError.classList.remove('hidden');
+                    }
+                } else {
+                    // Show general error message
+                    const errorMessage = document.getElementById('errorMessage');
+                    const errorText = document.getElementById('errorText');
+                    errorText.textContent = data.message || 'Login gagal. Silakan coba lagi.';
+                    errorMessage.classList.remove('hidden');
                 }
-            } catch (error) {
-                console.error('Error:', error);
-                
-                // Show error message
-                const errorMessage = document.getElementById('errorMessage');
-                const errorText = document.getElementById('errorText');
-                errorText.textContent = 'Terjadi kesalahan. Silakan coba lagi.';
-                errorMessage.classList.remove('hidden');
 
                 // Reset button
                 button.disabled = false;
                 buttonText.textContent = 'Masuk';
                 buttonSpinner.classList.add('hidden');
             }
-        });
+        } catch (error) {
+            console.error('Error:', error);
+            
+            // Show error message
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            errorText.textContent = 'Terjadi kesalahan. Silakan coba lagi.';
+            errorMessage.classList.remove('hidden');
 
-        // Clear error on input
-        document.getElementById('email').addEventListener('input', function() {
-            document.getElementById('emailError').classList.add('hidden');
-            document.getElementById('errorMessage').classList.add('hidden');
-        });
-
-        document.getElementById('password').addEventListener('input', function() {
-            document.getElementById('passwordError').classList.add('hidden');
-            document.getElementById('errorMessage').classList.add('hidden');
-        });
+            // Reset button
+            button.disabled = false;
+            buttonText.textContent = 'Masuk';
+            buttonSpinner.classList.add('hidden');
+        }
+    });
     </script>
 
 </body>
