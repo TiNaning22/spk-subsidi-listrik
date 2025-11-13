@@ -80,10 +80,12 @@
                         </a>
 
                         <a href="{{ route('admin.parameter') }}" 
-                        class="flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200
-                                {{ request()->is('admin/subkriteria*') ? 'bg-pln-lightblue/80 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white' }}">
-                            <!-- Lucide: Network/GitBranch Icon -->
-                            <svg class="w-4 h-4 mr-3" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            class="flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200
+                                {{ request()->is('admin/parameter*') ? 'bg-pln-lightblue/80 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white' }}">
+                            <!-- Ikon: Lucide Network / GitBranch -->
+                            <svg class="w-4 h-4 mr-3" xmlns="http://www.w3.org/2000/svg" 
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor" 
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="6" y1="3" x2="6" y2="15"/>
                                 <circle cx="18" cy="6" r="3"/>
                                 <circle cx="6" cy="18" r="3"/>
