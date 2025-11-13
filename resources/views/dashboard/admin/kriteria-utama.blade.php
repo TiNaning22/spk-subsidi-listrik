@@ -218,7 +218,7 @@
                                         <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                                     </svg>
                                 </a>
-                                <button 
+                                 <button 
                                     @click="deleteKriteria({{ $item->id }})"
                                     class="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
                                     title="Hapus">
@@ -252,6 +252,9 @@
 
     {{-- Edit Modal --}}
     @include('partials.admin.kriteria.edit-modal-kriteria-utama')
+
+    {{-- confirm delete modal --}}
+    @include('partials.admin.kriteria.confirm-delete-modal')
 </div>
 
 <script>
@@ -308,10 +311,22 @@ function kriteriaManager() {
         },
 
         deleteKriteria(id) {
-            if (confirm('Apakah Anda yakin ingin menghapus kriteria ini?')) {
-                console.log('Delete ID:', id);
-                alert('Data dengan ID ' + id + ' berhasil dihapus!');
-            }
+            this.deleteId = id;
+            this.showDeleteModal = true;
+            document.body.style.overflow = 'hidden';
+        },
+
+        closeDeleteModal() {
+            this.showDeleteModal = false;
+            this.deleteId = null;
+            document.body.style.overflow = 'auto';
+        },
+
+        confirmDelete() {
+            console.log('Delete ID:', this.deleteId);
+            alert('Data dengan ID ' + this.deleteId + ' berhasil dihapus!');
+            this.closeDeleteModal();
+            window.location.reload();
         }
     }
 }
