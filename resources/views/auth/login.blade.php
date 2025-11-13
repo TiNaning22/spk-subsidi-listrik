@@ -177,10 +177,7 @@
                             window.location.replace('/dashboard');
                             break;
                         case 'surveyor':
-                            window.location.replace('/surveyor/dashboard');
-                            break;
-                        case 'pimpinan':
-                            window.location.replace('/pimpinan/dashboard');
+                            window.location.replace('/dashboard/surveyor');
                             break;
                         default:
                             window.location.replace('/dashboard');

@@ -9,6 +9,11 @@ Route::get('/', function () {
     return view('auth.login');
 })->name('login');
 
-    Route::get('/dashboard', function () {
-        return view('dashboard.index');
-    })->name('dashboard');
+Route::get('/dashboard', function () {
+    return view('dashboard.admin.index');
+})->name('admin.dashboard');
+Route::get('/dashboard/surveyor', function () {
+    return view('dashboard.surveyor.index');
+})->name('surveyor.dashboard');
+
+
