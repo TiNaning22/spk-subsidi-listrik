@@ -9,7 +9,7 @@
             <h1 class="text-3xl font-bold text-gray-800">Tambah Kriteria Utama</h1>
             <p class="text-gray-500 mt-2">Tambahkan kriteria penilaian baru untuk sistem</p>
         </div>
-        <a href="{{ url('/admin/kriteria') }}" class="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
+        <a href="{{ route('admin.kriteria') }}" class="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
             <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="12 5 19 12 12 19"></polyline>

@@ -86,13 +86,13 @@
                         type="number" 
                         id="nilai_mentah" 
                         name="nilai_mentah" 
-                        placeholder="1-100" 
+                        placeholder="1-5" 
                         min="0"
                         max="255"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
                         required
                     />
-                    <p class="text-xs text-gray-500 mt-1">Nilai numerik untuk perhitungan (0-255)</p>
+                    <p class="text-xs text-gray-500 mt-1">Nilai numerik untuk perhitungan (0-5)</p>
                 </div>
 
                 {{-- Urutan --}}
