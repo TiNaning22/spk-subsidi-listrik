@@ -18,14 +18,14 @@ Route::get('/dashboard/surveyor', function () {
 })->name('surveyor.dashboard');
 
 Route::get('/tambah-kriteria', function () {
-    return view('dashboard.admin.tambah-kriteria');
+    return view('dashboard.admin.create.tambah-kriteria');
 })->name('admin.kriteria');
 
 Route::get('/tambah-sub-kriteria', function () {
-    return view('dashboard.admin.tambah-sub-kriteria');
+    return view('dashboard.admin.create.tambah-sub-kriteria');
 })->name('admin.sub-kriteria');
 
 Route::get('/tambah-parameter', function () {
-    return view('dashboard.admin.tambah-parameter');
+    return view('dashboard.admin.create.tambah-parameter');
 })->name('admin.parameter');
 
