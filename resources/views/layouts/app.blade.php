@@ -64,52 +64,26 @@
                     <a href="" 
                        class="flex items-center px-4 py-2 mt-2 text-sm font-medium rounded-lg mx-2 transition-colors duration-200
                               {{ request()->is('admin/dashboard*') ? 'nav-link-active' : 'nav-link-default' }}">
-                        <span class="w-6 h-6 mr-3"> 🏠 </span>
+                        <span class="w-6 h-6 mr-3"></span>
                         Dashboard
                     </a>
                     <a href="" 
                        class="flex items-center px-4 py-2 mt-2 text-sm font-medium rounded-lg mx-2 transition-colors duration-200
                               {{ request()->is('admin/kriteria*') ? 'nav-link-active' : 'nav-link-default' }}">
-                        <span class="w-6 h-6 mr-3"> ⚙️ </span>
+                        <span class="w-6 h-6 mr-3"></span>
                         Manajemen Kriteria
                     </a>
                     <a href="" 
                        class="flex items-center px-4 py-2 mt-2 text-sm font-medium rounded-lg mx-2 transition-colors duration-200
                               {{ request()->is('admin/perhitungan*') ? 'nav-link-active' : 'nav-link-default' }}">
-                        <span class="w-6 h-6 mr-3"> 🧮 </span>
+                        <span class="w-6 h-6 mr-3"></span>
                         Proses Perhitungan
                     </a>
                     <a href="" 
                        class="flex items-center px-4 py-2 mt-2 text-sm font-medium rounded-lg mx-2 transition-colors duration-200
                               {{ request()->is('admin/users*') ? 'nav-link-active' : 'nav-link-default' }}">
-                        <span class="w-6 h-6 mr-3"> 👥 </span>
+                        <span class="w-6 h-6 mr-3"></span>
                         Manajemen Pengguna
-                    </a>
-
-                @elseif(Auth::user()->role == 'surveyor')
-                    {{-- === NAVIGASI SURVEYOR === --}}
-                    <h3 class="px-4 py-2 text-xs text-gray-500 uppercase tracking-wider">Surveyor Panel</h3>
-                    <a href="" 
-                       class="flex items-center px-4 py-2 mt-2 text-sm font-medium rounded-lg mx-2 transition-colors duration-200
-                              {{ request()->is('surveyor/dashboard*') ? 'nav-link-active' : 'nav-link-default' }}">
-                        <span class="w-6 h-6 mr-3"> 🏠 </span>
-                        Dashboard
-                    </a>
-                    <a href="" 
-                       class="flex items-center px-4 py-2 mt-2 text-sm font-medium rounded-lg mx-2 transition-colors duration-200
-                              {{ request()->is('surveyor/calon-penerima*') ? 'nav-link-active' : 'nav-link-default' }}">
-                        <span class="w-6 h-6 mr-3"> 📝 </span>
-                        Data Calon Penerima
-                    </a>
-
-                @elseif(Auth::user()->role == 'pimpinan')
-                    {{-- === NAVIGASI PIMPINAN === --}}
-                    <h3 class="px-4 py-2 text-xs text-gray-500 uppercase tracking-wider">Pimpinan Panel</h3>
-                    <a href="" 
-                       class="flex items-center px-4 py-2 mt-2 text-sm font-medium rounded-lg mx-2 transition-colors duration-200
-                              {{ request()->is('pimpinan/dashboard*') ? 'nav-link-active' : 'nav-link-default' }}">
-                        <span class="w-6 h-6 mr-3"> 🏠 </span>
-                        Dashboard
                     </a>
                     <a href="" 
                        class="flex items-center px-4 py-2 mt-2 text-sm font-medium rounded-lg mx-2 transition-colors duration-200
@@ -117,6 +91,21 @@
                         <span class="w-6 h-6 mr-3"> 📊 </span>
                         Laporan Hasil Akhir
                     </a>
+
+                @elseif(Auth::user()->role == 'surveyor')
+                    <h3 class="px-4 py-2 text-xs text-gray-500 uppercase tracking-wider">Surveyor Panel</h3>
+                    <a href="" 
+                       class="flex items-center px-4 py-2 mt-2 text-sm font-medium rounded-lg mx-2 transition-colors duration-200
+                              {{ request()->is('surveyor/dashboard*') ? 'nav-link-active' : 'nav-link-default' }}">
+                        <span class="w-6 h-6 mr-3"></span>
+                        Dashboard
+                    </a>
+                    <a href="" 
+                       class="flex items-center px-4 py-2 mt-2 text-sm font-medium rounded-lg mx-2 transition-colors duration-200
+                              {{ request()->is('surveyor/calon-penerima*') ? 'nav-link-active' : 'nav-link-default' }}">
+                        <span class="w-6 h-6 mr-3"></span>
+                        Data Calon Penerima
+                    </a>                  
                 @endif
 
 
