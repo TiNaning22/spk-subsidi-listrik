@@ -25,3 +25,7 @@ Route::get('/tambah-sub-kriteria', function () {
     return view('dashboard.admin.tambah-sub-kriteria');
 })->name('admin.sub-kriteria');
 
+Route::get('/tambah-parameter', function () {
+    return view('dashboard.admin.tambah-parameter');
+})->name('admin.parameter');
+

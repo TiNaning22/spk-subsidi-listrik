@@ -7,7 +7,7 @@
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-3xl font-bold text-gray-800">Tambah Sub Kriteria</h1>
-            <p class="text-gray-500 mt-2">Tambahkan parameter detail untuk kriteria penilaian</p>
+            <p class="text-gray-500 mt-2">Tambahkan parameter dari kriteria penilaian utama</p>
         </div>
         <a href="{{ url('/admin/sub-kriteria') }}" class="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
             <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -25,7 +25,7 @@
             title="Panduan Pengisian" 
             dismissible="true"
             x-show="showAlert">
-            Sub kriteria adalah detail dari kriteria utama. Kode parameter harus unik, dan bobot lokal harus bernilai antara 0 dan 1. Pastikan untuk memilih kriteria utama terlebih dahulu.
+            Sub kriteria adalah parameter/indikator dari kriteria utama. Kode sub kriteria harus unik, dan bobot lokal harus bernilai antara 0 dan 1. Pastikan untuk memilih kriteria utama terlebih dahulu.
         </x-alert>
     </div>
 
@@ -59,36 +59,36 @@
 
             {{-- Form Row 1: Kode Parameter dan Nama Parameter --}}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {{-- Kode Parameter --}}
+                {{-- Kode Sub Kriteria --}}
                 <div>
-                    <label for="kode_parameter" class="block text-sm font-semibold text-gray-700 mb-2">
-                        Kode Parameter <span class="text-red-500">*</span>
+                    <label for="kode_sub_kriteria" class="block text-sm font-semibold text-gray-700 mb-2">
+                        Kode Sub Kriteria <span class="text-red-500">*</span>
                     </label>
                     <input 
                         type="text" 
-                        id="kode_parameter" 
-                        name="kode_parameter" 
-                        placeholder="Contoh: P001, P002" 
+                        id="kode_sub_kriteria" 
+                        name="kode_sub_kriteria" 
+                        placeholder="Contoh: SK001, SK002" 
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
                         required
                     />
-                    <p class="text-xs text-gray-500 mt-1">Kode unik untuk identifikasi parameter</p>
+                    <p class="text-xs text-gray-500 mt-1">Kode unik untuk identifikasi sub kriteria</p>
                 </div>
 
-                {{-- Nama Parameter --}}
+                {{-- Nama Sub Kriteria --}}
                 <div>
-                    <label for="nama_parameter" class="block text-sm font-semibold text-gray-700 mb-2">
-                        Nama Parameter <span class="text-red-500">*</span>
+                    <label for="nama_sub_kriteria" class="block text-sm font-semibold text-gray-700 mb-2">
+                        Nama Sub Kriteria <span class="text-red-500">*</span>
                     </label>
                     <input 
                         type="text" 
-                        id="nama_parameter" 
-                        name="nama_parameter" 
-                        placeholder="Contoh: Penghasilan < 1 Juta, Tanggungan 4-5 Orang" 
+                        id="nama_sub_kriteria" 
+                        name="nama_sub_kriteria" 
+                        placeholder="Contoh: Penghasilan Sangat Rendah, Tanggungan Besar" 
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
                         required
                     />
-                    <p class="text-xs text-gray-500 mt-1">Nama deskriptif parameter detail</p>
+                    <p class="text-xs text-gray-500 mt-1">Nama deskriptif sub kriteria/parameter</p>
                 </div>
             </div>
 
@@ -124,9 +124,9 @@
                         checked
                         class="w-4 h-4 text-pln-lightblue rounded focus:ring-2 focus:ring-pln-lightblue cursor-pointer"
                     />
-                    <span class="text-sm font-medium text-gray-700">Parameter Aktif</span>
+                    <span class="text-sm font-medium text-gray-700">Sub Kriteria Aktif</span>
                 </label>
-                <p class="text-xs text-gray-500 mt-1 ml-7">Centang jika parameter ini akan digunakan dalam penilaian</p>
+                <p class="text-xs text-gray-500 mt-1 ml-7">Centang jika sub kriteria ini akan digunakan dalam penilaian</p>
             </div>
 
             {{-- Divider --}}
@@ -146,7 +146,7 @@
                         <ul class="space-y-2 text-sm text-gray-700">
                             <li class="flex items-start gap-2">
                                 <span class="text-pln-lightblue font-bold">•</span>
-                                <span>Sub kriteria detail dari kriteria utama</span>
+                                <span>Sub kriteria adalah parameter/indikator dari kriteria utama</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="text-pln-lightblue font-bold">•</span>
@@ -154,7 +154,7 @@
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="text-pln-lightblue font-bold">•</span>
-                                <span>Kode parameter harus unik di seluruh sistem</span>
+                                <span>Kode sub kriteria harus unik di seluruh sistem</span>
                             </li>
                         </ul>
                     </div>
@@ -169,9 +169,9 @@
                         </h4>
                         <div class="space-y-2 text-xs text-gray-700">
                             <p><span class="font-semibold">Kriteria:</span> K001 - Penghasilan</p>
-                            <p><span class="font-semibold">Sub 1:</span> P001 - Penghasilan &lt; 1 Juta (0.4)</p>
-                            <p><span class="font-semibold">Sub 2:</span> P002 - Penghasilan 1-2 Juta (0.3)</p>
-                            <p><span class="font-semibold">Sub 3:</span> P003 - Penghasilan &gt; 2 Juta (0.3)</p>
+                            <p><span class="font-semibold">Sub 1:</span> SK001 - Penghasilan Sangat Rendah (0.4)</p>
+                            <p><span class="font-semibold">Sub 2:</span> SK002 - Penghasilan Rendah (0.3)</p>
+                            <p><span class="font-semibold">Sub 3:</span> SK003 - Penghasilan Cukup (0.3)</p>
                         </div>
                     </div>
                 </div>
@@ -188,7 +188,7 @@
                         <polyline points="17 21 17 13 7 13 7 21"></polyline>
                         <polyline points="7 3 7 8 15 8"></polyline>
                     </svg>
-                    Simpan Parameter
+                    Simpan Sub Kriteria
                 </button>
                 <a 
                     href="{{ url('/admin/sub-kriteria') }}" 
