@@ -66,7 +66,7 @@
                             Kriteria Utama
                         </a>
                         
-                        <a href=""{{ route('admin.sub-kriteria') }}" 
+                        <a href="{{ route('admin.sub-kriteria') }}" 
                         class="flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200
                                 {{ request()->is('admin/subkriteria*') ? 'bg-pln-lightblue/80 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white' }}">
                             <!-- Lucide: Network/GitBranch Icon -->

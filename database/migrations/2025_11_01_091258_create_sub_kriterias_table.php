@@ -16,8 +16,8 @@ return new class extends Migration
             $table->foreignId('kriteria_utama_id')
                     ->constrained('kriteria_utamas')
                     ->cascadeOnDelete();
-            $table->string('kode_parameter', 15)->unique();
-            $table->string('nama_parameter');
+            $table->string('kode_sub_kriteria', 15)->unique();
+            $table->string('nama_sub_kriteria', 100);
             $table->float('bobot_lokal', 5, 2);
             $table->boolean('is_active')->default(true);
             $table->timestamps();

@@ -13,13 +13,16 @@ return new class extends Migration
     {
         Schema::create('parameter_nilais', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('sub_kriteria_id')->constrained('sub_kriterias')->cascadeOnDelete();
+            $table->foreignId('sub_kriteria_id')
+                ->constrained('sub_kriterias')
+                ->cascadeOnDelete();
             $table->string('deskripsi');
             $table->unsignedTinyInteger('nilai_mentah');
-            $table->unsignedTinyInteger('urutan')->default(0)->nullable();
+            $table->unsignedTinyInteger('urutan')->default(0);
             $table->timestamps();
 
             $table->index(['sub_kriteria_id', 'urutan']);
+
         });
     }
 
