@@ -251,7 +251,7 @@
     </div>
 
     {{-- Edit Modal --}}
-    @include('partials.admin.edit-modal-kriteria-utama')
+    @include('partials.admin.kriteria.edit-modal-kriteria-utama')
 </div>
 
 <script>
