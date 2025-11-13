@@ -145,51 +145,28 @@
         </x-stats-card>
     </div>
 
-    {{-- Filters & Search Card --}}
-    <div class="bg-white rounded-lg shadow-md p-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {{-- Search --}}
-            <div class="md:col-span-2">
-                <label for="search" class="block text-sm font-semibold text-gray-700 mb-2">Cari Sub Kriteria</label>
-                <div class="relative">
-                    <input 
-                        type="text" 
-                        id="search" 
-                        placeholder="Cari berdasarkan kode atau nama..." 
-                        class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent"
-                        x-model="searchQuery"
-                    />
-                    <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                </div>
-            </div>
-
-            {{-- Filter by Kriteria --}}
-            <div>
-                <label for="filter_kriteria" class="block text-sm font-semibold text-gray-700 mb-2">Filter Kriteria Utama</label>
-                <select 
-                    id="filter_kriteria" 
-                    x-model="filterKriteria"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent"
-                >
-                    <option value="">Semua Kriteria</option>
-                    <option value="1">K001 - Penghasilan Keluarga</option>
-                    <option value="2">K002 - Tanggungan Keluarga</option>
-                    <option value="3">K003 - Kondisi Rumah</option>
-                    <option value="4">K004 - Status Pekerjaan</option>
-                    <option value="5">K005 - Kepemilikan Aset</option>
-                </select>
-            </div>
-        </div>
-    </div>
-
     {{-- Table Card --}}
     <div class="bg-white rounded-lg shadow-md overflow-hidden">
         <div class="p-6 border-b border-gray-200">
             <div class="flex items-center justify-between">
                 <h2 class="text-xl font-semibold text-gray-800">Daftar Sub Kriteria</h2>
+                <div class="flex items-center gap-4">
+                    <select 
+                        class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent"
+                        x-model="filterSubKriteria"
+                    >
+                        <option value="">Semua Kriteria</option>
+                        <option value="1">K001 - Kondisi Rumah</option>
+                        <option value="2">K002 - Profil Sosio Ekonomi</option>
+                        <option value="3">K003 - Demografi</option>
+                    </select>
+                    <input 
+                        type="text" 
+                        placeholder="Cari sub kriteria..." 
+                        class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent"
+                        x-model="searchQuery"
+                    />
+                </div>
             </div>
         </div>
 

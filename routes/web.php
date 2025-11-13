@@ -33,7 +33,18 @@ Route::get('/tambah-sub-kriteria', function () {
     return view('dashboard.admin.create.tambah-sub-kriteria');
 })->name('admin.tambah.sub-kriteria');
 
+Route::get('/parameter', function () {
+    return view('dashboard.admin.parameter');
+})->name('admin.parameter');
+
 Route::get('/tambah-parameter', function () {
     return view('dashboard.admin.create.tambah-parameter');
-})->name('admin.parameter');
+})->name('admin.tambah-parameter');
+
+Route::get('/user', function () {
+    return view('dashboard.admin.user');
+})->name('admin.user');
+Route::get('/tambah-user', function () {
+    return view('dashboard.admin.create.tambah-user');
+})->name('admin.tambah-user');
 
