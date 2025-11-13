@@ -134,8 +134,6 @@
         <div class="flex-1 flex flex-col overflow-hidden">
             
             <header class="flex items-center justify-between h-16 py-4 px-6 bg-white border-b border-gray-200 shadow-sm">
-                
-                {{-- Hamburger Menu (Mobile) --}}
                 <div class="flex items-center">
                     <button 
                         @click.stop="sidebarOpen = !sidebarOpen" 
@@ -144,14 +142,11 @@
                             <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                         </svg>
                     </button>
-
-                    {{-- Judul Halaman Dinamis --}}
                     <h1 class="text-2xl font-semibold text-gray-700 ml-2">
                         @yield('title', 'Dashboard')
                     </h1>
                 </div>
-
-                {{-- User Menu Dropdown --}}
+                
                 <div class="flex items-center" x-data="{ userMenuOpen: false }">
                     <button @click="userMenuOpen = !userMenuOpen" class="flex items-center focus:outline-none">
                         <span class="mr-2 text-sm font-medium text-gray-700">{{ Auth::user()->name }}</span>
