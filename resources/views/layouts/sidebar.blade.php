@@ -34,14 +34,52 @@
                     Dashboard
                 </a>
 
-                <a href="" 
-                   class="flex items-center px-4 py-2.5 mt-2 text-sm font-medium rounded-lg mx-1 transition-all duration-200
-                          {{ request()->is('admin/kriteria*') ? 'bg-pln-lightblue text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
-                    <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"></path>
-                    </svg>
-                    Manajemen Kriteria
-                </a>
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('kriteriaSubmenu')" 
+                            class="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium rounded-lg mx-1 transition-all duration-200
+                                {{ request()->is('admin/kriteria*') || request()->is('admin/subkriteria*') ? 'bg-pln-lightblue text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/>
+                            </svg>
+                            Manajemen Kriteria
+                        </div>
+                        <svg id="kriteriaSubmenuIcon" class="w-4 h-4 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                    </button>
+                    
+                    <!-- Submenu -->
+                    <div id="kriteriaSubmenu" class="ml-4 mt-1 space-y-1 {{ request()->is('admin/kriteria*') || request()->is('admin/subkriteria*') ? '' : 'hidden' }}">
+                        <a href="{{ route('admin.kriteria') }}" 
+                        class="flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200
+                                {{ request()->is('admin/kriteria*') && !request()->is('admin/kriteria/sub*') ? 'bg-pln-lightblue/80 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white' }}">
+                            <!-- Lucide: List Icon -->
+                            <svg class="w-4 h-4 mr-3" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="8" y1="6" x2="21" y2="6"/>
+                                <line x1="8" y1="12" x2="21" y2="12"/>
+                                <line x1="8" y1="18" x2="21" y2="18"/>
+                                <line x1="3" y1="6" x2="3.01" y2="6"/>
+                                <line x1="3" y1="12" x2="3.01" y2="12"/>
+                                <line x1="3" y1="18" x2="3.01" y2="18"/>
+                            </svg>
+                            Kriteria Utama
+                        </a>
+                        
+                        <a href=""{{ route('admin.sub-kriteria') }}" 
+                        class="flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200
+                                {{ request()->is('admin/subkriteria*') ? 'bg-pln-lightblue/80 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white' }}">
+                            <!-- Lucide: Network/GitBranch Icon -->
+                            <svg class="w-4 h-4 mr-3" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="6" y1="3" x2="6" y2="15"/>
+                                <circle cx="18" cy="6" r="3"/>
+                                <circle cx="6" cy="18" r="3"/>
+                                <path d="M18 9a9 9 0 0 1-9 9"/>
+                            </svg>
+                            Sub Kriteria
+                        </a>
+                    </div>
+                </div>
 
                 <a href="" 
                    class="flex items-center px-4 py-2.5 mt-2 text-sm font-medium rounded-lg mx-1 transition-all duration-200
@@ -137,3 +175,18 @@
     :class="{'block': sidebarOpen, 'hidden': !sidebarOpen}"
     @click="sidebarOpen = false">
 </div>
+
+<script>
+function toggleSubmenu(id) {
+    const submenu = document.getElementById(id);
+    const icon = document.getElementById(id + 'Icon');
+    
+    if (submenu.classList.contains('hidden')) {
+        submenu.classList.remove('hidden');
+        icon.style.transform = 'rotate(180deg)';
+    } else {
+        submenu.classList.add('hidden');
+        icon.style.transform = 'rotate(0deg)';
+    }
+}
+</script>

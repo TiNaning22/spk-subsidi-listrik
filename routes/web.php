@@ -12,8 +12,16 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     return view('dashboard.admin.index');
 })->name('admin.dashboard');
+
 Route::get('/dashboard/surveyor', function () {
     return view('dashboard.surveyor.index');
 })->name('surveyor.dashboard');
 
+Route::get('/tambah-kriteria', function () {
+    return view('dashboard.admin.tambah-kriteria');
+})->name('admin.kriteria');
+
+Route::get('/tambah-sub-kriteria', function () {
+    return view('dashboard.admin.tambah-sub-kriteria');
+})->name('admin.sub-kriteria');
 
