@@ -104,51 +104,112 @@
                     </div>
                 </div>
 
-                {{-- Pie Chart with Alpine.js --}}
-                <div x-data="pieChartData()" class="space-y-4">
-                    <div class="flex justify-center items-center h-64 relative">
-                        {{-- SVG Pie Chart --}}
-                        <svg class="w-full h-full" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="40" fill="none" stroke="#e0f2fe" stroke-width="2"></circle>
+                {{-- Modern Pie Chart --}}
+                <div class="space-y-6">
+                    <div class="flex justify-center items-center h-80 relative">
+                        {{-- SVG Donut Chart with Animation --}}
+                        <svg class="w-80 h-80 transform -rotate-90" viewBox="0 0 200 200">
+                            {{-- Background Track --}}
+                            <circle cx="100" cy="100" r="70" 
+                                    fill="none" 
+                                    stroke="#f3f4f6" 
+                                    stroke-width="28"
+                                    class="drop-shadow-sm">
+                            </circle>
                             
-                            {{-- Layak Segment --}}
-                            <path d="M 50,50 L 50,10 A 40,40 0 0,1 83.64,20.36" fill="#14a2ba" opacity="0.9"></path>
+                            {{-- Layak Segment (70.2%) --}}
+                            <circle cx="100" cy="100" r="70" 
+                                    fill="none" 
+                                    stroke="#14a2ba" 
+                                    stroke-width="28"
+                                    stroke-dasharray="309.6 440"
+                                    stroke-dashoffset="0"
+                                    class="transition-all duration-500 hover:stroke-width-32 cursor-pointer drop-shadow-lg chart-segment"
+                                    data-label="Layak"
+                                    data-value="342"
+                                    data-percentage="70.2%"
+                                    stroke-linecap="round">
+                            </circle>
                             
-                            {{-- Menunggu Segment --}}
-                            <path d="M 83.64,20.36 A 40,40 0 0,1 50,90" fill="#f59e0b" opacity="0.9"></path>
+                            {{-- Menunggu Segment (20.1%) --}}
+                            <circle cx="100" cy="100" r="70" 
+                                    fill="none" 
+                                    stroke="#f59e0b" 
+                                    stroke-width="28"
+                                    stroke-dasharray="88.4 440"
+                                    stroke-dashoffset="-309.6"
+                                    class="transition-all duration-500 hover:stroke-width-32 cursor-pointer drop-shadow-lg chart-segment"
+                                    data-label="Menunggu"
+                                    data-value="98"
+                                    data-percentage="20.1%"
+                                    stroke-linecap="round">
+                            </circle>
                             
-                            {{-- Tidak Layak Segment --}}
-                            <path d="M 50,90 A 40,40 0 0,1 50,10" fill="#ef4444" opacity="0.9"></path>
+                            {{-- Tidak Layak Segment (9.7%) --}}
+                            <circle cx="100" cy="100" r="70" 
+                                    fill="none" 
+                                    stroke="#ef4444" 
+                                    stroke-width="28"
+                                    stroke-dasharray="42.6 440"
+                                    stroke-dashoffset="-398"
+                                    class="transition-all duration-500 hover:stroke-width-32 cursor-pointer drop-shadow-lg chart-segment"
+                                    data-label="Tidak Layak"
+                                    data-value="47"
+                                    data-percentage="9.7%"
+                                    stroke-linecap="round">
+                            </circle>
                         </svg>
 
-                        {{-- Center Text --}}
-                        <div class="absolute inset-0 flex flex-col items-center justify-center">
-                            <p class="text-3xl font-bold text-gray-800">487</p>
-                            <p class="text-sm text-gray-500">Total Data</p>
+                        {{-- Center Content with Glassmorphism --}}
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <div class="text-center bg-white/80 backdrop-blur-sm rounded-full p-8 shadow-inner">
+                                <p class="text-5xl font-bold text-gray-800 mb-1" id="chartCenterValue">487</p>
+                                <p class="text-sm text-gray-500 font-medium" id="chartCenterLabel">Total Data</p>
+                            </div>
                         </div>
                     </div>
 
-                    {{-- Legend --}}
-                    <div class="grid grid-cols-3 gap-4 pt-4 border-t">
-                        <div class="flex items-center gap-2">
-                            <div class="w-3 h-3 bg-pln-lightblue rounded-full"></div>
-                            <div>
-                                <p class="text-xs font-semibold text-gray-800">Layak</p>
-                                <p class="text-xs text-gray-500">70.2%</p>
+                    {{-- Modern Legend with Stats Cards --}}
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-gradient-to-br from-cyan-50 to-cyan-100/50 rounded-xl p-4 border border-cyan-200 hover:shadow-md transition-all duration-300 cursor-pointer legend-card" data-segment="0">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-4 h-4 bg-gradient-to-br from-pln-lightblue to-cyan-600 rounded-full shadow-sm"></div>
+                                <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Layak</p>
+                            </div>
+                            <p class="text-2xl font-bold text-gray-900 mb-1">342</p>
+                            <div class="flex items-center gap-2">
+                                <div class="flex-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-pln-lightblue to-cyan-600 h-full rounded-full" style="width: 70.2%"></div>
+                                </div>
+                                <span class="text-xs font-semibold text-gray-600">70.2%</span>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <div class="w-3 h-3 bg-amber-400 rounded-full"></div>
-                            <div>
-                                <p class="text-xs font-semibold text-gray-800">Menunggu</p>
-                                <p class="text-xs text-gray-500">20.1%</p>
+                        
+                        <div class="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl p-4 border border-amber-200 hover:shadow-md transition-all duration-300 cursor-pointer legend-card" data-segment="1">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-4 h-4 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full shadow-sm"></div>
+                                <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Menunggu</p>
+                            </div>
+                            <p class="text-2xl font-bold text-gray-900 mb-1">98</p>
+                            <div class="flex items-center gap-2">
+                                <div class="flex-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-amber-400 to-amber-600 h-full rounded-full" style="width: 20.1%"></div>
+                                </div>
+                                <span class="text-xs font-semibold text-gray-600">20.1%</span>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <div class="w-3 h-3 bg-red-500 rounded-full"></div>
-                            <div>
-                                <p class="text-xs font-semibold text-gray-800">Tidak Layak</p>
-                                <p class="text-xs text-gray-500">9.7%</p>
+                        
+                        <div class="bg-gradient-to-br from-red-50 to-red-100/50 rounded-xl p-4 border border-red-200 hover:shadow-md transition-all duration-300 cursor-pointer legend-card" data-segment="2">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-4 h-4 bg-gradient-to-br from-red-500 to-red-600 rounded-full shadow-sm"></div>
+                                <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Tidak Layak</p>
+                            </div>
+                            <p class="text-2xl font-bold text-gray-900 mb-1">47</p>
+                            <div class="flex items-center gap-2">
+                                <div class="flex-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-red-500 to-red-600 h-full rounded-full" style="width: 9.7%"></div>
+                                </div>
+                                <span class="text-xs font-semibold text-gray-600">9.7%</span>
                             </div>
                         </div>
                     </div>
@@ -318,16 +379,78 @@
     </div>
 </div>
 
-<script>
-    function pieChartData() {
-        return {
-            segments: [
-                { label: 'Layak', percentage: 70.2, value: 342, color: '#14a2ba' },
-                { label: 'Menunggu', percentage: 20.1, value: 98, color: '#f59e0b' },
-                { label: 'Tidak Layak', percentage: 9.7, value: 47, color: '#ef4444' }
-            ]
+<style>
+    @keyframes chartGrow {
+        from {
+            stroke-dashoffset: 440;
         }
     }
+    
+    .chart-segment {
+        animation: chartGrow 1s ease-out;
+    }
+    
+    .legend-card:hover {
+        transform: translateY(-2px);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const segments = document.querySelectorAll('.chart-segment');
+        const centerValue = document.getElementById('chartCenterValue');
+        const centerLabel = document.getElementById('chartCenterLabel');
+        const legendCards = document.querySelectorAll('.legend-card');
+        
+        // Chart segment hover effect
+        segments.forEach((segment, index) => {
+            segment.addEventListener('mouseenter', function() {
+                const label = this.getAttribute('data-label');
+                const value = this.getAttribute('data-value');
+                const percentage = this.getAttribute('data-percentage');
+                
+                centerValue.textContent = value;
+                centerLabel.textContent = label + ' - ' + percentage;
+                
+                // Highlight corresponding legend
+                legendCards[index].style.transform = 'translateY(-4px) scale(1.02)';
+                legendCards[index].style.boxShadow = '0 10px 25px rgba(0,0,0,0.15)';
+            });
+            
+            segment.addEventListener('mouseleave', function() {
+                centerValue.textContent = '487';
+                centerLabel.textContent = 'Total Data';
+                
+                // Reset legend
+                legendCards[index].style.transform = '';
+                legendCards[index].style.boxShadow = '';
+            });
+        });
+        
+        // Legend card hover effect
+        legendCards.forEach((card, index) => {
+            card.addEventListener('mouseenter', function() {
+                const segment = segments[index];
+                const label = segment.getAttribute('data-label');
+                const value = segment.getAttribute('data-value');
+                const percentage = segment.getAttribute('data-percentage');
+                
+                centerValue.textContent = value;
+                centerLabel.textContent = label + ' - ' + percentage;
+                
+                // Highlight segment
+                segment.style.filter = 'brightness(1.1) drop-shadow(0 0 8px currentColor)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                centerValue.textContent = '487';
+                centerLabel.textContent = 'Total Data';
+                
+                // Reset segment
+                segments[index].style.filter = '';
+            });
+        });
+    });
 </script>
 
 @endsection

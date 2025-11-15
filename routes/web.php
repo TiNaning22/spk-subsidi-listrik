@@ -50,5 +50,15 @@ Route::get('/tambah-user', function () {
 
 Route::get('/hasil-perhitungan', function () {
     return view('dashboard.admin.laporan.hasil-perhitungan');
-})->name('admin.hasil-perhitungan');
+})->name('laporan.hasil-perhitungan');
+
+Route::get('/calon-penerima', function () {
+    return view('dashboard.surveyor.calon-penerima');
+})->name('surveyor.calon-penerima');
+
+Route::get('/tambah-calon-penerima', function () {
+    return view('dashboard.surveyor.tambah-calon-penerima');
+})->name('surveyor.tambah-calon-penerima');
+
+
 
