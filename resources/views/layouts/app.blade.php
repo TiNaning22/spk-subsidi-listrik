@@ -84,7 +84,7 @@
             const token = localStorage.getItem('auth_token');
 
             if (token) {
-                console.log('Auth token ditemukan:', token);
+                // console.log('Auth token ditemukan:', token);
 
                 // Tambahkan token ke header semua request AJAX (jika kamu pakai fetch)
                 window.defaultHeaders = {

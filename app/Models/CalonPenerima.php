@@ -28,12 +28,19 @@ class CalonPenerima extends Model
     ];
 
     protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function surveyor()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     /**
@@ -47,5 +54,58 @@ class CalonPenerima extends Model
     public function penilaians()
     {
         return $this->hasMany(Penilaian::class, 'calon_penerima_id');
+    }
+
+    public function scopeStatus($query, $status)
+    {
+        return $query->where('status', $status);
+    }
+
+    public function scopePending($query)
+    {
+        return $query->where('status', 'pending');
+    }
+
+    public function scopeDinilai($query)
+    {
+        return $query->where('status', 'dinilai');
+    }
+
+    public function scopeFinal($query)
+    {
+        return $query->where('status', 'final');
+    }
+
+    public function getAlamatLengkapAttribute()
+    {
+        $alamat = $this->alamat;
+        
+        if ($this->rt) {
+            $alamat .= ", RT {$this->rt}";
+        }
+        
+        if ($this->rw) {
+            $alamat .= "/RW {$this->rw}";
+        }
+        
+        if ($this->kelurahan) {
+            $alamat .= ", Kel. {$this->kelurahan}";
+        }
+        
+        if ($this->kecamatan) {
+            $alamat .= ", Kec. {$this->kecamatan}";
+        }
+        
+        return $alamat;
+    }
+
+    public function getStatusBadgeAttribute()
+    {
+        return match($this->status) {
+            'pending' => '<span class="badge bg-warning">Pending</span>',
+            'dinilai' => '<span class="badge bg-info">Dinilai</span>',
+            'final' => '<span class="badge bg-success">Final</span>',
+            default => '<span class="badge bg-secondary">Unknown</span>',
+        };
     }
 }

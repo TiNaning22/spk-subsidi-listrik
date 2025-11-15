@@ -2,116 +2,6 @@
 @section('page_title', 'Kelola Calon Penerima')
 @section('content')
 
-@php
-    // Data Dummy Calon Penerima
-    $calonPenerima = collect([
-        (object)[
-            'id' => 1,
-            'user_id' => 2,
-            'nama_kepala_keluarga' => 'Ahmad Santoso',
-            'no_kk' => '3578010101010001',
-            'id_pelanggan_pln' => '12345678901',
-            'alamat' => 'Jl. Merdeka No. 123',
-            'rt' => '001',
-            'rw' => '002',
-            'kelurahan' => 'Menteng',
-            'kecamatan' => 'Jakarta Pusat',
-            'no_hp' => '081234567890',
-            'keterangan' => 'Keluarga dengan 3 tanggungan',
-            'status' => 'dinilai',
-            'created_at' => '2024-01-15 10:30:00',
-            'surveyor' => (object)[
-                'name' => 'surveyor_ahmad',
-                'email' => 'surveyor.ahmad@pln.co.id'
-            ]
-        ],
-        (object)[
-            'id' => 2,
-            'user_id' => 3,
-            'nama_kepala_keluarga' => 'Siti Rahayu',
-            'no_kk' => '3578010101010002',
-            'id_pelanggan_pln' => '12345678902',
-            'alamat' => 'Jl. Jenderal Sudirman No. 45',
-            'rt' => '003',
-            'rw' => '004',
-            'kelurahan' => 'Kebayoran Baru',
-            'kecamatan' => 'Jakarta Selatan',
-            'no_hp' => '081234567891',
-            'keterangan' => 'Single parent dengan 2 anak',
-            'status' => 'final',
-            'created_at' => '2024-01-15 10:35:00',
-            'surveyor' => (object)[
-                'name' => 'surveyor_siti',
-                'email' => 'surveyor.siti@pln.co.id'
-            ]
-        ],
-        (object)[
-            'id' => 3,
-            'user_id' => 2,
-            'nama_kepala_keluarga' => 'Budi Prasetyo',
-            'no_kk' => '3578010101010003',
-            'id_pelanggan_pln' => '12345678903',
-            'alamat' => 'Jl. Thamrin No. 78',
-            'rt' => '005',
-            'rw' => '006',
-            'kelurahan' => 'Gambir',
-            'kecamatan' => 'Jakarta Pusat',
-            'no_hp' => '081234567892',
-            'keterangan' => 'Lansia tinggal sendiri',
-            'status' => 'pending',
-            'created_at' => '2024-01-15 10:40:00',
-            'surveyor' => (object)[
-                'name' => 'surveyor_ahmad',
-                'email' => 'surveyor.ahmad@pln.co.id'
-            ]
-        ],
-        (object)[
-            'id' => 4,
-            'user_id' => 4,
-            'nama_kepala_keluarga' => 'Maya Sari',
-            'no_kk' => '3578010101010004',
-            'id_pelanggan_pln' => '12345678904',
-            'alamat' => 'Jl. Gatot Subroto No. 56',
-            'rt' => '007',
-            'rw' => '008',
-            'kelurahan' => 'Kuningan',
-            'kecamatan' => 'Jakarta Selatan',
-            'no_hp' => '081234567893',
-            'keterangan' => 'Keluarga dengan disabilitas',
-            'status' => 'dinilai',
-            'created_at' => '2024-01-15 10:45:00',
-            'surveyor' => (object)[
-                'name' => 'surveyor_maya',
-                'email' => 'surveyor.maya@pln.co.id'
-            ]
-        ],
-        (object)[
-            'id' => 5,
-            'user_id' => 3,
-            'nama_kepala_keluarga' => 'Rizki Pratama',
-            'no_kk' => '3578010101010005',
-            'id_pelanggan_pln' => '12345678905',
-            'alamat' => 'Jl. Hayam Wuruk No. 89',
-            'rt' => '009',
-            'rw' => '010',
-            'kelurahan' => 'Taman Sari',
-            'kecamatan' => 'Jakarta Barat',
-            'no_hp' => '081234567894',
-            'keterangan' => 'Keluarga dengan penghasilan rendah',
-            'status' => 'pending',
-            'created_at' => '2024-01-15 10:50:00',
-            'surveyor' => (object)[
-                'name' => 'surveyor_siti',
-                'email' => 'surveyor.siti@pln.co.id'
-            ]
-        ],
-    ]);
-
-    $totalPending = $calonPenerima->where('status', 'pending')->count();
-    $totalDinilai = $calonPenerima->where('status', 'dinilai')->count();
-    $totalFinal = $calonPenerima->where('status', 'final')->count();
-@endphp
-
 <div class="space-y-6" x-data="calonPenerimaManager()">
     {{-- Page Header --}}
     <div class="flex items-center justify-between">
@@ -436,10 +326,63 @@ function calonPenerimaManager() {
             document.body.style.overflow = 'auto';
         },
 
-        updateCalonPenerima() {
-            console.log('Update Data:', this.editData);
-            this.showAlert('success', 'Berhasil!', 'Data calon penerima berhasil diperbarui.');
-            this.closeEditModal();
+        async updateCalonPenerima() {
+            if (this.isLoading) return;
+            
+            try {
+                this.isLoading = true;
+                
+                const formData = new FormData();
+                formData.append('_method', 'PUT');
+                const token = localStorage.getItem('auth_token');
+                
+                // Append all form fields
+                Object.keys(this.editData).forEach(key => {
+                    if (this.editData[key] !== null && this.editData[key] !== undefined) {
+                        formData.append(key, this.editData[key]);
+                    }
+                });
+
+                const response = await fetch(`api/calon-penerima/${this.editData.id}`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    // Close modal first
+                    this.closeEditModal();
+                    
+                    // Show alert
+                    this.showAlert('success', 'Berhasil!', result.message || 'Data calon penerima berhasil diperbarui.');
+                    
+                    // Reload page after showing alert (2 seconds)
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    const errorMessage = result.message || 'Gagal memperbarui data.';
+                    
+                    // Handle validation errors
+                    if (result.errors) {
+                        const errorList = Object.values(result.errors).flat().join('<br>');
+                        this.showAlert('danger', 'Validasi Gagal', errorList);
+                    } else {
+                        this.showAlert('danger', 'Gagal!', errorMessage);
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating calon penerima:', error);
+                this.showAlert('danger', 'Error!', 'Terjadi kesalahan saat memperbarui data.');
+            } finally {
+                this.isLoading = false;
+            }
         },
 
         deleteCalonPenerima(id) {
@@ -454,10 +397,46 @@ function calonPenerimaManager() {
             document.body.style.overflow = 'auto';
         },
 
-        confirmDelete() {
-            console.log('Delete ID:', this.deleteId);
-            this.showAlert('success', 'Berhasil!', 'Data calon penerima berhasil dihapus.');
-            this.closeDeleteModal();
+        async confirmDelete() {
+            if (this.isLoading) return;
+            
+            try {
+                this.isLoading = true;
+
+                const formData = new FormData();
+                formData.append('_method', 'DELETE');
+                const token = localStorage.getItem('auth_token');
+                
+
+                const response = await fetch(`/api/calon-penerima/${this.deleteId}`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {                        
+                        'Authorization': `Bearer ${token}`,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    this.showAlert('success', 'Berhasil!', result.message || 'Data calon penerima berhasil dihapus.');
+                    this.closeDeleteModal();
+                    
+                    // Reload page after 1 second
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    this.showAlert('danger', 'Gagal!', result.message || 'Gagal menghapus data.');
+                }
+            } catch (error) {
+                console.error('Error deleting calon penerima:', error);
+                this.showAlert('danger', 'Error!', 'Terjadi kesalahan saat menghapus data.');
+            } finally {
+                this.isLoading = false;
+            }
         },
 
         showAlert(type, title, message) {
@@ -473,8 +452,14 @@ function alertManager() {
     return {
         showAlert: false,
         alertHTML: '',
+        alertTimeout: null,
 
         showAlertMessage(type, title, message) {
+            
+            if (this.alertTimeout) {
+                clearTimeout(this.alertTimeout);
+            }
+            
             const alertConfig = {
                 'success': {
                     bg: 'bg-green-50',

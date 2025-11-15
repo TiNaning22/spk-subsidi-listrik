@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CalonPenerimaController;
 
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -52,13 +53,39 @@ Route::get('/hasil-perhitungan', function () {
     return view('dashboard.admin.laporan.hasil-perhitungan');
 })->name('laporan.hasil-perhitungan');
 
-Route::get('/calon-penerima', function () {
-    return view('dashboard.surveyor.calon-penerima');
-})->name('surveyor.calon-penerima');
+// Route::get('/calon-penerima', function () {
+//     return view('dashboard.surveyor.calon-penerima');
+// })->name('surveyor.calon-penerima');
 
-Route::get('/tambah-calon-penerima', function () {
-    return view('dashboard.surveyor.tambah-calon-penerima');
-})->name('surveyor.tambah-calon-penerima');
+// Route::get('/tambah-calon-penerima', function () {
+//     return view('dashboard.surveyor.tambah-calon-penerima');
+// })->name('surveyor.tambah-calon-penerima');
+
+// Route untuk Calon Penerima
+Route::name('surveyor.')->group(function () {
+
+    Route::get('/calon-penerima', [CalonPenerimaController::class, 'index'])
+        ->name('calon-penerima');
+
+    Route::get('/tambah-calon-penerima', [CalonPenerimaController::class, 'create'])
+        ->name('tambah-calon-penerima');
+
+    Route::post('/calon-penerima', [CalonPenerimaController::class, 'store'])
+        ->name('calon-penerima.store');
+
+    Route::get('/calon-penerima/{id}', [CalonPenerimaController::class, 'show'])
+        ->name('calon-penerima.show');
+
+    Route::get('/calon-penerima/{id}/edit', [CalonPenerimaController::class, 'edit'])
+        ->name('calon-penerima.edit');
+
+    Route::put('/calon-penerima/{id}', [CalonPenerimaController::class, 'update'])
+        ->name('calon-penerima.update');
+
+    Route::delete('/calon-penerima/{id}', [CalonPenerimaController::class, 'destroy'])
+        ->name('calon-penerima.destroy');
+});
+
 
 
 
