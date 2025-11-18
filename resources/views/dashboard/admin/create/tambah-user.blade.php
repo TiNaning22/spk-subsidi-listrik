@@ -30,6 +30,18 @@
         </x-alert>
     </div>
 
+    @if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+    @endif
+
     {{-- Form Card --}}
     <div class="bg-white rounded-lg shadow-md p-8">
     

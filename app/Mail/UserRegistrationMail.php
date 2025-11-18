@@ -2,17 +2,17 @@
 
 namespace App\Mail;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Contracts\Queue\ShouldQueue;
 
 class UserRegistrationMail extends Mailable
 {
     use Queueable, SerializesModels;
-
 
     public $user;
     public $password;
@@ -23,19 +23,13 @@ class UserRegistrationMail extends Mailable
         $this->password = $password;
     }
 
-    public function build()
-    {
-        return $this->subject('Akun Anda Telah Dibuat')
-                    ->view('emails.user-registration');
-    }
-
     /**
      * Get the message envelope.
      */
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'User Registration Mail',
+            subject: 'Akun Anda Telah Dibuat',
         );
     }
 
@@ -45,7 +39,7 @@ class UserRegistrationMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.user-registration',
         );
     }
 
