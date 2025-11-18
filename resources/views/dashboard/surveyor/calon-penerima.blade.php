@@ -18,12 +18,33 @@
         </a>
     </div>
 
-    {{-- Alert Section --}}
-    <div x-data="alertManager()" x-ref="alertContainer">
-        <template x-if="showAlert">
-            <div x-html="alertHTML"></div>
-        </template>
+    {{-- Success Alert --}}
+    @if(session('success'))
+    <div x-data="{ showSuccess: true }">
+        <x-alert 
+            type="success" 
+            title="Berhasil!" 
+            dismissible="true"
+            @close="showSuccess = false"
+            x-show="showSuccess">
+            {{ session('success') }}
+        </x-alert>
     </div>
+    @endif
+
+    {{-- Error Alert --}}
+    @if(session('error'))
+    <div x-data="{ showError: true }">
+        <x-alert 
+            type="danger" 
+            title="Terjadi Kesalahan!" 
+            dismissible="true"
+            @close="showError = false"
+            x-show="showError">
+            {{ session('error') }}
+        </x-alert>
+    </div>
+    @endif
 
     {{-- Info Alert --}}
     @if($calonPenerima->count() > 0)
@@ -293,6 +314,7 @@ function calonPenerimaManager() {
             user_id: null
         },
         deleteId: null,
+        isLoading: false,
 
         searchFilter(nama, noKK, status) {
             if (this.searchQuery === '' && this.statusFilter === '') return true;
@@ -343,7 +365,7 @@ function calonPenerimaManager() {
                     }
                 });
 
-                const response = await fetch(`api/calon-penerima/${this.editData.id}`, {
+                const response = await fetch(`/api/calon-penerima/${this.editData.id}`, {
                     method: 'POST',
                     body: formData,
                     headers: {
@@ -356,30 +378,21 @@ function calonPenerimaManager() {
                 const result = await response.json();
 
                 if (response.ok && result.success) {
-                    // Close modal first
+                    // Close modal and redirect to show session alert
                     this.closeEditModal();
-                    
-                    // Show alert
-                    this.showAlert('success', 'Berhasil!', result.message || 'Data calon penerima berhasil diperbarui.');
-                    
-                    // Reload page after showing alert (2 seconds)
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 2000);
+                    window.location.href = "{{ route('surveyor.calon-penerima') }}";
                 } else {
-                    const errorMessage = result.message || 'Gagal memperbarui data.';
-                    
-                    // Handle validation errors
+                    // Handle validation errors - show in modal or redirect with error
                     if (result.errors) {
-                        const errorList = Object.values(result.errors).flat().join('<br>');
-                        this.showAlert('danger', 'Validasi Gagal', errorList);
+                        const errorList = Object.values(result.errors).flat().join(', ');
+                        alert('Validasi gagal: ' + errorList);
                     } else {
-                        this.showAlert('danger', 'Gagal!', errorMessage);
+                        alert(result.message || 'Gagal memperbarui data.');
                     }
                 }
             } catch (error) {
                 console.error('Error updating calon penerima:', error);
-                this.showAlert('danger', 'Error!', 'Terjadi kesalahan saat memperbarui data.');
+                alert('Terjadi kesalahan saat memperbarui data.');
             } finally {
                 this.isLoading = false;
             }
@@ -406,12 +419,11 @@ function calonPenerimaManager() {
                 const formData = new FormData();
                 formData.append('_method', 'DELETE');
                 const token = localStorage.getItem('auth_token');
-                
 
                 const response = await fetch(`/api/calon-penerima/${this.deleteId}`, {
                     method: 'POST',
                     body: formData,
-                    headers: {                        
+                    headers: {
                         'Authorization': `Bearer ${token}`,
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
@@ -421,109 +433,17 @@ function calonPenerimaManager() {
                 const result = await response.json();
 
                 if (response.ok && result.success) {
-                    this.showAlert('success', 'Berhasil!', result.message || 'Data calon penerima berhasil dihapus.');
-                    this.closeDeleteModal();
-                    
-                    // Reload page after 1 second
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1000);
+                    // Redirect to show session success message
+                    window.location.href = "{{ route('surveyor.calon-penerima') }}";
                 } else {
-                    this.showAlert('danger', 'Gagal!', result.message || 'Gagal menghapus data.');
+                    alert(result.message || 'Gagal menghapus data.');
                 }
             } catch (error) {
                 console.error('Error deleting calon penerima:', error);
-                this.showAlert('danger', 'Error!', 'Terjadi kesalahan saat menghapus data.');
+                alert('Terjadi kesalahan saat menghapus data.');
             } finally {
                 this.isLoading = false;
             }
-        },
-
-        showAlert(type, title, message) {
-            const alertContainer = this.$el.querySelector('[x-ref="alertContainer"]');
-            if (alertContainer && alertContainer.__x) {
-                alertContainer.__x.$data.showAlertMessage(type, title, message);
-            }
-        }
-    }
-}
-
-function alertManager() {
-    return {
-        showAlert: false,
-        alertHTML: '',
-        alertTimeout: null,
-
-        showAlertMessage(type, title, message) {
-            
-            if (this.alertTimeout) {
-                clearTimeout(this.alertTimeout);
-            }
-            
-            const alertConfig = {
-                'success': {
-                    bg: 'bg-green-50',
-                    border: 'border-green-200', 
-                    icon: `<svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
-                    iconBg: 'bg-green-100',
-                    iconColor: 'text-green-600',
-                    text: 'text-green-800'
-                },
-                'info': {
-                    bg: 'bg-blue-50',
-                    border: 'border-blue-200',
-                    icon: `<svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`,
-                    iconBg: 'bg-blue-100',
-                    iconColor: 'text-blue-600',
-                    text: 'text-blue-800'
-                },
-                'warning': {
-                    bg: 'bg-amber-50',
-                    border: 'border-amber-200',
-                    icon: `<svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3.05h16.94a2 2 0 0 0 1.71-3.05L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
-                    iconBg: 'bg-amber-100',
-                    iconColor: 'text-amber-600',
-                    text: 'text-amber-800'
-                },
-                'danger': {
-                    bg: 'bg-red-50',
-                    border: 'border-red-200',
-                    icon: `<svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`,
-                    iconBg: 'bg-red-100',
-                    iconColor: 'text-red-600',
-                    text: 'text-red-800'
-                }
-            };
-
-            const config = alertConfig[type] || alertConfig.info;
-
-            this.alertHTML = `
-                <div class="rounded-lg border ${config.border} ${config.bg} p-4">
-                    <div class="flex gap-4">
-                        <div class="w-10 h-10 ${config.iconBg} rounded-lg flex items-center justify-center flex-shrink-0 ${config.iconColor}">
-                            ${config.icon}
-                        </div>
-                        <div class="flex-1">
-                            <p class="font-semibold ${config.text}">${title}</p>
-                            <div class="${config.text} text-sm mt-1">
-                                ${message}
-                            </div>
-                        </div>
-                        <button @click="showAlert = false" class="flex-shrink-0 ${config.iconColor} hover:opacity-70 transition-opacity">
-                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            `;
-
-            this.showAlert = true;
-
-            setTimeout(() => {
-                this.showAlert = false;
-            }, 5000);
         }
     }
 }

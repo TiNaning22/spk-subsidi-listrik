@@ -31,6 +31,34 @@
         </x-alert>
     </div>
 
+    {{-- Success Alert --}}
+    @if(session('success'))
+    <div x-data="{ showSuccess: true }">
+        <x-alert 
+            type="success" 
+            title="Berhasil!" 
+            dismissible="true"
+            @close="showSuccess = false"
+            x-show="showSuccess">
+            {{ session('success') }}
+        </x-alert>
+    </div>
+    @endif
+
+    {{-- Error Alert --}}
+    @if(session('error'))
+    <div x-data="{ showError: true }">
+        <x-alert 
+            type="danger" 
+            title="Terjadi Kesalahan!" 
+            dismissible="true"
+            @close="showError = false"
+            x-show="showError">
+            {{ session('error') }}
+        </x-alert>
+    </div>
+    @endif
+
     {{-- Stats Cards --}}
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <x-stats-card 
@@ -135,7 +163,7 @@
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Role</th>
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Login Terakhir</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Verifikasi Email</th>
+                        {{-- <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Verifikasi Email</th> --}}
                         <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
@@ -196,7 +224,7 @@
                             <span class="text-gray-400">Belum login</span>
                             @endif
                         </td>
-                        <td class="px-6 py-4">
+                        {{-- <td class="px-6 py-4">
                             @if($user->email_verified_at)
                             <span class="px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">
                                 Terverifikasi
@@ -206,7 +234,7 @@
                                 Belum Verifikasi
                             </span>
                             @endif
-                        </td>
+                        </td> --}}
                         <td class="px-6 py-4">
                             <div class="flex items-center justify-center gap-2">
                                 {{-- Detail Button --}}

@@ -24,14 +24,33 @@
             type="info" 
             title="Panduan Pengisian" 
             dismissible="true"
+            @close="showAlert = false"
             x-show="showAlert">
             Pastikan data yang dimasukkan akurat dan lengkap. Nomor Kartu Keluarga (No KK) harus unik dan belum terdaftar sebelumnya.
         </x-alert>
     </div>
 
+    {{-- Validation Errors --}}
+    @if($errors->any())
+    <div x-data="{ showValidation: true }">
+        <x-alert 
+            type="danger" 
+            title="Terdapat Kesalahan Input!" 
+            dismissible="true"
+            @close="showValidation = false"
+            x-show="showValidation">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </x-alert>
+    </div>
+    @endif
+
     {{-- Form Card --}}
     <div class="bg-white rounded-lg shadow-md p-8">
-        <form method="POST" action="{{ url('/admin/calon-penerima/store') }}" class="space-y-6">
+        <form method="POST" action="{{ route('surveyor.calon-penerima.store') }}" class="space-y-6">
             @csrf
             
             {{-- Form Row 1: Nama Kepala Keluarga dan No KK --}}
@@ -45,10 +64,14 @@
                         type="text" 
                         id="nama_kepala_keluarga" 
                         name="nama_kepala_keluarga" 
+                        value="{{ old('nama_kepala_keluarga') }}"
                         placeholder="Contoh: Ahmad Santoso" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('nama_kepala_keluarga') border-red-300 @enderror"
                         required
                     />
+                    @error('nama_kepala_keluarga')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nama lengkap kepala keluarga</p>
                 </div>
 
@@ -61,10 +84,14 @@
                         type="text" 
                         id="no_kk" 
                         name="no_kk" 
+                        value="{{ old('no_kk') }}"
                         placeholder="Contoh: 3578010101010001" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('no_kk') border-red-300 @enderror"
                         required
                     />
+                    @error('no_kk')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nomor KK 16 digit (harus unik)</p>
                 </div>
             </div>
@@ -80,9 +107,13 @@
                         type="text" 
                         id="id_pelanggan_pln" 
                         name="id_pelanggan_pln" 
+                        value="{{ old('id_pelanggan_pln') }}"
                         placeholder="Contoh: 12345678901" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('id_pelanggan_pln') border-red-300 @enderror"
                     />
+                    @error('id_pelanggan_pln')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nomor ID pelanggan PLN (opsional)</p>
                 </div>
 
@@ -95,9 +126,13 @@
                         type="tel" 
                         id="no_hp" 
                         name="no_hp" 
+                        value="{{ old('no_hp') }}"
                         placeholder="Contoh: 081234567890" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('no_hp') border-red-300 @enderror"
                     />
+                    @error('no_hp')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nomor telepon yang dapat dihubungi</p>
                 </div>
             </div>
@@ -112,9 +147,12 @@
                     name="alamat" 
                     rows="3"
                     placeholder="Contoh: Jl. Merdeka No. 123, Kelurahan Menteng, Kecamatan Jakarta Pusat"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('alamat') border-red-300 @enderror"
                     required
-                ></textarea>
+                >{{ old('alamat') }}</textarea>
+                @error('alamat')
+                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
                 <p class="text-xs text-gray-500 mt-1">Alamat tempat tinggal lengkap</p>
             </div>
 
@@ -129,10 +167,14 @@
                         type="text" 
                         id="rt" 
                         name="rt" 
+                        value="{{ old('rt') }}"
                         placeholder="001" 
                         maxlength="3"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('rt') border-red-300 @enderror"
                     />
+                    @error('rt')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nomor RT</p>
                 </div>
 
@@ -145,10 +187,14 @@
                         type="text" 
                         id="rw" 
                         name="rw" 
+                        value="{{ old('rw') }}"
                         placeholder="002" 
                         maxlength="3"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('rw') border-red-300 @enderror"
                     />
+                    @error('rw')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nomor RW</p>
                 </div>
 
@@ -161,9 +207,13 @@
                         type="text" 
                         id="kelurahan" 
                         name="kelurahan" 
+                        value="{{ old('kelurahan') }}"
                         placeholder="Nama Kelurahan" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('kelurahan') border-red-300 @enderror"
                     />
+                    @error('kelurahan')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nama kelurahan</p>
                 </div>
 
@@ -176,9 +226,13 @@
                         type="text" 
                         id="kecamatan" 
                         name="kecamatan" 
+                        value="{{ old('kecamatan') }}"
                         placeholder="Nama Kecamatan" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('kecamatan') border-red-300 @enderror"
                     />
+                    @error('kecamatan')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nama kecamatan</p>
                 </div>
             </div>
@@ -193,24 +247,19 @@
                     <select 
                         id="user_id" 
                         name="user_id" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('user_id') border-red-300 @enderror"
                         required
                     >
                         <option value="">-- Pilih Surveyor --</option>
-                        @php
-                            // Data dummy surveyor - nanti diganti dengan data dari database
-                            $surveyors = [
-                                (object)['id' => 2, 'name' => 'surveyor_ahmad', 'email' => 'surveyor.ahmad@pln.co.id'],
-                                (object)['id' => 3, 'name' => 'surveyor_siti', 'email' => 'surveyor.siti@pln.co.id'],
-                                (object)['id' => 4, 'name' => 'surveyor_maya', 'email' => 'surveyor.maya@pln.co.id'],
-                            ];
-                        @endphp
                         @foreach($surveyors as $surveyor)
-                            <option value="{{ $surveyor->id }}">
+                            <option value="{{ $surveyor->id }}" {{ old('user_id') == $surveyor->id ? 'selected' : '' }}>
                                 {{ $surveyor->name }} ({{ $surveyor->email }})
                             </option>
                         @endforeach
                     </select>
+                    @error('user_id')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Pilih surveyor yang akan bertugas</p>
                 </div>
 
@@ -222,13 +271,16 @@
                     <select 
                         id="status" 
                         name="status" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('status') border-red-300 @enderror"
                         required
                     >
-                        <option value="pending" selected>Pending (Menunggu Penilaian)</option>
-                        <option value="dinilai">Sedang Dinilai (Proses Penilaian)</option>
-                        <option value="final">Final (Selesai Dinilai)</option>
+                        <option value="pending" {{ old('status', 'pending') == 'pending' ? 'selected' : '' }}>Pending (Menunggu Penilaian)</option>
+                        <option value="dinilai" {{ old('status') == 'dinilai' ? 'selected' : '' }}>Sedang Dinilai (Proses Penilaian)</option>
+                        <option value="final" {{ old('status') == 'final' ? 'selected' : '' }}>Final (Selesai Dinilai)</option>
                     </select>
+                    @error('status')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Status awal calon penerima</p>
                 </div>
             </div>
@@ -243,8 +295,11 @@
                     name="keterangan" 
                     rows="3"
                     placeholder="Contoh: Keluarga dengan 3 tanggungan, kondisi rumah memerlukan perbaikan, dll."
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
-                ></textarea>
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('keterangan') border-red-300 @enderror"
+                >{{ old('keterangan') }}</textarea>
+                @error('keterangan')
+                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
                 <p class="text-xs text-gray-500 mt-1">Informasi tambahan tentang kondisi keluarga (opsional)</p>
             </div>
 
@@ -295,7 +350,7 @@
                     Simpan Data
                 </button>
                 <a 
-                    href="{{ url('/admin/calon-penerima') }}" 
+                    href="{{ route('surveyor.calon-penerima') }}" 
                     class="flex items-center gap-2 px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-all duration-200"
                 >
                     <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

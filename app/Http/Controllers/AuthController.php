@@ -96,7 +96,7 @@ class AuthController extends Controller
             }
 
             return redirect()
-                ->route('admin.tambah-user')
+                ->route('admin.user')
                 ->with('success', 'Registrasi berhasil! Password telah dikirim ke email ' . $user->email);
 
         } catch (Exception $e) {

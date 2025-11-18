@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Models\CalonPenerima;
 use Illuminate\Routing\Controller;
@@ -77,7 +78,10 @@ class CalonPenerimaController extends Controller
     public function create()
     {
         try {
-            return view('dashboard.surveyor.tambah-calon-penerima');
+           
+            $surveyors = User::where('role', 'surveyor')->get();
+            
+            return view('dashboard.surveyor.tambah-calon-penerima', compact('surveyors'));
         } catch (\Exception $e) {
             Log::error('Error loading create form: ' . $e->getMessage());
             return back()->with('error', 'Gagal memuat halaman: ' . $e->getMessage());
