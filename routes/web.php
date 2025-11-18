@@ -49,6 +49,10 @@ Route::get('/tambah-user', function () {
     return view('dashboard.admin.create.tambah-user');
 })->name('admin.tambah-user');
 
+Route::name('admin.')->group(function () {
+    Route::get('user', [AuthController::class, 'index'])->name('user');
+});
+
 Route::get('/hasil-perhitungan', function () {
     return view('dashboard.admin.laporan.hasil-perhitungan');
 })->name('laporan.hasil-perhitungan');

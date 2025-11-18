@@ -2,310 +2,670 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Mail\UserRegistrationMail;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
-use Exception;
 
 class AuthController extends Controller
 {
+    /**
+     * Show registration form
+     */
+    public function showRegisterForm()
+    {
+        try {
+            return view('auth.register');
+        } catch (Exception $e) {
+            Log::error('Error loading register form: ' . $e->getMessage());
+            return back()->with('error', 'Gagal memuat halaman registrasi');
+        }
+    }
+
+    /**
+     * Register a new user
+     */
     public function register(Request $request)
     {
         try {
             $validator = Validator::make($request->all(), [
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users',
-                'password' => 'required|string|min:8',
                 'role' => 'required|in:admin,surveyor',
+            ], [
+                'name.required' => 'Nama harus diisi',
+                'email.required' => 'Email harus diisi',
+                'email.email' => 'Format email tidak valid',
+                'email.unique' => 'Email sudah terdaftar',
+                'role.required' => 'Role harus dipilih',
             ]);
 
             if ($validator->fails()) {
-                return response()->json([
-                    'success' => false,
-                    'errors' => $validator->errors()
-                ], 422);
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Validasi gagal',
+                        'errors' => $validator->errors()
+                    ], 422);
+                }
+
+                return back()
+                    ->withErrors($validator)
+                    ->withInput();
             }
+
+            DB::beginTransaction();
+
+            // Generate password otomatis
+            $generatedPassword = $this->generatePassword();
 
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
-                'password' => Hash::make($request->password),
+                'password' => Hash::make($generatedPassword),
                 'role' => $request->role,
             ]);
 
+            // Kirim email dengan password
+            Mail::to($user->email)->queue(new UserRegistrationMail($user, $generatedPassword));
+
+            // Create token for API
             $token = $user->createToken('auth_token')->plainTextToken;
 
-            return response()->json([
-                'success' => true,
-                'message' => 'User registered successfully',
-                'data' => [
-                    'user' => $user,
-                    'token' => $token,
-                ]
-            ], 201);
+            DB::commit();
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Registrasi berhasil. Password telah dikirim ke email.',
+                    'data' => [
+                        'user' => $user,
+                        'token' => $token,
+                    ]
+                ], 201);
+            }
+
+            return redirect()
+                ->route('dashboard')
+                ->with('success', 'Registrasi berhasil! Password telah dikirim ke email ' . $user->email);
+
         } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Registration failed',
-                'error' => $e->getMessage()
-            ], 500);
+            DB::rollBack();
+            Log::error('Registration error: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Registrasi gagal',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()
+                ->with('error', 'Registrasi gagal: ' . $e->getMessage())
+                ->withInput();
         }
     }
 
+    /**
+     * Generate random password
+     */
+    private function generatePassword($length = 12)
+    {
+        $uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $lowercase = 'abcdefghijklmnopqrstuvwxyz';
+        $numbers = '0123456789';
+        $special = '!@#$%^&*';
+        
+        $allChars = $uppercase . $lowercase . $numbers . $special;
+        
+        // Pastikan password memiliki minimal 1 dari setiap karakter
+        $password = '';
+        $password .= $uppercase[random_int(0, strlen($uppercase) - 1)];
+        $password .= $lowercase[random_int(0, strlen($lowercase) - 1)];
+        $password .= $numbers[random_int(0, strlen($numbers) - 1)];
+        $password .= $special[random_int(0, strlen($special) - 1)];
+        
+        // Tambahkan karakter random untuk sisa panjang
+        for ($i = 4; $i < $length; $i++) {
+            $password .= $allChars[random_int(0, strlen($allChars) - 1)];
+        }
+        
+        // Acak urutan karakter
+        return str_shuffle($password);
+    }
+
+    /**
+     * Show login form
+     */
+    public function showLoginForm()
+    {
+        try {
+            return view('auth.login');
+        } catch (Exception $e) {
+            Log::error('Error loading login form: ' . $e->getMessage());
+            return back()->with('error', 'Gagal memuat halaman login');
+        }
+    }
+
+    /**
+     * Login user
+     */
     public function login(Request $request)
     {
         try {
             $validator = Validator::make($request->all(), [
                 'email' => 'required|email',
                 'password' => 'required',
+            ], [
+                'email.required' => 'Email harus diisi',
+                'email.email' => 'Format email tidak valid',
+                'password.required' => 'Password harus diisi',
             ]);
 
             if ($validator->fails()) {
-                return response()->json([
-                    'success' => false,
-                    'errors' => $validator->errors()
-                ], 422);
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Validasi gagal',
+                        'errors' => $validator->errors()
+                    ], 422);
+                }
+
+                return back()
+                    ->withErrors($validator)
+                    ->withInput();
             }
 
-            if (!Auth::attempt($request->only('email', 'password'))) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid credentials'
-                ], 401);
+            $credentials = $request->only('email', 'password');
+            $remember = $request->boolean('remember');
+
+            if (!Auth::attempt($credentials, $remember)) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Email atau password salah'
+                    ], 401);
+                }
+
+                return back()
+                    ->with('error', 'Email atau password salah')
+                    ->withInput();
             }
 
-            $user = User::where('email', $request->email)->firstOrFail();
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $user = Auth::user();
+            
+            // Regenerate session to prevent session fixation
+            $request->session()->regenerate();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Login successful',
-                'data' => [
-                    'user' => $user,
-                    'token' => $token,
-                ]
-            ]);
+            if ($request->wantsJson()) {
+                $token = $user->createToken('auth_token')->plainTextToken;
+                
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Login berhasil',
+                    'data' => [
+                        'user' => $user,
+                        'token' => $token,
+                    ]
+                ]);
+            }
+
+            // Redirect based on role
+            $redirectRoute = $user->role === 'admin' ? 'admin.dashboard' : 'surveyor.dashboard';
+
+            return redirect()
+                ->intended(route($redirectRoute))
+                ->with('success', 'Selamat datang, ' . $user->name);
+
         } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Login failed',
-                'error' => $e->getMessage()
-            ], 500);
+            Log::error('Login error: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Login gagal',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()
+                ->with('error', 'Login gagal: ' . $e->getMessage())
+                ->withInput();
         }
     }
 
-    public function profile()
+    /**
+     * Get user profile
+     */
+    public function profile(Request $request)
     {
         try {
-            return response()->json([
-                'success' => true,
-                'data' => Auth::user()
-            ]);
+            $user = Auth::user();
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'data' => $user
+                ]);
+            }
+
+            return view('profile.show', compact('user'));
+
         } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve profile',
-                'error' => $e->getMessage()
-            ], 500);
+            Log::error('Error retrieving profile: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal mengambil profil',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', 'Gagal mengambil profil');
         }
     }
 
+    /**
+     * Show edit profile form
+     */
+    public function editProfile()
+    {
+        try {
+            $user = Auth::user();
+            return view('profile.edit', compact('user'));
+        } catch (Exception $e) {
+            Log::error('Error loading edit profile form: ' . $e->getMessage());
+            return back()->with('error', 'Gagal memuat halaman edit profil');
+        }
+    }
+
+    /**
+     * Update user profile
+     */
     public function updateProfile(Request $request)
     {
         try {
             $user = Auth::user();
 
             $validator = Validator::make($request->all(), [
-                'name' => 'sometimes|string|max:255',
-                'email' => 'sometimes|string|email|max:255|unique:users,email,' . $user->id,
-                'password' => 'sometimes|string|min:8|confirmed',
+                'name' => 'sometimes|required|string|max:255',
+                'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
+                'password' => 'nullable|string|min:8|confirmed',
+                'current_password' => 'required_with:password',
+            ], [
+                'name.required' => 'Nama harus diisi',
+                'email.required' => 'Email harus diisi',
+                'email.email' => 'Format email tidak valid',
+                'email.unique' => 'Email sudah digunakan',
+                'password.min' => 'Password minimal 8 karakter',
+                'password.confirmed' => 'Konfirmasi password tidak cocok',
+                'current_password.required_with' => 'Password saat ini harus diisi',
             ]);
 
             if ($validator->fails()) {
-                return response()->json([
-                    'success' => false,
-                    'errors' => $validator->errors()
-                ], 422);
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Validasi gagal',
+                        'errors' => $validator->errors()
+                    ], 422);
+                }
+
+                return back()
+                    ->withErrors($validator)
+                    ->withInput();
             }
+
+            // Verify current password if changing password
+            if ($request->filled('password')) {
+                if (!Hash::check($request->current_password, $user->password)) {
+                    if ($request->wantsJson()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Password saat ini salah'
+                        ], 401);
+                    }
+
+                    return back()
+                        ->with('error', 'Password saat ini salah')
+                        ->withInput();
+                }
+            }
+
+            DB::beginTransaction();
 
             if ($request->has('name')) {
                 $user->name = $request->name;
             }
 
-            if ($request->has('email')) {
+            if ($request->has('email') && $request->email !== $user->email) {
                 $user->email = $request->email;
                 $user->email_verified_at = null;
             }
 
-            if ($request->has('password')) {
+            if ($request->filled('password')) {
                 $user->password = Hash::make($request->password);
             }
 
             $user->save();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Profile updated successfully',
-                'data' => $user
-            ]);
+            DB::commit();
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Profil berhasil diperbarui',
+                    'data' => $user
+                ]);
+            }
+
+            return back()->with('success', 'Profil berhasil diperbarui');
+
         } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update profile',
-                'error' => $e->getMessage()
-            ], 500);
+            DB::rollBack();
+            Log::error('Error updating profile: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal memperbarui profil',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()
+                ->with('error', 'Gagal memperbarui profil: ' . $e->getMessage())
+                ->withInput();
         }
     }
 
+    /**
+     * Logout user
+     */
     public function logout(Request $request)
     {
         try {
-            $request->user()->currentAccessToken()->delete();
+            if ($request->wantsJson()) {
+                // For API logout
+                $request->user()->currentAccessToken()->delete();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Logged out successfully'
-            ]);
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Logout berhasil'
+                ]);
+            }
+
+            // For web logout
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()
+                ->route('login')
+                ->with('success', 'Anda telah logout');
+
         } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Logout failed',
-                'error' => $e->getMessage()
-            ], 500);
+            Log::error('Logout error: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Logout gagal',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', 'Logout gagal');
         }
     }
 
+    /**
+     * Delete user account
+     */
     public function deleteAccount(Request $request)
     {
         try {
             $validator = Validator::make($request->all(), [
                 'password' => 'required',
+            ], [
+                'password.required' => 'Password harus diisi untuk konfirmasi',
             ]);
 
             if ($validator->fails()) {
-                return response()->json([
-                    'success' => false,
-                    'errors' => $validator->errors()
-                ], 422);
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Validasi gagal',
+                        'errors' => $validator->errors()
+                    ], 422);
+                }
+
+                return back()
+                    ->withErrors($validator)
+                    ->withInput();
             }
 
             $user = Auth::user();
 
             if (!Hash::check($request->password, $user->password)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid password'
-                ], 401);
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Password salah'
+                    ], 401);
+                }
+
+                return back()->with('error', 'Password salah');
             }
 
+            DB::beginTransaction();
+
+            // Delete all tokens
             $user->tokens()->delete();
+            
+            // Delete user
             $user->delete();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Account deleted successfully'
-            ]);
+            DB::commit();
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Akun berhasil dihapus'
+                ]);
+            }
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()
+                ->route('login')
+                ->with('success', 'Akun Anda telah dihapus');
+
         } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to delete account',
-                'error' => $e->getMessage()
-            ], 500);
+            DB::rollBack();
+            Log::error('Error deleting account: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menghapus akun',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', 'Gagal menghapus akun');
         }
     }
 
-    public function index()
+    /**
+     * Display all users (Admin only)
+     */
+    public function index(Request $request)
     {
         try {
+            // Check authorization
             if (Auth::user()->role !== 'admin') {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Unauthorized'
-                ], 403);
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Unauthorized'
+                    ], 403);
+                }
+
+                abort(403, 'Unauthorized');
             }
 
-            $users = User::all();
+            $users = User::when($request->role, function ($query, $role) {
+                    return $query->where('role', $role);
+                })
+                ->when($request->search, function ($query, $search) {
+                    return $query->where(function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%")
+                          ->orWhere('email', 'like', "%{$search}%");
+                    });
+                })
+                ->latest()
+                ->get();
 
-            return response()->json([
-                'success' => true,
-                'data' => $users
-            ]);
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'data' => $users
+                ]);
+            }
+
+            return view('dashboard.admin.user', compact('users'));
+
         } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve users',
-                'error' => $e->getMessage()
-            ], 500);
+            Log::error('Error retrieving users: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal mengambil data pengguna',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', 'Gagal mengambil data pengguna');
         }
     }
 
-    public function show($id)
+    /**
+     * Show single user (Admin only)
+     */
+    public function show(Request $request, $id)
     {
         try {
             if (Auth::user()->role !== 'admin') {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Unauthorized'
-                ], 403);
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Unauthorized'
+                    ], 403);
+                }
+
+                abort(403, 'Unauthorized');
             }
 
-            $user = User::find($id);
+            $user = User::findOrFail($id);
 
-            if (!$user) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'data' => $user
+                ]);
+            }
+
+            return view('admin.users.show', compact('user'));
+
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            Log::error('User not found: ' . $id);
+
+            if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'User not found'
+                    'message' => 'Pengguna tidak ditemukan'
                 ], 404);
             }
 
-            return response()->json([
-                'success' => true,
-                'data' => $user
-            ]);
+            return back()->with('error', 'Pengguna tidak ditemukan');
+
         } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve user',
-                'error' => $e->getMessage()
-            ], 500);
+            Log::error('Error retrieving user: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal mengambil data pengguna',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', 'Gagal mengambil data pengguna');
         }
     }
 
+    /**
+     * Update user (Admin only)
+     */
     public function update(Request $request, $id)
     {
         try {
             if (Auth::user()->role !== 'admin') {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Unauthorized'
-                ], 403);
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Unauthorized'
+                    ], 403);
+                }
+
+                abort(403, 'Unauthorized');
             }
 
-            $user = User::find($id);
-
-            if (!$user) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'User not found'
-                ], 404);
-            }
+            $user = User::findOrFail($id);
 
             $validator = Validator::make($request->all(), [
-                'name' => 'sometimes|string|max:255',
-                'email' => 'sometimes|string|email|max:255|unique:users,email,' . $id,
-                'password' => 'sometimes|string|min:8',
-                'role' => 'sometimes|in:admin,surveyor',
+                'name' => 'sometimes|required|string|max:255',
+                'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $id,
+                'password' => 'nullable|string|min:8',
+                'role' => 'sometimes|required|in:admin,surveyor',
+            ], [
+                'name.required' => 'Nama harus diisi',
+                'email.required' => 'Email harus diisi',
+                'email.email' => 'Format email tidak valid',
+                'email.unique' => 'Email sudah digunakan',
+                'password.min' => 'Password minimal 8 karakter',
+                'role.required' => 'Role harus dipilih',
             ]);
 
             if ($validator->fails()) {
-                return response()->json([
-                    'success' => false,
-                    'errors' => $validator->errors()
-                ], 422);
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Validasi gagal',
+                        'errors' => $validator->errors()
+                    ], 422);
+                }
+
+                return back()
+                    ->withErrors($validator)
+                    ->withInput();
             }
+
+            DB::beginTransaction();
 
             if ($request->has('name')) {
                 $user->name = $request->name;
@@ -315,7 +675,7 @@ class AuthController extends Controller
                 $user->email = $request->email;
             }
 
-            if ($request->has('password')) {
+            if ($request->filled('password')) {
                 $user->password = Hash::make($request->password);
             }
 
@@ -325,59 +685,123 @@ class AuthController extends Controller
 
             $user->save();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'User updated successfully',
-                'data' => $user
-            ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update user',
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }
+            DB::commit();
 
-    public function destroy($id)
-    {
-        try {
-            if (Auth::user()->role !== 'admin') {
+            if ($request->wantsJson()) {
                 return response()->json([
-                    'success' => false,
-                    'message' => 'Unauthorized'
-                ], 403);
+                    'success' => true,
+                    'message' => 'Pengguna berhasil diperbarui',
+                    'data' => $user
+                ]);
             }
 
-            $user = User::find($id);
+            return back()->with('success', 'Pengguna berhasil diperbarui');
 
-            if (!$user) {
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            Log::error('User not found for update: ' . $id);
+
+            if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'User not found'
+                    'message' => 'Pengguna tidak ditemukan'
                 ], 404);
             }
 
-            if ($user->id === Auth::id()) {
+            return back()->with('error', 'Pengguna tidak ditemukan');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            Log::error('Error updating user: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Cannot delete your own account'
-                ], 403);
+                    'message' => 'Gagal memperbarui pengguna',
+                    'error' => $e->getMessage()
+                ], 500);
             }
 
+            return back()
+                ->with('error', 'Gagal memperbarui pengguna')
+                ->withInput();
+        }
+    }
+
+    /**
+     * Delete user (Admin only)
+     */
+    public function destroy(Request $request, $id)
+    {
+        try {
+            if (Auth::user()->role !== 'admin') {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Unauthorized'
+                    ], 403);
+                }
+
+                abort(403, 'Unauthorized');
+            }
+
+            $user = User::findOrFail($id);
+
+            // Prevent deleting own account
+            if ($user->id === Auth::id()) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tidak dapat menghapus akun Anda sendiri'
+                    ], 403);
+                }
+
+                return back()->with('error', 'Tidak dapat menghapus akun Anda sendiri');
+            }
+
+            DB::beginTransaction();
+
+            // Delete all tokens
             $user->tokens()->delete();
+            
+            // Delete user
             $user->delete();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'User deleted successfully'
-            ]);
+            DB::commit();
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Pengguna berhasil dihapus'
+                ]);
+            }
+
+            return back()->with('success', 'Pengguna berhasil dihapus');
+
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            Log::error('User not found for delete: ' . $id);
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pengguna tidak ditemukan'
+                ], 404);
+            }
+
+            return back()->with('error', 'Pengguna tidak ditemukan');
+
         } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to delete user',
-                'error' => $e->getMessage()
-            ], 500);
+            DB::rollBack();
+            Log::error('Error deleting user: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menghapus pengguna',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', 'Gagal menghapus pengguna');
         }
     }
 }

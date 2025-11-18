@@ -2,61 +2,6 @@
 @section('page_title', 'Kelola Pengguna')
 @section('content')
 
-@php
-    // Data Dummy Pengguna
-    $users = collect([
-        (object)[
-            'id' => 1,
-            'name' => 'Admin Utama',
-            'email' => 'admin@pln.co.id',
-            'role' => 'admin',
-            'email_verified_at' => '2024-01-15 10:30:00',
-            'created_at' => '2024-01-15 10:30:00',
-            'last_login_at' => '2024-03-20 14:25:00',
-            'is_active' => true
-        ],
-        (object)[
-            'id' => 2,
-            'name' => 'Surveyor Jakarta',
-            'email' => 'surveyor.jakarta@pln.co.id',
-            'role' => 'surveyor',
-            'email_verified_at' => '2024-01-20 09:15:00',
-            'created_at' => '2024-01-20 09:15:00',
-            'last_login_at' => '2024-03-19 11:30:00',
-            'is_active' => true
-        ],
-        (object)[
-            'id' => 3,
-            'name' => 'Surveyor Bandung',
-            'email' => 'surveyor.bandung@pln.co.id',
-            'role' => 'surveyor',
-            'email_verified_at' => '2024-02-05 14:20:00',
-            'created_at' => '2024-02-05 14:20:00',
-            'last_login_at' => '2024-03-18 16:45:00',
-            'is_active' => true
-        ],
-        (object)[
-            'id' => 4,
-            'name' => 'Manager Area',
-            'email' => 'manager.area@pln.co.id',
-            'role' => 'admin',
-            'email_verified_at' => '2024-02-10 11:00:00',
-            'created_at' => '2024-02-10 11:00:00',
-            'last_login_at' => '2024-03-17 10:15:00',
-            'is_active' => false
-        ],
-        (object)[
-            'id' => 5,
-            'name' => 'Surveyor Surabaya',
-            'email' => 'surveyor.surabaya@pln.co.id',
-            'role' => 'surveyor',
-            'email_verified_at' => null,
-            'created_at' => '2024-03-01 08:30:00',
-            'last_login_at' => null,
-            'is_active' => true
-        ],
-    ]);
-@endphp
 
 <div class="space-y-6" x-data="userManager()">
     {{-- Page Header --}}
