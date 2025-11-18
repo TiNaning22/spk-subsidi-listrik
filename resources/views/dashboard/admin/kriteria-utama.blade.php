@@ -2,52 +2,6 @@
 @section('page_title', 'Kelola Kriteria Utama')
 @section('content')
 
-@php
-    // Data Dummy Kriteria
-    $kriteria = collect([
-        (object)[
-            'id' => 1,
-            'kode_kriteria' => 'K001',
-            'nama_kriteria' => 'Penghasilan',
-            'bobot_global' => 0.35,
-            'tipe' => 'benefit',
-            'is_active' => 1
-        ],
-        (object)[
-            'id' => 2,
-            'kode_kriteria' => 'K002',
-            'nama_kriteria' => 'Tanggungan Keluarga',
-            'bobot_global' => 0.25,
-            'tipe' => 'cost',
-            'is_active' => 1
-        ],
-        (object)[
-            'id' => 3,
-            'kode_kriteria' => 'K003',
-            'nama_kriteria' => 'Kondisi Rumah',
-            'bobot_global' => 0.20,
-            'tipe' => 'cost',
-            'is_active' => 1
-        ],
-        (object)[
-            'id' => 4,
-            'kode_kriteria' => 'K004',
-            'nama_kriteria' => 'Kepemilikan Aset',
-            'bobot_global' => 0.15,
-            'tipe' => 'cost',
-            'is_active' => 1
-        ],
-        (object)[
-            'id' => 5,
-            'kode_kriteria' => 'K005',
-            'nama_kriteria' => 'Jarak Lokasi',
-            'bobot_global' => 0.05,
-            'tipe' => 'cost',
-            'is_active' => 0
-        ],
-    ]);
-@endphp
-
 <div class="space-y-6" x-data="kriteriaManager()">
     {{-- Page Header --}}
     <div class="flex items-center justify-between">
@@ -64,18 +18,116 @@
         </a>
     </div>
 
-    {{-- Alert Section (Example) --}}
-    <div x-data="{ show: false }">
-        <div x-show="show" x-transition>
-            <x-alert 
-                type="success" 
-                title="Berhasil!" 
-                dismissible="true"
-                @close="show = false">
-                Data kriteria berhasil disimpan!
-            </x-alert>
+    <div x-show="alertState.show" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 transform translate-y-2"
+         x-transition:enter-end="opacity-100 transform translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 transform translate-y-0"
+         x-transition:leave-end="opacity-0 transform translate-y-2"
+         class="fixed top-4 right-4 z-50 max-w-sm w-full">
+        <div class="rounded-lg border p-4 shadow-lg"
+             :class="{
+                 'bg-green-50 border-green-200': alertState.type === 'success',
+                 'bg-red-50 border-red-200': alertState.type === 'danger',
+                 'bg-amber-50 border-amber-200': alertState.type === 'warning',
+                 'bg-blue-50 border-blue-200': alertState.type === 'info'
+             }">
+            <div class="flex gap-3">
+                {{-- Icon --}}
+                <div class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                     :class="{
+                         'text-green-600': alertState.type === 'success',
+                         'text-red-600': alertState.type === 'danger',
+                         'text-amber-600': alertState.type === 'warning',
+                         'text-blue-600': alertState.type === 'info'
+                     }">
+                    <svg x-show="alertState.type === 'success'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <svg x-show="alertState.type === 'danger'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                    <svg x-show="alertState.type === 'warning'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <svg x-show="alertState.type === 'info'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </div>
+
+                {{-- Content --}}
+                <div class="flex-1">
+                    <p class="font-semibold" 
+                       :class="{
+                           'text-green-800': alertState.type === 'success',
+                           'text-red-800': alertState.type === 'danger',
+                           'text-amber-800': alertState.type === 'warning',
+                           'text-blue-800': alertState.type === 'info'
+                       }">
+                        <span x-text="alertState.title"></span>
+                    </p>
+                    <div class="text-sm mt-1"
+                         :class="{
+                             'text-green-700': alertState.type === 'success',
+                             'text-red-700': alertState.type === 'danger',
+                             'text-amber-700': alertState.type === 'warning',
+                             'text-blue-700': alertState.type === 'info'
+                         }">
+                        <span x-text="alertState.message"></span>
+                    </div>
+                </div>
+
+                {{-- Close Button --}}
+                <button @click="closeAlert()" class="flex-shrink-0 hover:opacity-70 transition-opacity"
+                        :class="{
+                            'text-green-600': alertState.type === 'success',
+                            'text-red-600': alertState.type === 'danger',
+                            'text-amber-600': alertState.type === 'warning',
+                            'text-blue-600': alertState.type === 'info'
+                        }">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
         </div>
     </div>
+
+    {{-- Success Alert --}}
+    @if(session('success'))
+    <div x-data="{ showSuccess: true }">
+        <x-alert 
+            type="success" 
+            title="Berhasil!" 
+            dismissible="true"
+            @close="showSuccess = false"
+            x-show="showSuccess">
+            {{ session('success') }}
+        </x-alert>
+    </div>
+    @endif
+
+    {{-- Error Alert --}}
+    @if(session('error'))
+    <div x-data="{ showError: true }">
+        <x-alert 
+            type="danger" 
+            title="Terjadi Kesalahan!" 
+            dismissible="true"
+            @close="showError = false"
+            x-show="showError">
+            {{ session('error') }}
+        </x-alert>
+    </div>
+    @endif
 
     {{-- Stats Cards --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -209,7 +261,7 @@
                                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                     </svg>
                                 </button>
-                                <a 
+                                {{-- <a 
                                     href="{{ url('/admin/kriteria/'.$item->id.'/sub-kriteria') }}"
                                     class="p-2 bg-pln-softblue text-pln-lightblue rounded-lg hover:bg-blue-100 transition-colors"
                                     title="Sub Kriteria">
@@ -217,7 +269,7 @@
                                         <polyline points="9 11 12 14 22 4"></polyline>
                                         <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                                     </svg>
-                                </a>
+                                </a> --}}
                                  <button 
                                     @click="deleteKriteria({{ $item->id }})"
                                     class="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
@@ -261,7 +313,7 @@
 function kriteriaManager() {
     return {
         searchQuery: '',
-        showEditModal: false, // ✅ Sudah ada
+        showEditModal: false,
         editData: {
             id: null,
             kode_kriteria: '',
@@ -271,12 +323,41 @@ function kriteriaManager() {
             is_active: false
         },
 
+        alertState: {
+            show: false,
+            type: 'success',
+            title: '',
+            message: ''
+        },
+
         searchFilter(kode, nama) {
             if (this.searchQuery === '') return true;
             
             const query = this.searchQuery.toLowerCase();
             return kode.toLowerCase().includes(query) || 
                    nama.toLowerCase().includes(query);
+        },
+
+        showAlert(type, title, message) {
+            this.alertState = {
+                show: true,
+                type: type,
+                title: title,
+                message: message
+            };
+            
+            // Auto hide setelah 5 detik untuk success, 8 detik untuk error
+            const duration = type === 'success' ? 5000 : 8000;
+            setTimeout(() => {
+                if (this.alertState.show) {
+                    this.alertState.show = false;
+                }
+            }, duration);
+        },
+
+        // ✅ Fungsi untuk menutup alert
+        closeAlert() {
+            this.alertState.show = false;
         },
 
         openEditModal(item) {
@@ -290,8 +371,7 @@ function kriteriaManager() {
             };
             this.showEditModal = true;
             document.body.style.overflow = 'hidden';
-            
-            // ✅ Tambahkan delay untuk memastikan Alpine sudah siap
+        
             setTimeout(() => {
                 console.log('Modal State:', this.showEditModal);
                 console.log('Edit Data:', this.editData);
@@ -304,10 +384,59 @@ function kriteriaManager() {
         },
 
         updateKriteria() {
-            console.log('Update Data:', this.editData);
-            alert('Data berhasil diupdate!\n\nID: ' + this.editData.id + '\nKode: ' + this.editData.kode_kriteria + '\nNama: ' + this.editData.nama_kriteria);
-            this.closeEditModal();
-            window.location.reload();
+            // Validasi form
+            if (!this.editData.kode_kriteria || !this.editData.nama_kriteria || !this.editData.bobot_global) {
+                alert('Semua field harus diisi!');
+                return;
+            }
+
+            // Validasi bobot
+            if (this.editData.bobot_global < 0 || this.editData.bobot_global > 1) {
+                alert('Bobot global harus antara 0 dan 1');
+                return;
+            }
+
+            // Kirim request update
+            fetch(`/kriteria-utama/${this.editData.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    kode_kriteria: this.editData.kode_kriteria,
+                    nama_kriteria: this.editData.nama_kriteria,
+                    bobot_global: parseFloat(this.editData.bobot_global),
+                    tipe: this.editData.tipe,
+                    is_active: this.editData.is_active
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    this.showAlert('success', 'Berhasil!', 'Data kriteria berhasil diupdate!');
+                    this.closeEditModal();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    // Tampilkan error validasi jika ada
+                    if (data.errors) {
+                        let errorMsg = 'Validasi gagal:\n';
+                        Object.values(data.errors).forEach(error => {
+                            errorMsg += '- ' + error[0] + '\n';
+                        });
+                        this.showAlert('danger', 'Validasi Gagal!', errorMsg);
+                    } else {
+                        this.showAlert('danger', 'Gagal!', data.message || 'Gagal mengupdate data');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan saat mengupdate data');
+            });
         },
 
         deleteKriteria(id) {
@@ -323,11 +452,33 @@ function kriteriaManager() {
         },
 
         confirmDelete() {
-            console.log('Delete ID:', this.deleteId);
-            alert('Data dengan ID ' + this.deleteId + ' berhasil dihapus!');
-            this.closeDeleteModal();
-            window.location.reload();
-        }
+            if (!this.deleteId) return;
+
+            // Kirim request delete
+            fetch(`/kriteria-utama/${this.deleteId}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    this.showAlert('success', 'Berhasil!', 'Data kriteria berhasil dihapus!');
+                    this.closeDeleteModal();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    this.showAlert('danger', 'Gagal!', data.message || 'Gagal menghapus data');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                this.showAlert('danger', 'Error!', 'Terjadi kesalahan saat menghapus data');
+            });
+        },
     }
 }
 </script>

@@ -78,7 +78,6 @@ class CalonPenerimaController extends Controller
     public function create()
     {
         try {
-           
             $surveyors = User::where('role', 'surveyor')->get();
             
             return view('dashboard.surveyor.tambah-calon-penerima', compact('surveyors'));

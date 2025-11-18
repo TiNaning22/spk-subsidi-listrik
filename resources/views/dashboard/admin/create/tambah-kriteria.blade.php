@@ -24,14 +24,33 @@
             type="info" 
             title="Panduan Pengisian" 
             dismissible="true"
+            @close="showAlert = false"
             x-show="showAlert">
             Pastikan kode kriteria unik dan nama kriteria deskriptif. Bobot global harus bernilai antara 0 dan 1 (contoh: 0.35 untuk 35%).
         </x-alert>
     </div>
 
+    {{-- Validation Errors --}}
+    @if($errors->any())
+    <div x-data="{ showValidation: true }">
+        <x-alert 
+            type="danger" 
+            title="Terdapat Kesalahan Input!" 
+            dismissible="true"
+            @close="showValidation = false"
+            x-show="showValidation">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </x-alert>
+    </div>
+    @endif
+
     {{-- Form Card --}}
     <div class="bg-white rounded-lg shadow-md p-8">
-        <form method="POST" action="{{ url('/admin/kriteria/store') }}" class="space-y-6">
+        <form method="POST" action="{{ route('admin.kriteria.store') }}" class="space-y-6">
             @csrf
             
             {{-- Form Row 1: Kode Kriteria dan Nama Kriteria --}}
@@ -45,10 +64,14 @@
                         type="text" 
                         id="kode_kriteria" 
                         name="kode_kriteria" 
+                        value="{{ old('kode_kriteria') }}"
                         placeholder="Contoh: K001, K002" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('kode_kriteria') border-red-300 @enderror"
                         required
                     />
+                    @error('kode_kriteria')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Kode unik untuk identifikasi kriteria</p>
                 </div>
 
@@ -61,10 +84,14 @@
                         type="text" 
                         id="nama_kriteria" 
                         name="nama_kriteria" 
+                        value="{{ old('nama_kriteria') }}"
                         placeholder="Contoh: Penghasilan, Tanggungan Keluarga" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('nama_kriteria') border-red-300 @enderror"
                         required
                     />
+                    @error('nama_kriteria')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nama deskriptif kriteria penilaian</p>
                 </div>
             </div>
@@ -81,15 +108,18 @@
                             type="number" 
                             id="bobot_global" 
                             name="bobot_global" 
+                            value="{{ old('bobot_global') }}"
                             placeholder="0.35" 
                             step="0.01"
                             min="0"
                             max="1"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('bobot_global') border-red-300 @enderror"
                             required
                         />
-                        {{-- <span class="absolute right-4 top-2.5 text-gray-500 text-sm">%</span> --}}
                     </div>
+                    @error('bobot_global')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nilai antara 0 dan 1 (0.35 = 35%)</p>
                 </div>
 
@@ -101,13 +131,16 @@
                     <select 
                         id="tipe" 
                         name="tipe" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('tipe') border-red-300 @enderror"
                         required
                     >
                         <option value="">-- Pilih Tipe --</option>
-                        <option value="benefit">Benefit (Semakin Tinggi Semakin Baik)</option>
-                        <option value="cost">Cost (Semakin Rendah Semakin Baik)</option>
+                        <option value="benefit" {{ old('tipe') == 'benefit' ? 'selected' : '' }}>Benefit (Semakin Tinggi Semakin Baik)</option>
+                        <option value="cost" {{ old('tipe') == 'cost' ? 'selected' : '' }}>Cost (Semakin Rendah Semakin Baik)</option>
                     </select>
+                    @error('tipe')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Tentukan tipe kriteria penilaian</p>
                 </div>
             </div>
@@ -119,11 +152,14 @@
                         type="checkbox" 
                         name="is_active" 
                         value="1"
-                        checked
+                        {{ old('is_active', true) ? 'checked' : '' }}
                         class="w-4 h-4 text-pln-lightblue rounded focus:ring-2 focus:ring-pln-lightblue cursor-pointer"
                     />
                     <span class="text-sm font-medium text-gray-700">Kriteria Aktif</span>
                 </label>
+                @error('is_active')
+                    <p class="text-red-500 text-xs mt-1 ml-7">{{ $message }}</p>
+                @enderror
                 <p class="text-xs text-gray-500 mt-1 ml-7">Centang jika kriteria ini akan digunakan dalam penilaian</p>
             </div>
 
@@ -168,7 +204,7 @@
                     Simpan Kriteria
                 </button>
                 <a 
-                    href="{{ url('/admin/kriteria') }}" 
+                    href="{{ route('admin.kriteria') }}" 
                     class="flex items-center gap-2 px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-all duration-200"
                 >
                     <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalonPenerimaController;
+use App\Http\Controllers\KriteriaUtamaController;
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -19,13 +20,24 @@ Route::get('/dashboard/surveyor', function () {
     return view('dashboard.surveyor.index');
 })->name('surveyor.dashboard');
 
-Route::get('/kriteria', function () {
-    return view('dashboard.admin.kriteria-utama');
-})->name('admin.kriteria');
+// Route::get('/kriteria', function () {
+//     return view('dashboard.admin.kriteria-utama');
+// })->name('admin.kriteria');
 
-Route::get('/tambah-kriteria', function () {
-    return view('dashboard.admin.create.tambah-kriteria');
-})->name('admin.tambah-kriteria');
+// Route::get('/tambah-kriteria', function () {
+//     return view('dashboard.admin.create.tambah-kriteria');
+// })->name('admin.tambah-kriteria');
+
+Route::prefix('kriteria-utama')->name('admin.')->group(function () {
+    Route::get('/', [KriteriaUtamaController::class, 'index'])->name('kriteria');
+    Route::get('/create', [KriteriaUtamaController::class, 'create'])->name('tambah-kriteria');
+    Route::post('/', [KriteriaUtamaController::class, 'store'])->name('kriteria.store');
+    Route::get('/{id}', [KriteriaUtamaController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [KriteriaUtamaController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [KriteriaUtamaController::class, 'update'])->name('update');
+    Route::delete('/{id}', [KriteriaUtamaController::class, 'destroy'])->name('destroy.kriteria');
+    Route::post('/{id}/toggle-status', [KriteriaUtamaController::class, 'toggleStatus'])->name('toggle-status');
+});
 
 Route::get('/sub-kriteria', function () {
     return view('dashboard.admin.sub-kriteria');

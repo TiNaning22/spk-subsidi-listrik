@@ -3,6 +3,92 @@
 @section('content')
 
 <div class="space-y-6" x-data="calonPenerimaManager()">
+    
+    {{-- ✅ ALERT COMPONENT UNTUK OPERASI CRUD --}}
+    <div x-show="alertState.show" 
+         x-cloak
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 transform translate-y-2"
+         x-transition:enter-end="opacity-100 transform translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 transform translate-y-0"
+         x-transition:leave-end="opacity-0 transform translate-y-2"
+         class="fixed top-4 right-4 z-[60] max-w-sm w-full">
+        <div class="rounded-lg border p-4 shadow-lg"
+             :class="{
+                 'bg-green-50 border-green-200': alertState.type === 'success',
+                 'bg-red-50 border-red-200': alertState.type === 'danger',
+                 'bg-amber-50 border-amber-200': alertState.type === 'warning',
+                 'bg-blue-50 border-blue-200': alertState.type === 'info'
+             }">
+            <div class="flex gap-3">
+                {{-- Icon --}}
+                <div class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                     :class="{
+                         'text-green-600': alertState.type === 'success',
+                         'text-red-600': alertState.type === 'danger',
+                         'text-amber-600': alertState.type === 'warning',
+                         'text-blue-600': alertState.type === 'info'
+                     }">
+                    <svg x-show="alertState.type === 'success'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <svg x-show="alertState.type === 'danger'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                    <svg x-show="alertState.type === 'warning'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <svg x-show="alertState.type === 'info'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </div>
+
+                {{-- Content --}}
+                <div class="flex-1">
+                    <p class="font-semibold" 
+                       :class="{
+                           'text-green-800': alertState.type === 'success',
+                           'text-red-800': alertState.type === 'danger',
+                           'text-amber-800': alertState.type === 'warning',
+                           'text-blue-800': alertState.type === 'info'
+                       }">
+                        <span x-text="alertState.title"></span>
+                    </p>
+                    <div class="text-sm mt-1"
+                         :class="{
+                             'text-green-700': alertState.type === 'success',
+                             'text-red-700': alertState.type === 'danger',
+                             'text-amber-700': alertState.type === 'warning',
+                             'text-blue-700': alertState.type === 'info'
+                         }">
+                        <span x-text="alertState.message"></span>
+                    </div>
+                </div>
+
+                {{-- Close Button --}}
+                <button @click="closeAlert()" class="flex-shrink-0 hover:opacity-70 transition-opacity"
+                        :class="{
+                            'text-green-600': alertState.type === 'success',
+                            'text-red-600': alertState.type === 'danger',
+                            'text-amber-600': alertState.type === 'warning',
+                            'text-blue-600': alertState.type === 'info'
+                        }">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
     {{-- Page Header --}}
     <div class="flex items-center justify-between">
         <div>
@@ -18,29 +104,28 @@
         </a>
     </div>
 
-    {{-- Success Alert --}}
+    {{-- Session Alerts --}}
     @if(session('success'))
-    <div x-data="{ showSuccess: true }">
+    <div x-data="{ showSessionAlert: true }">
         <x-alert 
             type="success" 
             title="Berhasil!" 
             dismissible="true"
-            @close="showSuccess = false"
-            x-show="showSuccess">
+            @close="showSessionAlert = false"
+            x-show="showSessionAlert">
             {{ session('success') }}
         </x-alert>
     </div>
     @endif
 
-    {{-- Error Alert --}}
     @if(session('error'))
-    <div x-data="{ showError: true }">
+    <div x-data="{ showSessionError: true }">
         <x-alert 
             type="danger" 
             title="Terjadi Kesalahan!" 
             dismissible="true"
-            @close="showError = false"
-            x-show="showError">
+            @close="showSessionError = false"
+            x-show="showSessionError">
             {{ session('error') }}
         </x-alert>
     </div>
@@ -315,6 +400,37 @@ function calonPenerimaManager() {
         },
         deleteId: null,
         isLoading: false,
+        
+        // ✅ Alert State untuk semua operasi
+        alertState: {
+            show: false,
+            type: 'success',
+            title: '',
+            message: ''
+        },
+
+        // ✅ Fungsi untuk menampilkan alert
+        showAlert(type, title, message) {
+            this.alertState = {
+                show: true,
+                type: type,
+                title: title,
+                message: message
+            };
+            
+            // Auto hide setelah beberapa detik
+            const duration = type === 'success' ? 5000 : 8000;
+            setTimeout(() => {
+                if (this.alertState.show) {
+                    this.alertState.show = false;
+                }
+            }, duration);
+        },
+
+        // ✅ Fungsi untuk menutup alert
+        closeAlert() {
+            this.alertState.show = false;
+        },
 
         searchFilter(nama, noKK, status) {
             if (this.searchQuery === '' && this.statusFilter === '') return true;
@@ -356,7 +472,6 @@ function calonPenerimaManager() {
                 
                 const formData = new FormData();
                 formData.append('_method', 'PUT');
-                const token = localStorage.getItem('auth_token');
                 
                 // Append all form fields
                 Object.keys(this.editData).forEach(key => {
@@ -365,11 +480,11 @@ function calonPenerimaManager() {
                     }
                 });
 
-                const response = await fetch(`/api/calon-penerima/${this.editData.id}`, {
+                const response = await fetch(`/calon-penerima/${this.editData.id}`, {
                     method: 'POST',
                     body: formData,
                     headers: {
-                        'Authorization': `Bearer ${token}`,
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
                     }
@@ -378,21 +493,23 @@ function calonPenerimaManager() {
                 const result = await response.json();
 
                 if (response.ok && result.success) {
-                    // Close modal and redirect to show session alert
+                    this.showAlert('success', 'Berhasil!', 'Data calon penerima berhasil diupdate!');
                     this.closeEditModal();
-                    window.location.href = "{{ route('surveyor.calon-penerima') }}";
+                    // Reload halaman setelah 1.5 detik untuk memberi waktu melihat alert
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
                 } else {
-                    // Handle validation errors - show in modal or redirect with error
                     if (result.errors) {
                         const errorList = Object.values(result.errors).flat().join(', ');
-                        alert('Validasi gagal: ' + errorList);
+                        this.showAlert('danger', 'Validasi Gagal!', errorList);
                     } else {
-                        alert(result.message || 'Gagal memperbarui data.');
+                        this.showAlert('danger', 'Gagal!', result.message || 'Gagal memperbarui data.');
                     }
                 }
             } catch (error) {
                 console.error('Error updating calon penerima:', error);
-                alert('Terjadi kesalahan saat memperbarui data.');
+                this.showAlert('danger', 'Error!', 'Terjadi kesalahan saat memperbarui data.');
             } finally {
                 this.isLoading = false;
             }
@@ -418,13 +535,12 @@ function calonPenerimaManager() {
 
                 const formData = new FormData();
                 formData.append('_method', 'DELETE');
-                const token = localStorage.getItem('auth_token');
 
-                const response = await fetch(`/api/calon-penerima/${this.deleteId}`, {
+                const response = await fetch(`/calon-penerima/${this.deleteId}`, {
                     method: 'POST',
                     body: formData,
                     headers: {
-                        'Authorization': `Bearer ${token}`,
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
                     }
@@ -433,14 +549,18 @@ function calonPenerimaManager() {
                 const result = await response.json();
 
                 if (response.ok && result.success) {
-                    // Redirect to show session success message
-                    window.location.href = "{{ route('surveyor.calon-penerima') }}";
+                    this.showAlert('success', 'Berhasil!', 'Data calon penerima berhasil dihapus!');
+                    this.closeDeleteModal();
+                    // Reload halaman setelah 1.5 detik untuk memberi waktu melihat alert
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
                 } else {
-                    alert(result.message || 'Gagal menghapus data.');
+                    this.showAlert('danger', 'Gagal!', result.message || 'Gagal menghapus data.');
                 }
             } catch (error) {
                 console.error('Error deleting calon penerima:', error);
-                alert('Terjadi kesalahan saat menghapus data.');
+                this.showAlert('danger', 'Error!', 'Terjadi kesalahan saat menghapus data.');
             } finally {
                 this.isLoading = false;
             }
