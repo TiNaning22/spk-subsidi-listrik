@@ -78,7 +78,7 @@
                     </div>
                 </div>
             </div>
-        <form method="POST" action="" class="space-y-6">
+        <form method="POST" action="{{ route('register.user') }}" class="space-y-6">
             @csrf
 
             {{-- Form Row 1: Nama dan Email --}}

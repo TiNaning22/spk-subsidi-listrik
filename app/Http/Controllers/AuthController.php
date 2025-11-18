@@ -40,6 +40,7 @@ class AuthController extends Controller
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users',
                 'role' => 'required|in:admin,surveyor',
+                'is_active' => 'nullable|boolean',
             ], [
                 'name.required' => 'Nama harus diisi',
                 'email.required' => 'Email harus diisi',
@@ -72,6 +73,7 @@ class AuthController extends Controller
                 'email' => $request->email,
                 'password' => Hash::make($generatedPassword),
                 'role' => $request->role,
+                'is_active' => $request->has('is_active') ? true : false,
             ]);
 
             // Kirim email dengan password
@@ -94,7 +96,7 @@ class AuthController extends Controller
             }
 
             return redirect()
-                ->route('dashboard')
+                ->route('tambah-user')
                 ->with('success', 'Registrasi berhasil! Password telah dikirim ke email ' . $user->email);
 
         } catch (Exception $e) {

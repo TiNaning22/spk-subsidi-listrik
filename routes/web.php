@@ -49,6 +49,8 @@ Route::get('/tambah-user', function () {
     return view('dashboard.admin.create.tambah-user');
 })->name('admin.tambah-user');
 
+Route::post('/calon-penerima', [AuthController::class, 'register'])->name('register.user');
+
 Route::name('admin.')->group(function () {
     Route::get('user', [AuthController::class, 'index'])->name('user');
 });
