@@ -31,7 +31,7 @@
 
     {{-- Form Card --}}
     <div class="bg-white rounded-lg shadow-md p-8">
-        <form method="POST" action="{{ url('/admin/parameter-nilai/store') }}" class="space-y-6">
+        <form method="POST" action="{{ route('admin.parameter.store') }}" class="space-y-6">
             @csrf
 
             {{-- Sub Kriteria Selection --}}
@@ -46,15 +46,18 @@
                     required
                 >
                     <option value="">-- Pilih Sub Kriteria --</option>
-                    <optgroup label="K001 - Penghasilan Keluarga">
-                        <option value="1">SK001 - Penghasilan Sangat Rendah</option>
-                        <option value="2">SK002 - Penghasilan Rendah</option>
-                        <option value="3">SK003 - Penghasilan Cukup</option>
-                    </optgroup>
-                    <optgroup label="K002 - Tanggungan Keluarga">
-                        <option value="4">SK004 - Tanggungan Sangat Besar</option>
-                        <option value="5">SK005 - Tanggungan Besar</option>
-                    </optgroup>
+                    @foreach($subKriteriaList->groupBy('kriteriaUtama.kode_kriteria') as $kriteriaKode => $subKriteriaGroup)
+                        @php
+                            $kriteria = $subKriteriaGroup->first()->kriteriaUtama;
+                        @endphp
+                        <optgroup label="{{ $kriteria->kode_kriteria }} - {{ $kriteria->nama_kriteria }}">
+                            @foreach($subKriteriaGroup as $subKriteria)
+                                <option value="{{ $subKriteria->id }}">
+                                    {{ $subKriteria->kode_sub_kriteria }} - {{ $subKriteria->nama_sub_kriteria }}
+                                </option>
+                            @endforeach
+                        </optgroup>
+                    @endforeach
                 </select>
                 <p class="text-xs text-gray-500 mt-1">Pilih sub kriteria yang akan diberikan nilai/parameter</p>
             </div>

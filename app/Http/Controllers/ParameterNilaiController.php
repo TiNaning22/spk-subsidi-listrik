@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Routing\Controller;
 
 class ParameterNilaiController extends Controller
 {
@@ -62,7 +63,7 @@ class ParameterNilaiController extends Controller
             $minNilai = ParameterNilai::min('nilai_mentah') ?? 0;
             $maxNilai = ParameterNilai::max('nilai_mentah') ?? 0;
 
-            return view('dashboard.parameter-nilai.index', compact(
+            return view('dashboard.admin.parameter', compact(
                 'parameterNilai',
                 'subKriteriaList',
                 'totalParameter',
@@ -100,7 +101,7 @@ class ParameterNilaiController extends Controller
                 return back()->with('warning', 'Tidak ada sub kriteria aktif. Silakan tambahkan sub kriteria terlebih dahulu.');
             }
 
-            return view('dashboard.parameter-nilai.create', compact('subKriteriaList'));
+            return view('dashboard.admin.create.tambah-parameter', compact('subKriteriaList'));
             
         } catch (\Exception $e) {
             Log::error('Error loading create form: ' . $e->getMessage());
@@ -211,7 +212,7 @@ class ParameterNilaiController extends Controller
             }
 
             return redirect()
-                ->route('parameter-nilai.index')
+                ->route('admin.parameter')
                 ->with('success', 'Parameter nilai berhasil ditambahkan');
             
         } catch (\Exception $e) {
@@ -400,7 +401,7 @@ class ParameterNilaiController extends Controller
             }
 
             return redirect()
-                ->route('parameter-nilai.index')
+                ->route('dashboard.admin.parameter')
                 ->with('success', 'Parameter nilai berhasil diperbarui');
             
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {

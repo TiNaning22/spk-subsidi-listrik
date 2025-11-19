@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SubKriteriaController;
 use App\Http\Controllers\CalonPenerimaController;
 use App\Http\Controllers\KriteriaUtamaController;
+use App\Http\Controllers\ParameterNilaiController;
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -63,13 +64,27 @@ Route::prefix('sub-kriteria')->name('admin.')->group(function () {
     Route::get('/bobot-summary/{kriteriaUtamaId}', [SubKriteriaController::class, 'getBobotSummary'])->name('bobot-summary');
 });
 
-Route::get('/parameter', function () {
-    return view('dashboard.admin.parameter');
-})->name('admin.parameter');
+// Route::get('/parameter', function () {
+//     return view('dashboard.admin.parameter');
+// })->name('admin.parameter');
 
-Route::get('/tambah-parameter', function () {
-    return view('dashboard.admin.create.tambah-parameter');
-})->name('admin.tambah-parameter');
+// Route::get('/tambah-parameter', function () {
+//     return view('dashboard.admin.create.tambah-parameter');
+// })->name('admin.tambah-parameter');
+
+Route::prefix('parameter')->name('admin.')->group(function () {
+    Route::get('/', [ParameterNilaiController::class, 'index'])->name('parameter');
+    Route::get('/create', [ParameterNilaiController::class, 'create'])->name('tambah-parameter');
+    Route::post('/', [ParameterNilaiController::class, 'store'])->name('parameter.store');
+    Route::get('/{id}', [ParameterNilaiController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [ParameterNilaiController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [ParameterNilaiController::class, 'update'])->name('update');
+    Route::delete('/{id}', [ParameterNilaiController::class, 'destroy'])->name('destroy');
+    
+    // Route tambahan untuk API
+    Route::get('/sub-kriteria/{subKriteriaId}', [ParameterNilaiController::class, 'getBySubKriteria'])->name('by-sub-kriteria');
+    Route::post('/update-urutan', [ParameterNilaiController::class, 'updateUrutan'])->name('update-urutan');
+});
 
 Route::get('/user', function () {
     return view('dashboard.admin.user');
