@@ -9,8 +9,8 @@ class SubKriteria extends Model
    
     protected $fillable = [
         'kriteria_utama_id',
-        'kode_parameter',
-        'nama_parameter',
+        'kode_sub_kriteria',
+        'nama_sub_kriteria',
         'bobot_lokal',
         'is_active',
     ];

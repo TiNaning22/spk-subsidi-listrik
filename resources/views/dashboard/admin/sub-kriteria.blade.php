@@ -2,57 +2,6 @@
 @section('page_title', 'Daftar Sub Kriteria')
 @section('content')
 
-@php
-    // Data Dummy Sub Kriteria
-    $subKriteria = collect([
-        (object)[
-            'id' => 1,
-            'kode_sub_kriteria' => 'SK001',
-            'nama_sub_kriteria' => 'Penghasilan Sangat Rendah',
-            'kriteria_utama' => 'K001 - Penghasilan Keluarga',
-            'kriteria_id' => 1,
-            'bobot_lokal' => 0.40,
-            'is_active' => 1
-        ],
-        (object)[
-            'id' => 2,
-            'kode_sub_kriteria' => 'SK002',
-            'nama_sub_kriteria' => 'Penghasilan Rendah',
-            'kriteria_utama' => 'K001 - Penghasilan Keluarga',
-            'kriteria_id' => 1,
-            'bobot_lokal' => 0.30,
-            'is_active' => 1
-        ],
-        (object)[
-            'id' => 3,
-            'kode_sub_kriteria' => 'SK003',
-            'nama_sub_kriteria' => 'Penghasilan Cukup',
-            'kriteria_utama' => 'K001 - Penghasilan Keluarga',
-            'kriteria_id' => 1,
-            'bobot_lokal' => 0.30,
-            'is_active' => 0
-        ],
-        (object)[
-            'id' => 4,
-            'kode_sub_kriteria' => 'SK004',
-            'nama_sub_kriteria' => 'Tanggungan 1-2 Orang',
-            'kriteria_utama' => 'K002 - Tanggungan Keluarga',
-            'kriteria_id' => 2,
-            'bobot_lokal' => 0.20,
-            'is_active' => 1
-        ],
-        (object)[
-            'id' => 5,
-            'kode_sub_kriteria' => 'SK005',
-            'nama_sub_kriteria' => 'Tanggungan 3-4 Orang',
-            'kriteria_utama' => 'K002 - Tanggungan Keluarga',
-            'kriteria_id' => 2,
-            'bobot_lokal' => 0.35,
-            'is_active' => 1
-        ],
-    ]);
-@endphp
-
 <div class="space-y-6" x-data="subKriteriaManager()">
     {{-- Page Header --}}
     <div class="flex items-center justify-between">
@@ -103,7 +52,7 @@
         <x-stats-card 
             title="Sub Kriteria Aktif" 
             :value="$subKriteria->where('is_active', 1)->count()"
-            subtitle="{{ round(($subKriteria->where('is_active', 1)->count() / $subKriteria->count()) * 100) }}% dari total"
+            :subtitle="($subKriteria->count() > 0 ? round(($subKriteria->where('is_active', 1)->count() / $subKriteria->count()) * 100) : 0) . '% dari total'"
             trendType="success"
             bgColor="bg-green-100"
             borderColor="border-green-500">
@@ -117,7 +66,7 @@
         <x-stats-card 
             title="Sub Kriteria Nonaktif" 
             :value="$subKriteria->where('is_active', 0)->count()"
-            subtitle="{{ round(($subKriteria->where('is_active', 0)->count() / $subKriteria->count()) * 100) }}% dari total"
+            :subtitle="($subKriteria->count() > 0 ? round(($subKriteria->where('is_active', 0)->count() / $subKriteria->count()) * 100) : 0) . '% dari total'"
             trendType="warning"
             bgColor="bg-amber-100"
             borderColor="border-amber-500">
@@ -132,7 +81,7 @@
 
         <x-stats-card 
             title="Rata-rata Bobot" 
-            :value="number_format($subKriteria->avg('bobot_lokal'), 2)"
+            :value="number_format($subKriteria->count() > 0 ? $subKriteria->avg('bobot_lokal') : 0, 2)"
             subtitle="Per sub kriteria"
             bgColor="bg-purple-100"
             borderColor="border-purple-500">
@@ -153,12 +102,12 @@
                 <div class="flex items-center gap-4">
                     <select 
                         class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent"
-                        x-model="filterSubKriteria"
+                        x-model="filterKriteria"
                     >
                         <option value="">Semua Kriteria</option>
-                        <option value="1">K001 - Kondisi Rumah</option>
-                        <option value="2">K002 - Profil Sosio Ekonomi</option>
-                        <option value="3">K003 - Demografi</option>
+                        @foreach($kriteriaUtamaList as $kriteria)
+                        <option value="{{ $kriteria->id }}">{{ $kriteria->kode_kriteria }} - {{ $kriteria->nama_kriteria }}</option>
+                        @endforeach
                     </select>
                     <input 
                         type="text" 
@@ -186,7 +135,7 @@
                 <tbody class="divide-y divide-gray-200">
                     @forelse($subKriteria as $index => $item)
                     <tr class="hover:bg-gray-50 transition-colors" 
-                        x-show="filterData('{{ $item->kode_sub_kriteria }}', '{{ $item->nama_sub_kriteria }}', {{ $item->kriteria_id }})"
+                        x-show="filterData('{{ $item->kode_sub_kriteria }}', '{{ $item->nama_sub_kriteria }}', {{ $item->kriteria_utama_id }})"
                         x-transition>
                         <td class="px-6 py-4 text-sm text-gray-800">{{ $index + 1 }}</td>
                         <td class="px-6 py-4">
@@ -195,12 +144,12 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 text-sm text-gray-800 font-medium">{{ $item->nama_sub_kriteria }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-600">{{ $item->kriteria_utama }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ $item->kriteriaUtama->nama_kriteria ?? 'N/A' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-800">
                             <div class="flex items-center gap-2">
                                 <div class="flex-1 bg-gray-200 rounded-full h-2 max-w-[100px]">
                                     <div class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue h-2 rounded-full" 
-                                         style="width: {{ $item->bobot_lokal * 100 }}%"></div>
+                                         style="width: {{ min($item->bobot_lokal * 100, 100) }}%"></div>
                                 </div>
                                 <span class="font-semibold">{{ number_format($item->bobot_lokal, 2) }}</span>
                             </div>
@@ -300,7 +249,7 @@ function subKriteriaManager() {
             id: null,
             kode_sub_kriteria: '',
             nama_sub_kriteria: '',
-            kriteria_id: '',
+            kriteria_utama_id: '',
             kriteria_utama: '',
             bobot_lokal: '',
             is_active: false
@@ -329,7 +278,7 @@ function subKriteriaManager() {
             this.detailData = {
                 kode_sub_kriteria: item.kode_sub_kriteria,
                 nama_sub_kriteria: item.nama_sub_kriteria,
-                kriteria_utama: item.kriteria_utama,
+                kriteria_utama: item.kriteriaUtama?.nama_kriteria || 'N/A',
                 bobot_lokal: item.bobot_lokal,
                 is_active: item.is_active
             };
@@ -347,8 +296,8 @@ function subKriteriaManager() {
                 id: item.id,
                 kode_sub_kriteria: item.kode_sub_kriteria,
                 nama_sub_kriteria: item.nama_sub_kriteria,
-                kriteria_id: item.kriteria_id,
-                kriteria_utama: item.kriteria_utama,
+                kriteria_utama_id: item.kriteria_utama_id,
+                kriteria_utama: item.kriteriaUtama?.nama_kriteria || 'N/A',
                 bobot_lokal: item.bobot_lokal,
                 is_active: item.is_active == 1
             };

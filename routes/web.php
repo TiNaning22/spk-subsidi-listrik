@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\SubKriteriaController;
 use App\Http\Controllers\CalonPenerimaController;
 use App\Http\Controllers\KriteriaUtamaController;
 
@@ -39,13 +40,28 @@ Route::prefix('kriteria-utama')->name('admin.')->group(function () {
     Route::post('/{id}/toggle-status', [KriteriaUtamaController::class, 'toggleStatus'])->name('toggle-status');
 });
 
-Route::get('/sub-kriteria', function () {
-    return view('dashboard.admin.sub-kriteria');
-})->name('admin.sub-kriteria');
+// Route::get('/sub-kriteria', function () {
+//     return view('dashboard.admin.sub-kriteria');
+// })->name('admin.sub-kriteria');
 
-Route::get('/tambah-sub-kriteria', function () {
-    return view('dashboard.admin.create.tambah-sub-kriteria');
-})->name('admin.tambah.sub-kriteria');
+// Route::get('/tambah-sub-kriteria', function () {
+//     return view('dashboard.admin.create.tambah-sub-kriteria');
+// })->name('admin.tambah.sub-kriteria');
+
+Route::prefix('sub-kriteria')->name('admin.')->group(function () {
+    Route::get('/', [SubKriteriaController::class, 'index'])->name('sub-kriteria');
+    Route::get('/create', [SubKriteriaController::class, 'create'])->name('tambah.sub-kriteria');
+    Route::post('/', [SubKriteriaController::class, 'store'])->name('sub-kriteria.store');
+    Route::get('/{id}', [SubKriteriaController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [SubKriteriaController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [SubKriteriaController::class, 'update'])->name('update');
+    Route::delete('/{id}', [SubKriteriaController::class, 'destroy'])->name('destroy');
+    Route::post('/{id}/toggle-status', [SubKriteriaController::class, 'toggleStatus'])->name('toggle-status');
+    
+    // Route tambahan untuk API
+    Route::get('/kriteria-utama/{kriteriaUtamaId}', [SubKriteriaController::class, 'getByKriteriaUtama'])->name('by-kriteria-utama');
+    Route::get('/bobot-summary/{kriteriaUtamaId}', [SubKriteriaController::class, 'getBobotSummary'])->name('bobot-summary');
+});
 
 Route::get('/parameter', function () {
     return view('dashboard.admin.parameter');
@@ -71,14 +87,6 @@ Route::name('admin.')->group(function () {
 Route::get('/hasil-perhitungan', function () {
     return view('dashboard.admin.laporan.hasil-perhitungan');
 })->name('laporan.hasil-perhitungan');
-
-// Route::get('/calon-penerima', function () {
-//     return view('dashboard.surveyor.calon-penerima');
-// })->name('surveyor.calon-penerima');
-
-// Route::get('/tambah-calon-penerima', function () {
-//     return view('dashboard.surveyor.tambah-calon-penerima');
-// })->name('surveyor.tambah-calon-penerima');
 
 // Route untuk Calon Penerima
 Route::name('surveyor.')->group(function () {

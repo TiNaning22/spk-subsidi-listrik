@@ -31,7 +31,7 @@
 
     {{-- Form Card --}}
     <div class="bg-white rounded-lg shadow-md p-8">
-        <form method="POST" action="{{ url('/admin/sub-kriteria/store') }}" class="space-y-6">
+        <form method="POST" action="{{ route('admin.sub-kriteria.store') }}" class="space-y-6">
             @csrf
 
             {{-- Kriteria Utama Selection --}}
@@ -48,11 +48,12 @@
                     @change="selectedKriteria = $el.value"
                 >
                     <option value="">-- Pilih Kriteria Utama --</option>
-                    <option value="1">K001 - Penghasilan Keluarga</option>
-                    <option value="2">K002 - Tanggungan Keluarga</option>
-                    <option value="3">K003 - Kondisi Rumah</option>
-                    <option value="4">K004 - Status Pekerjaan</option>
-                    <option value="5">K005 - Kepemilikan Aset</option>
+                    @foreach($kriteriaUtamaList as $kriteria)
+                        <option value="{{ $kriteria->id }}">
+                            {{ $kriteria->kode_kriteria }} - {{ $kriteria->nama_kriteria }} 
+                            (Bobot Global: {{ $kriteria->bobot_global }})
+                        </option>
+                    @endforeach
                 </select>
                 <p class="text-xs text-gray-500 mt-1">Pilih kriteria utama yang akan dijadikan induk sub kriteria ini</p>
             </div>
