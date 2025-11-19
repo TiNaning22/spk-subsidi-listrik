@@ -91,28 +91,48 @@
                     />
                     <p class="text-xs text-gray-500 mt-1">Nama deskriptif sub kriteria/parameter</p>
                 </div>
-            </div>
 
-            {{-- Bobot Lokal --}}
-            <div class="max-w-md">
-                <label for="bobot_lokal" class="block text-sm font-semibold text-gray-700 mb-2">
-                    Bobot Lokal <span class="text-red-500">*</span>
-                </label>
-                <div class="relative">
-                    <input 
-                        type="number" 
-                        id="bobot_lokal" 
-                        name="bobot_lokal" 
-                        placeholder="0.25" 
-                        step="0.01"
-                        min="0"
-                        max="1"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                <div>
+                    <label for="tipe" class="block text-sm font-semibold text-gray-700 mb-2">
+                        Tipe Kriteria <span class="text-red-500">*</span>
+                    </label>
+                    <select 
+                        id="tipe" 
+                        name="tipe" 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('tipe') border-red-300 @enderror"
                         required
-                    />
-                    <span class="absolute right-4 top-2.5 text-gray-500 text-sm">%</span>
+                    >
+                        <option value="">-- Pilih Tipe --</option>
+                        <option value="benefit" {{ old('tipe') == 'benefit' ? 'selected' : '' }}>Benefit (Semakin Tinggi Semakin Baik)</option>
+                        <option value="cost" {{ old('tipe') == 'cost' ? 'selected' : '' }}>Cost (Semakin Rendah Semakin Baik)</option>
+                    </select>
+                    @error('tipe')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                    <p class="text-xs text-gray-500 mt-1">Tentukan tipe kriteria penilaian</p>
                 </div>
-                <p class="text-xs text-gray-500 mt-1">Nilai antara 0 dan 1 (0.25 = 25%)</p>
+
+                {{-- Bobot Lokal --}}
+                <div class="max-w-md">
+                    <label for="bobot_lokal" class="block text-sm font-semibold text-gray-700 mb-2">
+                        Bobot Lokal <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <input 
+                            type="number" 
+                            id="bobot_lokal" 
+                            name="bobot_lokal" 
+                            placeholder="0.25" 
+                            step="0.01"
+                            min="0"
+                            max="1"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
+                            required
+                        />
+                        <span class="absolute right-4 top-2.5 text-gray-500 text-sm">%</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Nilai antara 0 dan 1 (0.25 = 25%)</p>
+                </div>
             </div>
 
             {{-- Status Active --}}

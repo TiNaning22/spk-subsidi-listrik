@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('kode_sub_kriteria', 15)->unique();
             $table->string('nama_sub_kriteria', 100);
             $table->float('bobot_lokal', 5, 2);
+            $table->enum('tipe', ['benefit', 'cost'])->default('benefit');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

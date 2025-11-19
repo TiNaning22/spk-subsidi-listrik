@@ -111,6 +111,7 @@ class SubKriteriaController extends Controller
                 'kode_sub_kriteria' => 'required|string|max:15|unique:sub_kriterias,kode_sub_kriteria',
                 'nama_sub_kriteria' => 'required|string|max:100',
                 'bobot_lokal' => 'required|numeric|min:0|max:1',
+                'tipe' => 'required|in:benefit,cost',
                 'is_active' => 'boolean'
             ], [
                 'kriteria_utama_id.required' => 'Kriteria utama wajib dipilih',
@@ -122,7 +123,9 @@ class SubKriteriaController extends Controller
                 'nama_sub_kriteria.max' => 'Nama sub kriteria maksimal 100 karakter',
                 'bobot_lokal.required' => 'Bobot lokal wajib diisi',
                 'bobot_lokal.min' => 'Bobot lokal minimal 0',
-                'bobot_lokal.max' => 'Bobot lokal maksimal 1'
+                'bobot_lokal.max' => 'Bobot lokal maksimal 1',
+                'tipe.required' => 'Tipe kriteria wajib dipilih',
+                'tipe.in' => 'Tipe kriteria harus benefit atau cost'
             ]);
 
             if ($validator->fails()) {
@@ -184,6 +187,7 @@ class SubKriteriaController extends Controller
                 'kode_sub_kriteria' => $request->kode_sub_kriteria,
                 'nama_sub_kriteria' => $request->nama_sub_kriteria,
                 'bobot_lokal' => $request->bobot_lokal,
+                'tipe' => $request->tipe,
                 'is_active' => $request->is_active ?? true
             ]);
 
@@ -303,6 +307,7 @@ class SubKriteriaController extends Controller
                 ],
                 'nama_sub_kriteria' => 'required|string|max:100',
                 'bobot_lokal' => 'required|numeric|min:0|max:1',
+                'tipe' => 'required|in:benefit,cost',
                 'is_active' => 'boolean'
             ], [
                 'kriteria_utama_id.required' => 'Kriteria utama wajib dipilih',
@@ -314,7 +319,9 @@ class SubKriteriaController extends Controller
                 'nama_sub_kriteria.max' => 'Nama sub kriteria maksimal 100 karakter',
                 'bobot_lokal.required' => 'Bobot lokal wajib diisi',
                 'bobot_lokal.min' => 'Bobot lokal minimal 0',
-                'bobot_lokal.max' => 'Bobot lokal maksimal 1'
+                'bobot_lokal.max' => 'Bobot lokal maksimal 1',
+                'tipe.required' => 'Tipe kriteria wajib dipilih',
+                'tipe.in' => 'Tipe kriteria harus benefit atau cost'
             ]);
 
             if ($validator->fails()) {
@@ -377,6 +384,7 @@ class SubKriteriaController extends Controller
                 'kode_sub_kriteria' => $request->kode_sub_kriteria,
                 'nama_sub_kriteria' => $request->nama_sub_kriteria,
                 'bobot_lokal' => $request->bobot_lokal,
+                'tipe' => $request->tipe,
                 'is_active' => $request->is_active ?? $subKriteria->is_active
             ]);
 

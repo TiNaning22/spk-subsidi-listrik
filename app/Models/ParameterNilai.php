@@ -15,6 +15,7 @@ class ParameterNilai extends Model
 
     protected $casts = [
         'bobot_global' => 'decimal:4',
+        'urutan' => 'integer'
     ];
 
     public function subKriteria()

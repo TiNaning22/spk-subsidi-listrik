@@ -12,6 +12,7 @@ class SubKriteria extends Model
         'kode_sub_kriteria',
         'nama_sub_kriteria',
         'bobot_lokal',
+        'tipe',
         'is_active',
     ];
 
