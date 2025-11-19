@@ -18,6 +18,89 @@
         </a>
     </div>
 
+        <div x-show="alertState.show" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 transform translate-y-2"
+         x-transition:enter-end="opacity-100 transform translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 transform translate-y-0"
+         x-transition:leave-end="opacity-0 transform translate-y-2"
+         class="fixed top-4 right-4 z-50 max-w-sm w-full">
+        <div class="rounded-lg border p-4 shadow-lg"
+             :class="{
+                 'bg-green-50 border-green-200': alertState.type === 'success',
+                 'bg-red-50 border-red-200': alertState.type === 'danger',
+                 'bg-amber-50 border-amber-200': alertState.type === 'warning',
+                 'bg-blue-50 border-blue-200': alertState.type === 'info'
+             }">
+            <div class="flex gap-3">
+                {{-- Icon --}}
+                <div class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                     :class="{
+                         'text-green-600': alertState.type === 'success',
+                         'text-red-600': alertState.type === 'danger',
+                         'text-amber-600': alertState.type === 'warning',
+                         'text-blue-600': alertState.type === 'info'
+                     }">
+                    <svg x-show="alertState.type === 'success'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <svg x-show="alertState.type === 'danger'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                    <svg x-show="alertState.type === 'warning'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <svg x-show="alertState.type === 'info'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </div>
+
+                {{-- Content --}}
+                <div class="flex-1">
+                    <p class="font-semibold" 
+                       :class="{
+                           'text-green-800': alertState.type === 'success',
+                           'text-red-800': alertState.type === 'danger',
+                           'text-amber-800': alertState.type === 'warning',
+                           'text-blue-800': alertState.type === 'info'
+                       }">
+                        <span x-text="alertState.title"></span>
+                    </p>
+                    <div class="text-sm mt-1"
+                         :class="{
+                             'text-green-700': alertState.type === 'success',
+                             'text-red-700': alertState.type === 'danger',
+                             'text-amber-700': alertState.type === 'warning',
+                             'text-blue-700': alertState.type === 'info'
+                         }">
+                        <span x-text="alertState.message"></span>
+                    </div>
+                </div>
+
+                {{-- Close Button --}}
+                <button @click="closeAlert()" class="flex-shrink-0 hover:opacity-70 transition-opacity"
+                        :class="{
+                            'text-green-600': alertState.type === 'success',
+                            'text-red-600': alertState.type === 'danger',
+                            'text-amber-600': alertState.type === 'warning',
+                            'text-blue-600': alertState.type === 'info'
+                        }">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
     {{-- Alert Section (Example) --}}
     <div x-data="{ show: false }">
         <div x-show="show" x-transition>
@@ -255,6 +338,31 @@ function subKriteriaManager() {
             is_active: false
         },
         deleteId: null,
+        sisaBobotEdit: null,
+        alertState: {
+            show: false,
+            type: 'success',
+            title: '',
+            message: ''
+        },
+
+        showAlert(type, title, message) {
+            this.alertState = {
+                show: true,
+                type: type,
+                title: title,
+                message: message
+            };
+
+            // Auto close after 5 seconds
+            setTimeout(() => {
+                this.closeAlert();
+            }, 5000);
+        },
+
+        closeAlert() {
+            this.alertState.show = false;
+        },
 
         filterData(kode, nama, kriteriaId) {
             // Filter berdasarkan search query
@@ -291,7 +399,7 @@ function subKriteriaManager() {
             document.body.style.overflow = 'auto';
         },
 
-        openEditModal(item) {
+        async openEditModal(item) {
             this.editData = {
                 id: item.id,
                 kode_sub_kriteria: item.kode_sub_kriteria,
@@ -304,22 +412,105 @@ function subKriteriaManager() {
             this.showEditModal = true;
             document.body.style.overflow = 'hidden';
             
-            setTimeout(() => {
-                console.log('Edit Modal State:', this.showEditModal);
-                console.log('Edit Data:', this.editData);
-            }, 100);
+            // Load bobot info untuk kriteria yang dipilih
+            await this.loadBobotInfoEdit(item.kriteria_utama_id, item.id);
         },
 
         closeEditModal() {
             this.showEditModal = false;
+            this.sisaBobotEdit = null;
             document.body.style.overflow = 'auto';
         },
 
-        updateSubKriteria() {
-            console.log('Update Data:', this.editData);
-            alert('Data berhasil diupdate!\n\nID: ' + this.editData.id + '\nKode: ' + this.editData.kode_sub_kriteria + '\nNama: ' + this.editData.nama_sub_kriteria);
-            this.closeEditModal();
-            window.location.reload();
+        async loadBobotInfoEdit(kriteriaUtamaId, currentSubKriteriaId) {
+            if (!kriteriaUtamaId) {
+                this.sisaBobotEdit = null;
+                return;
+            }
+
+            try {
+                const response = await fetch(`/sub-kriteria/bobot-summary/${kriteriaUtamaId}`, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Hitung sisa bobot tanpa menghitung bobot sub kriteria yang sedang diedit
+                    const currentBobot = result.data.sub_kriteria.find(sk => sk.id === currentSubKriteriaId)?.bobot_lokal || 0;
+                    this.sisaBobotEdit = result.data.sisa_bobot + currentBobot;
+                }
+            } catch (error) {
+                console.error('Error loading bobot info:', error);
+            }
+        },
+
+        async updateSubKriteria() {
+            // Validasi form
+            if (!this.editData.kode_sub_kriteria || !this.editData.nama_sub_kriteria || 
+                !this.editData.bobot_lokal || !this.editData.kriteria_utama_id) {
+                this.showAlert('warning', 'Validasi Gagal', 'Semua field wajib diisi!');
+                return;
+            }
+
+            // Validasi bobot
+            const bobot = parseFloat(this.editData.bobot_lokal);
+            if (bobot < 0 || bobot > 1) {
+                this.showAlert('warning', 'Validasi Gagal', 'Bobot lokal harus antara 0 dan 1');
+                return;
+            }
+
+            // Validasi sisa bobot
+            if (this.sisaBobotEdit !== null && bobot > this.sisaBobotEdit) {
+                this.showAlert('warning', 'Validasi Gagal', `Bobot yang dimasukkan melebihi sisa bobot yang tersedia (${this.sisaBobotEdit.toFixed(2)})`);
+                return;
+            }
+
+            try {
+                const response = await fetch(`/sub-kriteria/${this.editData.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        kriteria_utama_id: this.editData.kriteria_utama_id,
+                        kode_sub_kriteria: this.editData.kode_sub_kriteria,
+                        nama_sub_kriteria: this.editData.nama_sub_kriteria,
+                        bobot_lokal: parseFloat(this.editData.bobot_lokal),
+                        is_active: this.editData.is_active
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    this.showAlert('success', 'Berhasil!', 'Sub kriteria berhasil diperbarui');
+                    this.closeEditModal();
+                    
+                    // Reload page after 1.5 seconds
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    // Tampilkan error validasi jika ada
+                    if (data.errors) {
+                        let errorMsg = '';
+                        Object.values(data.errors).forEach(error => {
+                            errorMsg += error[0] + '\n';
+                        });
+                        this.showAlert('danger', 'Validasi Gagal', errorMsg.trim());
+                    } else {
+                        this.showAlert('danger', 'Gagal', data.message || 'Gagal memperbarui sub kriteria');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                this.showAlert('danger', 'Error', 'Terjadi kesalahan saat memperbarui data');
+            }
         },
 
         deleteSubKriteria(id) {
@@ -334,11 +525,65 @@ function subKriteriaManager() {
             document.body.style.overflow = 'auto';
         },
 
-        confirmDelete() {
-            console.log('Delete ID:', this.deleteId);
-            alert('Data dengan ID ' + this.deleteId + ' berhasil dihapus!');
-            this.closeDeleteModal();
-            window.location.reload();
+        async confirmDelete() {
+            if (!this.deleteId) return;
+
+            try {
+                const response = await fetch(`/sub-kriteria/${this.deleteId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    this.showAlert('success', 'Berhasil!', 'Sub kriteria berhasil dihapus');
+                    this.closeDeleteModal();
+                    
+                    // Reload page after 1.5 seconds
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    this.showAlert('danger', 'Gagal', data.message || 'Gagal menghapus sub kriteria');
+                    this.closeDeleteModal();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                this.showAlert('danger', 'Error', 'Terjadi kesalahan saat menghapus data');
+                this.closeDeleteModal();
+            }
+        },
+
+        async toggleStatus(id) {
+            try {
+                const response = await fetch(`/sub-kriteria/${id}/toggle-status`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    this.showAlert('success', 'Berhasil!', data.message);
+                    
+                    // Reload page after 1 second
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    this.showAlert('danger', 'Gagal', data.message || 'Gagal mengubah status');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                this.showAlert('danger', 'Error', 'Terjadi kesalahan saat mengubah status');
+            }
         }
     }
 }
