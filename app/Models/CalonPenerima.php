@@ -51,7 +51,7 @@ class CalonPenerima extends Model
         return $this->hasOne(HasilPerhitungan::class, 'calon_penerima_id');
     }
 
-    public function penilaians()
+    public function penilaian()
     {
         return $this->hasMany(Penilaian::class, 'calon_penerima_id');
     }

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\SubKriteriaController;
 use App\Http\Controllers\CalonPenerimaController;
 use App\Http\Controllers\KriteriaUtamaController;
@@ -128,13 +129,23 @@ Route::name('surveyor.')->group(function () {
         ->name('calon-penerima.destroy');
 });
 
-Route::get('/penilaian', function () {
-    return view('dashboard.admin.penilaian.penilaian');
-})->name('penilaian');
+// Route::get('/penilaian', function () {
+//     return view('dashboard.admin.penilaian.penilaian');
+// })->name('penilaian');
 
-Route::get('master/penilaian', function () {
-    return view('dashboard.admin.penilaian.index');
-})->name('master.penilaian');
+// Route::get('master/penilaian', function () {
+//     return view('dashboard.admin.penilaian.index');
+// })->name('master.penilaian');
+
+// Route Penilaian
+Route::name('admin.')->group(function () {
+    Route::get('/master/penilaian', [PenilaianController::class, 'index'])->name('master.penilaian');
+    Route::get('/create/{id}', [PenilaianController::class, 'create'])->name('penilaian');
+    Route::post('/store', [PenilaianController::class, 'store'])->name('store');
+    Route::get('/detail/{id}', [PenilaianController::class, 'show'])->name('show');
+    Route::put('/update/{id}', [PenilaianController::class, 'update'])->name('update');
+    Route::delete('/delete/{id}', [PenilaianController::class, 'destroy'])->name('destroy');
+});
 
 
 
