@@ -128,6 +128,13 @@ Route::name('surveyor.')->group(function () {
         ->name('calon-penerima.destroy');
 });
 
+Route::get('/penilaian', function () {
+    return view('dashboard.admin.penilaian.penilaian');
+})->name('penilaian');
+
+Route::get('master/penilaian', function () {
+    return view('dashboard.admin.penilaian.index');
+})->name('master.penilaian');
 
 
 

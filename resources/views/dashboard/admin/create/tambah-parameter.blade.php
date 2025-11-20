@@ -59,6 +59,9 @@
                         </optgroup>
                     @endforeach
                 </select>
+                @error('sub_kriteria_id')
+                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
                 <p class="text-xs text-gray-500 mt-1">Pilih sub kriteria yang akan diberikan nilai/parameter</p>
             </div>
 
@@ -75,6 +78,9 @@
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
                     required
                 ></textarea>
+                @error('deskripsi')
+                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
                 <p class="text-xs text-gray-500 mt-1">Deskripsi detail dari parameter nilai ini</p>
             </div>
 
@@ -95,6 +101,9 @@
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
                         required
                     />
+                    @error('nilai_mentah')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                     <p class="text-xs text-gray-500 mt-1">Nilai numerik untuk perhitungan (0-5)</p>
                 </div>
 
@@ -113,7 +122,10 @@
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all"
                         required
                     />
-                    <p class="text-xs text-gray-500 mt-1">Urutan prioritas (0 = prioritas tertinggi)</p>
+                    @error('urutan')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                    <p class="text-xs text-gray-500 mt-1">Urutan prioritas (5 = prioritas tertinggi)</p>
                 </div>
             </div>
 

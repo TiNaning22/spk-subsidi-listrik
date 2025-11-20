@@ -136,7 +136,7 @@
             :value="$kriteria->count()"
             subtitle="Total keseluruhan kriteria"
             bgColor="bg-pln-softblue"
-            borderColor="border-pln-lightblue">
+            borderColor="border-plzn-lightblue">
             <x-slot name="icon">
                 <svg class="w-8 h-8 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M9 11l3 3L22 4"></path>

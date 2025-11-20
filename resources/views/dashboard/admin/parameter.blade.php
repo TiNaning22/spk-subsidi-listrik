@@ -2,67 +2,6 @@
 @section('page_title', 'Kelola Parameter Nilai')
 @section('content')
 
-{{-- @php
-    // Data Dummy Parameter Nilai
-    $parameterNilai = collect([
-        (object)[
-            'id' => 1,
-            'sub_kriteria_id' => 1,
-            'sub_kriteria_kode' => 'SK001',
-            'sub_kriteria_nama' => 'Penghasilan Sangat Rendah',
-            'kriteria_nama' => 'Penghasilan',
-            'deskripsi' => 'Penghasilan kurang dari 1 juta rupiah per bulan',
-            'nilai_mentah' => 5,
-            'urutan' => 0,
-            'created_at' => '2024-01-15 10:30:00'
-        ],
-        (object)[
-            'id' => 2,
-            'sub_kriteria_id' => 1,
-            'sub_kriteria_kode' => 'SK001',
-            'sub_kriteria_nama' => 'Penghasilan Sangat Rendah',
-            'kriteria_nama' => 'Penghasilan',
-            'deskripsi' => 'Penghasilan antara 1-2 juta rupiah per bulan',
-            'nilai_mentah' => 4,
-            'urutan' => 1,
-            'created_at' => '2024-01-15 10:35:00'
-        ],
-        (object)[
-            'id' => 3,
-            'sub_kriteria_id' => 2,
-            'sub_kriteria_kode' => 'SK002',
-            'sub_kriteria_nama' => 'Tanggungan Sangat Besar',
-            'kriteria_nama' => 'Tanggungan Keluarga',
-            'deskripsi' => 'Memiliki lebih dari 5 anggota keluarga yang ditanggung',
-            'nilai_mentah' => 5,
-            'urutan' => 0,
-            'created_at' => '2024-01-16 14:20:00'
-        ],
-        (object)[
-            'id' => 4,
-            'sub_kriteria_id' => 3,
-            'sub_kriteria_kode' => 'SK003',
-            'sub_kriteria_nama' => 'Kondisi Rumah Tidak Layak',
-            'kriteria_nama' => 'Kondisi Rumah',
-            'deskripsi' => 'Rumah dengan dinding bambu dan atap bocor',
-            'nilai_mentah' => 5,
-            'urutan' => 0,
-            'created_at' => '2024-01-17 09:15:00'
-        ],
-        (object)[
-            'id' => 5,
-            'sub_kriteria_id' => 4,
-            'sub_kriteria_kode' => 'SK004',
-            'sub_kriteria_nama' => 'Tidak Memiliki Aset',
-            'kriteria_nama' => 'Kepemilikan Aset',
-            'deskripsi' => 'Tidak memiliki kendaraan atau properti berharga',
-            'nilai_mentah' => 5,
-            'urutan' => 0,
-            'created_at' => '2024-01-18 11:45:00'
-        ],
-    ]);
-@endphp --}}
-
 <div class="space-y-6" x-data="parameterManager()">
     {{-- Page Header --}}
     <div class="flex items-center justify-between">
@@ -77,6 +16,89 @@
             </svg>
             Tambah Parameter
         </a>
+    </div>
+
+        <div x-show="alertState.show" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 transform translate-y-2"
+         x-transition:enter-end="opacity-100 transform translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 transform translate-y-0"
+         x-transition:leave-end="opacity-0 transform translate-y-2"
+         class="fixed top-4 right-4 z-50 max-w-sm w-full">
+        <div class="rounded-lg border p-4 shadow-lg"
+             :class="{
+                 'bg-green-50 border-green-200': alertState.type === 'success',
+                 'bg-red-50 border-red-200': alertState.type === 'danger',
+                 'bg-amber-50 border-amber-200': alertState.type === 'warning',
+                 'bg-blue-50 border-blue-200': alertState.type === 'info'
+             }">
+            <div class="flex gap-3">
+                {{-- Icon --}}
+                <div class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                     :class="{
+                         'text-green-600': alertState.type === 'success',
+                         'text-red-600': alertState.type === 'danger',
+                         'text-amber-600': alertState.type === 'warning',
+                         'text-blue-600': alertState.type === 'info'
+                     }">
+                    <svg x-show="alertState.type === 'success'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <svg x-show="alertState.type === 'danger'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                    <svg x-show="alertState.type === 'warning'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <svg x-show="alertState.type === 'info'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </div>
+
+                {{-- Content --}}
+                <div class="flex-1">
+                    <p class="font-semibold" 
+                       :class="{
+                           'text-green-800': alertState.type === 'success',
+                           'text-red-800': alertState.type === 'danger',
+                           'text-amber-800': alertState.type === 'warning',
+                           'text-blue-800': alertState.type === 'info'
+                       }">
+                        <span x-text="alertState.title"></span>
+                    </p>
+                    <div class="text-sm mt-1"
+                         :class="{
+                             'text-green-700': alertState.type === 'success',
+                             'text-red-700': alertState.type === 'danger',
+                             'text-amber-700': alertState.type === 'warning',
+                             'text-blue-700': alertState.type === 'info'
+                         }">
+                        <span x-text="alertState.message"></span>
+                    </div>
+                </div>
+
+                {{-- Close Button --}}
+                <button @click="closeAlert()" class="flex-shrink-0 hover:opacity-70 transition-opacity"
+                        :class="{
+                            'text-green-600': alertState.type === 'success',
+                            'text-red-600': alertState.type === 'danger',
+                            'text-amber-600': alertState.type === 'warning',
+                            'text-blue-600': alertState.type === 'info'
+                        }">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
     </div>
 
     {{-- Alert Section --}}
@@ -313,6 +335,13 @@ function parameterManager() {
         },
         deleteId: null,
 
+        alertState: {
+            show: false,
+            type: 'success',
+            title: '',
+            message: ''
+        },
+
         searchFilter(kode, deskripsi, subKriteriaId) {
             if (this.searchQuery === '' && this.filterSubKriteria === '') return true;
             
@@ -323,6 +352,26 @@ function parameterManager() {
                                deskripsi.toLowerCase().includes(query);
             
             return filterMatch && searchMatch;
+        },
+
+        showAlert(type, title, message) {
+            this.alertState = {
+                show: true,
+                type: type,
+                title: title,
+                message: message
+            };
+            
+            const duration = type === 'success' ? 5000 : 8000;
+            setTimeout(() => {
+                if (this.alertState.show) {
+                    this.alertState.show = false;
+                }
+            }, duration);
+        },
+
+        closeAlert() {
+            this.alertState.show = false;
         },
 
         openDetailModal(item) {
@@ -353,11 +402,58 @@ function parameterManager() {
             document.body.style.overflow = 'auto';
         },
 
-        updateParameter() {
-            console.log('Update Parameter:', this.editData);
-            alert('Parameter berhasil diupdate!\n\nID: ' + this.editData.id);
-            this.closeEditModal();
-            window.location.reload();
+        async updateParameter() {
+            // Validasi form
+            if (!this.editData.sub_kriteria_id || !this.editData.deskripsi || !this.editData.nilai_mentah || !this.editData.urutan) {
+                this.showAlert('danger', 'Validasi Gagal!', 'Semua field harus diisi!');
+                return;
+            }
+
+            // Validasi nilai mentah
+            if (this.editData.nilai_mentah < 0 || this.editData.nilai_mentah > 5) {
+                this.showAlert('danger', 'Validasi Gagal!', 'Nilai mentah harus antara 0 dan 5');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/parameter/${this.editData.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sub_kriteria_id: this.editData.sub_kriteria_id,
+                        deskripsi: this.editData.deskripsi,
+                        nilai_mentah: parseFloat(this.editData.nilai_mentah),
+                        urutan: parseInt(this.editData.urutan)
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    this.showAlert('success', 'Berhasil!', 'Data parameter berhasil diupdate!');
+                    this.closeEditModal();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    if (data.errors) {
+                        let errorMsg = 'Validasi gagal:\n';
+                        Object.values(data.errors).forEach(error => {
+                            errorMsg += '- ' + error[0] + '\n';
+                        });
+                        this.showAlert('danger', 'Validasi Gagal!', errorMsg);
+                    } else {
+                        this.showAlert('danger', 'Gagal!', data.message || 'Gagal mengupdate data');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                this.showAlert('danger', 'Error!', 'Terjadi kesalahan saat mengupdate data');
+            }
         },
 
         deleteParameter(id) {
@@ -372,11 +468,33 @@ function parameterManager() {
             document.body.style.overflow = 'auto';
         },
 
-        confirmDelete() {
-            console.log('Delete Parameter ID:', this.deleteId);
-            alert('Parameter dengan ID ' + this.deleteId + ' berhasil dihapus!');
-            this.closeDeleteModal();
-            window.location.reload();
+        async confirmDelete() {
+            if (!this.deleteId) return;
+
+            try {
+                const response = await fetch(`/parameter/${this.deleteId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    this.showAlert('success', 'Berhasil!', 'Data parameter berhasil dihapus!');
+                    this.closeDeleteModal();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    this.showAlert('danger', 'Gagal!', data.message || 'Gagal menghapus data');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                this.showAlert('danger', 'Error!', 'Terjadi kesalahan saat menghapus data');
+            }
         }
     }
 }
