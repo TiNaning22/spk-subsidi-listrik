@@ -276,7 +276,7 @@ $kandidatData = [
                         {{-- Action Buttons --}}
                         <div class="flex items-center space-x-3">
                             <template x-if="kandidat.status === 'belum_dinilai'">
-                                <a :href="'/penilaian/form/' + kandidat.id" 
+                                <a :href="'/penilaian'" 
                                    class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue hover:shadow-lg text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 flex items-center space-x-2">
                                     <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
