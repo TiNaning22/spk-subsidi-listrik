@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Penilaian;
 use App\Models\SubKriteria;
+use App\Models\KriteriaUtama;
 use Illuminate\Http\Request;
 use App\Models\CalonPenerima;
 use App\Models\ParameterNilai;
@@ -17,52 +18,13 @@ class PenilaianController extends Controller
     /**
      * Display a listing of candidates in queue
      */
-    public function indexOld()
-    {
-        try {
-            $kandidatData = CalonPenerima::with([
-                'penilaian.subKriteria.kriteria',
-                'penilaian.parameterNilai'
-            ])
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function ($kandidat) {
-                return $this->formatKandidatData($kandidat);
-            });
-
-            // Calculate stats
-            $totalKandidat = $kandidatData->count();
-            $belumDinilai = $kandidatData->where('status', 'belum_dinilai')->count();
-            $sudahDinilai = $kandidatData->where('status', 'sudah_dinilai')->count();
-            
-            $dinilaiKandidat = $kandidatData->where('status', 'sudah_dinilai')->where('skor', '>', 0);
-            $rataSkor = $dinilaiKandidat->count() > 0 
-                ? round($dinilaiKandidat->avg('skor'))
-                : 0;
-
-            $stats = [
-                'belum_dinilai' => $belumDinilai,
-                'sudah_dinilai' => $sudahDinilai,
-                'rata_skor' => $rataSkor
-            ];
-
-            return view('dashboard.admin.penilaian.index', compact('kandidatData', 'stats', 'totalKandidat'));
-        } catch (\Exception $e) {
-            Log::error('Error loading kandidat list: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
-            ]);
-
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan saat memuat data kandidat');
-        }
-    }
-
     public function index()
     {
         try {
             $kandidatData = CalonPenerima::with([
                 'penilaian.subKriteria.kriteriaUtama',
-                'penilaian.parameterNilai'
+                'penilaian.parameterNilai',
+                'hasilPerhitungan'
             ])
             ->orderBy('created_at', 'desc')
             ->get()
@@ -70,12 +32,12 @@ class PenilaianController extends Controller
                 return $this->formatKandidatData($kandidat);
             });
 
-            // Calculate stats
+            // Calculate stats - SESUAIKAN DENGAN STATUS BARU
             $totalKandidat = $kandidatData->count();
-            $belumDinilai = $kandidatData->where('status', 'belum_dinilai')->count();
-            $sudahDinilai = $kandidatData->where('status', 'sudah_dinilai')->count();
+            $belumDinilai = $kandidatData->where('status', 'pending')->count();
+            $sudahDinilai = $kandidatData->whereIn('status', ['dinilai', 'final'])->count();
             
-            $dinilaiKandidat = $kandidatData->where('status', 'sudah_dinilai')->where('skor', '>', 0);
+            $dinilaiKandidat = $kandidatData->whereIn('status', ['dinilai', 'final'])->where('skor', '>', 0);
             $rataSkor = $dinilaiKandidat->count() > 0 
                 ? round($dinilaiKandidat->avg('skor'))
                 : 0;
@@ -86,7 +48,15 @@ class PenilaianController extends Controller
                 'rata_skor' => $rataSkor
             ];
 
-            return view('dashboard.admin.penilaian.index', compact('kandidatData', 'stats', 'totalKandidat'));
+            // Get kriteria structure for display
+            $kriteriaStructure = $this->getKriteriaStructure();
+
+            return view('dashboard.admin.penilaian.index', compact(
+                'kandidatData', 
+                'stats', 
+                'totalKandidat',
+                'kriteriaStructure'
+            ));
         } catch (\Exception $e) {
             Log::error('Error loading kandidat list: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString()
@@ -98,25 +68,182 @@ class PenilaianController extends Controller
     }
 
     /**
+     * Get kriteria structure with sub kriteria for display
+     */
+    private function getKriteriaStructure()
+    {
+        return KriteriaUtama::with(['subKriterias' => function($query) {
+            $query->orderBy('id', 'asc');
+        }])
+        ->orderBy('id', 'asc')
+        ->get()
+        ->map(function ($kriteria) {
+            return [
+                'id' => $kriteria->id,
+                'nama' => $kriteria->nama_kriteria,
+                'key' => $this->getKriteriaKey($kriteria->nama_kriteria),
+                'icon' => $this->getKriteriaIcon($kriteria->nama_kriteria),
+                'sub_kriterias' => $kriteria->subKriterias->map(function ($sub) {
+                    return [
+                        'id' => $sub->id,
+                        'nama' => $sub->nama_sub_kriteria,
+                    ];
+                })
+            ];
+        });
+    }
+
+    /**
+     * Get sub kriteria structure with parameter nilai
+     */
+    private function getSubKriteriaStructure()
+    {
+        return SubKriteria::with(['kriteriaUtama', 'parameterNilais' => function($query) {
+            $query->orderBy('nilai_mentah', 'asc');
+        }])
+        ->orderBy('id', 'asc')
+        ->get()
+        ->groupBy(function($subKriteria) {
+            return $subKriteria->kriteriaUtama->nama_kriteria ?? 'Unknown';
+        })
+        ->map(function ($subKriterias, $kriteriaName) {
+            return $subKriterias->map(function ($subKriteria) {
+                return [
+                    'id' => $subKriteria->id,
+                    'nama_sub_kriteria' => $subKriteria->nama_sub_kriteria,
+                    'parameter_nilais' => $subKriteria->parameterNilais->map(function ($param) {
+                        return [
+                            'id' => $param->id,
+                            'nilai' => $param->nilai_mentah,
+                            'deskripsi' => $param->deskripsi
+                        ];
+                    })
+                ];
+            });
+        });
+    }
+
+    /**
+     * Format kandidat data for view
+     */
+    private function formatKandidatData($kandidat)
+    {
+        $allSubKriterias = $this->getSubKriteriaStructure();
+        
+        // Initialize kriteria data dynamically
+        $kriteriaData = [];
+        foreach ($allSubKriterias as $kriteriaName => $subKriterias) {
+            $key = $this->getKriteriaKey($kriteriaName);
+            $kriteriaData[$key] = [];
+        }
+
+        // Map existing penilaian by sub_kriteria_id
+        $existingPenilaian = $kandidat->penilaian->keyBy('sub_kriteria_id');
+
+        // Build complete structure
+        foreach ($allSubKriterias as $kriteriaName => $subKriterias) {
+            $kriteriaKey = $this->getKriteriaKey($kriteriaName);
+            
+            foreach ($subKriterias as $subKriteria) {
+                $penilaian = $existingPenilaian->get($subKriteria['id']);
+                
+                $kriteriaData[$kriteriaKey][] = [
+                    'id' => $subKriteria['id'],
+                    'nama' => $subKriteria['nama_sub_kriteria'],
+                    'nilai' => $penilaian ? ($penilaian->parameterNilai->nilai_mentah ?? null) : null,
+                    'label' => $penilaian ? ($penilaian->parameterNilai->deskripsi ?? 'Belum dinilai') : 'Belum dinilai',
+                    'parameter_nilais' => $subKriteria['parameter_nilais']
+                ];
+            }
+        }
+
+        // TENTUKAN STATUS DAN SKOR BERDASARKAN STRUKTUR BARU
+        $status = 'pending';
+        $skor = null;
+        $kategori = null;
+
+        // Ambil dari hasil_perhitungan jika ada
+        if ($kandidat->hasilPerhitungan) {
+            $skor = $kandidat->hasilPerhitungan->skor_akhir_smart;
+            $kategori = $kandidat->hasilPerhitungan->status_rekomendasi;
+        }
+
+        // Mapping status lama ke status untuk frontend
+        if ($kandidat->status === 'dinilai' || $kandidat->status === 'final') {
+            $status = 'sudah_dinilai';
+        }
+
+        return [
+            'id' => $kandidat->id,
+            'nama' => $kandidat->nama_kepala_keluarga,
+            'id_pln' => $kandidat->id_pelanggan_pln,
+            'lokasi' => $kandidat->alamat,
+            'tanggal_daftar' => $kandidat->created_at->format('d M Y'),
+            'status' => $status,
+            'skor' => $skor,
+            'kategori' => $kategori,
+            'kriteria' => $kriteriaData
+        ];
+    }
+
+    /**
+     * Get kriteria key mapping
+     */
+    private function getKriteriaKey($kriteriaName)
+    {
+        $mapping = [
+            'Kondisi Fisik Rumah' => 'kondisi_fisik',
+            'Profil Ekonomi' => 'ekonomi',
+            'Konsumsi & Demografi' => 'konsumsi',
+            
+        ];
+
+        if (!isset($mapping[$kriteriaName])) {
+            // Bersihkan string dan buat key
+            $key = strtolower(trim($kriteriaName));
+            $key = preg_replace('/[^a-z0-9]+/', '_', $key);
+            $key = trim($key, '_');
+            return $key ?: 'umum'; // fallback ke 'umum' jika masih kosong
+        }
+
+        return $mapping[$kriteriaName];
+    }
+
+    /**
+     * Get kriteria icon SVG path
+     */
+    private function getKriteriaIcon($kriteriaName)
+    {
+        $icons = [
+            'Kondisi Fisik Rumah' => 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+            'Profil Ekonomi' => 'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
+            'Konsumsi & Demografi' => 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2',
+        ];
+
+        return $icons[$kriteriaName] ?? 'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5';
+    }
+
+    // ... rest of controller methods (create, store, show, update, destroy) remain the same
+    
+    /**
      * Show the form for assessing a candidate
      */
-    public function create($id)
+    public function createOld($id)
     {
         try {
             $kandidat = CalonPenerima::findOrFail($id);
             
-            // Check if already assessed
             if ($kandidat->penilaian()->exists()) {
                 return redirect()
                     ->route('penilaian.show', $id)
                     ->with('info', 'Kandidat ini sudah dinilai. Anda dapat melihat hasilnya.');
             }
 
-            $subKriterias = SubKriteria::with(['kriteriaUtama', 'parameterNilais' => function($query) { // Diubah dari 'kriteria' ke 'kriteriaUtama'
-                $query->orderBy('nilai', 'asc');
-            }])->get()->groupBy('kriteriaUtama.nama'); // Diubah dari 'kriteria.nama' ke 'kriteriaUtama.nama'
+            $subKriterias = SubKriteria::with(['kriteriaUtama', 'parameterNilais' => function($query) {
+                $query->orderBy('nilai_mentah', 'asc');
+            }])->get()->groupBy('kriteriaUtama.nama');
 
-            return view('penilaian.create', compact('kandidat', 'subKriterias'));
+            return view('dashboard.admin.penilaian.penilaian', compact('kandidat', 'subKriterias'));
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning('Kandidat not found: ' . $id);
             
@@ -135,9 +262,154 @@ class PenilaianController extends Controller
         }
     }
 
+    public function create($id)
+    {
+        try {
+            $kandidat = CalonPenerima::findOrFail($id);
+            
+            // Cek apakah sudah dinilai
+            if ($kandidat->penilaian()->exists() || $kandidat->status !== 'pending') {
+                return redirect()
+                    ->route('penilaian.show', $id)
+                    ->with('info', 'Kandidat ini sudah dinilai. Anda dapat melihat hasilnya.');
+            }
+
+            // Ambil struktur kriteria dengan sub-kriteria dan parameter nilai
+            $kriteriaData = KriteriaUtama::with(['subKriterias' => function($query) {
+                $query->where('is_active', true)
+                    ->orderBy('id', 'asc')
+                    ->with(['parameterNilais' => function($q) {
+                        $q->orderBy('nilai_mentah', 'asc');
+                    }]);
+            }])
+            ->where('is_active', true)
+            ->orderBy('id', 'asc')
+            ->get()
+            ->map(function ($kriteria) {
+                return [
+                    'id' => $kriteria->id,
+                    'nama' => $kriteria->nama_kriteria,
+                    'kode' => $kriteria->kode_kriteria,
+                    'key' => $this->getKriteriaKey($kriteria->nama_kriteria),
+                    'sub_kriterias' => $kriteria->subKriterias->map(function ($sub) {
+                        return [
+                            'id' => $sub->id,
+                            'nama' => $sub->nama_sub_kriteria,
+                            'kode' => $sub->kode_sub_kriteria,
+                            'parameters' => $sub->parameterNilais->map(function ($param) {
+                                return [
+                                    'id' => $param->id,
+                                    'deskripsi' => $param->deskripsi,
+                                    'nilai' => $param->nilai_mentah,
+                                    'urutan' => $param->urutan
+                                ];
+                            })
+                        ];
+                    })
+                ];
+            });
+
+            return view('dashboard.admin.penilaian.penilaian', compact('kandidat', 'kriteriaData'));
+            
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            Log::warning('Kandidat not found: ' . $id);
+            
+            return redirect()
+                ->route('admin.master.penilaian')
+                ->with('error', 'Kandidat tidak ditemukan');
+                
+        } catch (\Exception $e) {
+            Log::error('Error loading penilaian form: ' . $e->getMessage(), [
+                'kandidat_id' => $id,
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return redirect()
+                ->route('admin.master.penilaian')
+                ->with('error', 'Terjadi kesalahan saat memuat form penilaian');
+        }
+    }
+
     /**
      * Store a newly created assessment
      */
+    public function storeOld(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'calon_penerima_id' => 'required|exists:calon_penerimas,id',
+            'penilaian' => 'required|array',
+            'penilaian.*.sub_kriteria_id' => 'required|exists:sub_kriterias,id',
+            'penilaian.*.parameter_nilai_id' => 'required|exists:parameter_nilais,id',
+            'penilaian.*.keterangan' => 'nullable|string|max:500',
+        ]);
+
+        if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $kandidat = CalonPenerima::findOrFail($request->calon_penerima_id);
+
+            if ($kandidat->penilaian()->exists()) {
+                DB::rollBack();
+                return redirect()->route('penilaian.show', $kandidat->id)
+                    ->with('warning', 'Kandidat ini sudah dinilai sebelumnya');
+            }
+
+            $totalNilai = 0;
+            $jumlahKriteria = count($request->penilaian);
+
+            foreach ($request->penilaian as $item) {
+                $parameterNilai = ParameterNilai::findOrFail($item['parameter_nilai_id']);
+                
+                $penilaian = new Penilaian([
+                    'calon_penerima_id' => $kandidat->id,
+                    'sub_kriteria_id' => $item['sub_kriteria_id'],
+                    'parameter_nilai_id' => $parameterNilai->id,
+                    'user_id' => auth()->id(),
+                    'keterangan' => $item['keterangan'] ?? null,
+                ]);
+
+                $penilaian->nilai_normalisasi = $this->calculateNormalization(
+                    $parameterNilai->nilai,
+                    $item['sub_kriteria_id']
+                );
+
+                $penilaian->save();
+                $totalNilai += $parameterNilai->nilai;
+            }
+
+            $skorAkhir = $jumlahKriteria > 0 ? round(($totalNilai / $jumlahKriteria) * 25) : 0;
+            
+            $kandidat->update([
+                'status' => 'sudah_dinilai',
+                'skor_akhir' => $skorAkhir,
+                'kategori' => $this->getKategori($skorAkhir)
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('penilaian.show', $kandidat->id)
+                ->with('success', 'Penilaian berhasil disimpan dengan skor ' . $skorAkhir);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error saving penilaian: ' . $e->getMessage());
+
+            return redirect()->back()->with('error', 'Terjadi kesalahan saat menyimpan penilaian');
+        }
+    }
+
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -166,11 +438,10 @@ class PenilaianController extends Controller
                 ], 422);
             }
 
-            return redirect()
-                ->back()
+            return redirect()->back()
                 ->withErrors($validator)
                 ->withInput()
-                ->with('error', 'Mohon periksa kembali data yang Anda masukkan');
+                ->with('error', 'Terjadi kesalahan validasi data');
         }
 
         DB::beginTransaction();
@@ -178,26 +449,24 @@ class PenilaianController extends Controller
         try {
             $kandidat = CalonPenerima::findOrFail($request->calon_penerima_id);
 
-            // Check if already assessed
+            // Cek apakah sudah dinilai
             if ($kandidat->penilaian()->exists()) {
                 DB::rollBack();
                 
                 if ($request->expectsJson()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Kandidat sudah pernah dinilai'
-                    ], 409);
+                        'message' => 'Kandidat ini sudah dinilai sebelumnya',
+                        'redirect' => route('penilaian.show', $kandidat->id)
+                    ], 400);
                 }
 
-                return redirect()
-                    ->route('penilaian.show', $kandidat->id)
+                return redirect()->route('penilaian.show', $kandidat->id)
                     ->with('warning', 'Kandidat ini sudah dinilai sebelumnya');
             }
 
-            $totalNilai = 0;
-            $jumlahKriteria = count($request->penilaian);
-
-            // Save each assessment
+            // Simpan setiap penilaian
+            $savedPenilaian = [];
             foreach ($request->penilaian as $item) {
                 $parameterNilai = ParameterNilai::findOrFail($item['parameter_nilai_id']);
                 
@@ -209,25 +478,19 @@ class PenilaianController extends Controller
                     'keterangan' => $item['keterangan'] ?? null,
                 ]);
 
-                // Calculate normalization (example: using min-max normalization)
+                // Hitung nilai normalisasi
                 $penilaian->nilai_normalisasi = $this->calculateNormalization(
-                    $parameterNilai->nilai,
+                    $parameterNilai->nilai_mentah,
                     $item['sub_kriteria_id']
                 );
 
                 $penilaian->save();
-                
-                $totalNilai += $parameterNilai->nilai;
+                $savedPenilaian[] = $penilaian;
             }
 
-            // Calculate final score (example: simple average)
-            $skorAkhir = $jumlahKriteria > 0 ? round(($totalNilai / $jumlahKriteria) * 25) : 0;
-            
-            // Update kandidat status
+            // Update status kandidat menjadi 'dinilai'
             $kandidat->update([
-                'status' => 'sudah_dinilai',
-                'skor_akhir' => $skorAkhir,
-                'kategori' => $this->getKategori($skorAkhir)
+                'status' => 'dinilai'
             ]);
 
             DB::commit();
@@ -235,29 +498,27 @@ class PenilaianController extends Controller
             Log::info('Penilaian berhasil disimpan', [
                 'kandidat_id' => $kandidat->id,
                 'user_id' => auth()->id(),
-                'skor_akhir' => $skorAkhir
+                'total_penilaian' => count($savedPenilaian)
             ]);
 
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Penilaian berhasil disimpan',
+                    'message' => 'Penilaian berhasil disimpan. Silakan lakukan perhitungan SMART untuk mendapatkan skor akhir.',
+                    'redirect' => route('admin.master.penilaian'),
                     'data' => [
                         'kandidat_id' => $kandidat->id,
-                        'skor_akhir' => $skorAkhir,
-                        'kategori' => $kandidat->kategori,
-                        'redirect_url' => route('penilaian.show', $kandidat->id)
+                        'total_penilaian' => count($savedPenilaian)
                     ]
-                ], 201);
+                ], 200);
             }
 
-            return redirect()
-                ->route('penilaian.show', $kandidat->id)
-                ->with('success', 'Penilaian berhasil disimpan dengan skor ' . $skorAkhir);
+            return redirect()->route('admin.master.penilaian')
+                ->with('success', 'Penilaian berhasil disimpan. Silakan lakukan perhitungan SMART untuk mendapatkan skor akhir.');
 
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
-            Log::error('Model not found during penilaian store: ' . $e->getMessage());
+            Log::error('Model not found saat menyimpan penilaian: ' . $e->getMessage());
 
             if ($request->expectsJson()) {
                 return response()->json([
@@ -266,29 +527,25 @@ class PenilaianController extends Controller
                 ], 404);
             }
 
-            return redirect()
-                ->back()
+            return redirect()->back()
                 ->with('error', 'Data tidak ditemukan')
                 ->withInput();
 
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error saving penilaian: ' . $e->getMessage(), [
-                'kandidat_id' => $request->calon_penerima_id,
-                'user_id' => auth()->id(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
+                'kandidat_id' => $request->calon_penerima_id ?? null
             ]);
 
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Terjadi kesalahan saat menyimpan penilaian',
-                    'error' => config('app.debug') ? $e->getMessage() : null
+                    'message' => 'Terjadi kesalahan saat menyimpan penilaian'
                 ], 500);
             }
 
-            return redirect()
-                ->back()
+            return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat menyimpan penilaian')
                 ->withInput();
         }
@@ -301,354 +558,57 @@ class PenilaianController extends Controller
     {
         try {
             $kandidat = CalonPenerima::with([
-                'penilaian.subKriteria.kriteriaUtama', // Diubah dari 'kriteria' ke 'kriteriaUtama'
+                'penilaian.subKriteria.kriteriaUtama',
                 'penilaian.parameterNilai',
                 'penilaian.user'
             ])->findOrFail($id);
 
             if (!$kandidat->penilaian()->exists()) {
-                return redirect()
-                    ->route('penilaian.create', $id)
-                    ->with('info', 'Kandidat ini belum dinilai. Silakan lakukan penilaian terlebih dahulu.');
+                return redirect()->route('penilaian.create', $id)
+                    ->with('info', 'Kandidat ini belum dinilai.');
             }
 
             $penilaianByKriteria = $kandidat->penilaian->groupBy(function($item) {
-                return $item->subKriteria->kriteriaUtama->nama; // Diubah dari 'kriteria' ke 'kriteriaUtama'
+                return $item->subKriteria->kriteriaUtama->nama;
             });
 
             return view('penilaian.show', compact('kandidat', 'penilaianByKriteria'));
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            Log::warning('Kandidat not found for show: ' . $id);
-            
-            return redirect()
-                ->route('penilaian.index')
-                ->with('error', 'Kandidat tidak ditemukan');
         } catch (\Exception $e) {
-            Log::error('Error showing penilaian: ' . $e->getMessage(), [
-                'kandidat_id' => $id,
-                'trace' => $e->getTraceAsString()
-            ]);
+            Log::error('Error showing penilaian: ' . $e->getMessage());
 
-            return redirect()
-                ->route('penilaian.index')
+            return redirect()->route('penilaian.index')
                 ->with('error', 'Terjadi kesalahan saat memuat detail penilaian');
         }
     }
 
-    /**
-     * Update the specified assessment
-     */
-    public function update(Request $request, $id)
-    {
-        $validator = Validator::make($request->all(), [
-            'penilaian' => 'required|array',
-            'penilaian.*.id' => 'required|exists:penilaians,id',
-            'penilaian.*.parameter_nilai_id' => 'required|exists:parameter_nilais,id',
-            'penilaian.*.keterangan' => 'nullable|string|max:500',
-        ]);
-
-        if ($validator->fails()) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Validasi gagal',
-                    'errors' => $validator->errors()
-                ], 422);
-            }
-
-            return redirect()
-                ->back()
-                ->withErrors($validator)
-                ->withInput()
-                ->with('error', 'Mohon periksa kembali data yang Anda masukkan');
-        }
-
-        DB::beginTransaction();
-
-        try {
-            $kandidat = CalonPenerima::findOrFail($id);
-            $totalNilai = 0;
-            $jumlahKriteria = count($request->penilaian);
-
-            foreach ($request->penilaian as $item) {
-                $penilaian = Penilaian::where('id', $item['id'])
-                    ->where('calon_penerima_id', $kandidat->id)
-                    ->firstOrFail();
-
-                $parameterNilai = ParameterNilai::findOrFail($item['parameter_nilai_id']);
-
-                $penilaian->update([
-                    'parameter_nilai_id' => $parameterNilai->id,
-                    'keterangan' => $item['keterangan'] ?? null,
-                    'nilai_normalisasi' => $this->calculateNormalization(
-                        $parameterNilai->nilai,
-                        $penilaian->sub_kriteria_id
-                    ),
-                ]);
-
-                $totalNilai += $parameterNilai->nilai;
-            }
-
-            // Recalculate final score
-            $skorAkhir = $jumlahKriteria > 0 ? round(($totalNilai / $jumlahKriteria) * 25) : 0;
-            
-            $kandidat->update([
-                'skor_akhir' => $skorAkhir,
-                'kategori' => $this->getKategori($skorAkhir)
-            ]);
-
-            DB::commit();
-
-            Log::info('Penilaian berhasil diupdate', [
-                'kandidat_id' => $kandidat->id,
-                'user_id' => auth()->id(),
-                'skor_akhir' => $skorAkhir
-            ]);
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Penilaian berhasil diperbarui',
-                    'data' => [
-                        'skor_akhir' => $skorAkhir,
-                        'kategori' => $kandidat->kategori
-                    ]
-                ]);
-            }
-
-            return redirect()
-                ->route('penilaian.show', $kandidat->id)
-                ->with('success', 'Penilaian berhasil diperbarui dengan skor ' . $skorAkhir);
-
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            DB::rollBack();
-            Log::error('Model not found during penilaian update: ' . $e->getMessage());
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Data tidak ditemukan'
-                ], 404);
-            }
-
-            return redirect()
-                ->back()
-                ->with('error', 'Data tidak ditemukan');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Error updating penilaian: ' . $e->getMessage(), [
-                'kandidat_id' => $id,
-                'user_id' => auth()->id(),
-                'trace' => $e->getTraceAsString()
-            ]);
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Terjadi kesalahan saat memperbarui penilaian',
-                    'error' => config('app.debug') ? $e->getMessage() : null
-                ], 500);
-            }
-
-            return redirect()
-                ->back()
-                ->with('error', 'Terjadi kesalahan saat memperbarui penilaian');
-        }
-    }
-
-    /**
-     * Remove the specified assessment
-     */
-    public function destroy(Request $request, $id)
-    {
-        DB::beginTransaction();
-
-        try {
-            $kandidat = CalonPenerima::findOrFail($id);
-            
-            // Delete all related assessments
-            $kandidat->penilaian()->delete();
-            
-            // Reset kandidat status
-            $kandidat->update([
-                'status' => 'belum_dinilai',
-                'skor_akhir' => null,
-                'kategori' => null
-            ]);
-
-            DB::commit();
-
-            Log::info('Penilaian berhasil dihapus', [
-                'kandidat_id' => $kandidat->id,
-                'user_id' => auth()->id()
-            ]);
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Penilaian berhasil dihapus'
-                ]);
-            }
-
-            return redirect()
-                ->route('penilaian.index')
-                ->with('success', 'Penilaian berhasil dihapus');
-
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            DB::rollBack();
-            Log::warning('Kandidat not found for delete: ' . $id);
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Kandidat tidak ditemukan'
-                ], 404);
-            }
-
-            return redirect()
-                ->route('penilaian.index')
-                ->with('error', 'Kandidat tidak ditemukan');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Error deleting penilaian: ' . $e->getMessage(), [
-                'kandidat_id' => $id,
-                'user_id' => auth()->id(),
-                'trace' => $e->getTraceAsString()
-            ]);
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Terjadi kesalahan saat menghapus penilaian',
-                    'error' => config('app.debug') ? $e->getMessage() : null
-                ], 500);
-            }
-
-            return redirect()
-                ->back()
-                ->with('error', 'Terjadi kesalahan saat menghapus penilaian');
-        }
-    }
-
-    /**
-     * Calculate normalized value
-     */
     private function calculateNormalization($nilai, $subKriteriaId)
     {
         try {
-            // Get min and max values for this sub kriteria
             $minNilai = ParameterNilai::where('sub_kriteria_id', $subKriteriaId)
-                ->min('nilai');
+                ->min('nilai_mentah');
             $maxNilai = ParameterNilai::where('sub_kriteria_id', $subKriteriaId)
-                ->max('nilai');
+                ->max('nilai_mentah');
 
+            // Jika min dan max sama, return 1 (perfect score)
             if ($maxNilai == $minNilai) {
                 return 1.0000;
             }
 
-            // Min-max normalization
-            return ($nilai - $minNilai) / ($maxNilai - $minNilai);
+            // Formula normalisasi: (nilai - min) / (max - min)
+            $normalized = ($nilai - $minNilai) / ($maxNilai - $minNilai);
+            
+            return round($normalized, 4);
         } catch (\Exception $e) {
             Log::error('Error calculating normalization: ' . $e->getMessage());
             return 0.0000;
         }
     }
 
-    /**
-     * Get category based on score
-     */
     private function getKategori($skor)
     {
         if ($skor >= 80) return 'Prioritas Tinggi';
         if ($skor >= 60) return 'Prioritas Menengah';
         if ($skor >= 40) return 'Prioritas Rendah';
         return 'Tidak Prioritas';
-    }
-
-    private function getSubKriteriaStructure()
-    {
-        return SubKriteria::with(['kriteriaUtama', 'parameterNilais' => function($query) { // Diubah dari 'kriteria' ke 'kriteriaUtama'
-            $query->orderBy('nilai_mentah', 'asc');
-        }])
-        ->get()
-        ->groupBy('kriteriaUtama.nama') // Diubah dari 'kriteria.nama' ke 'kriteriaUtama.nama'
-        ->map(function ($subKriterias, $kriteriaName) {
-            return $subKriterias->map(function ($subKriteria) {
-                return [
-                    'id' => $subKriteria->id,
-                    'nama' => $subKriteria->nama,
-                    'parameter_nilais' => $subKriteria->parameterNilais->map(function ($param) {
-                        return [
-                            'id' => $param->id,
-                            'nilai' => $param->nilai_mentah,
-                            'deskripsi' => $param->deskripsi
-                        ];
-                    })
-                ];
-            });
-        });
-    }
-
-    /**
-     * Format kandidat data for view
-     */
-    private function formatKandidatData($kandidat)
-    {
-        // Get all available subkriteria structure
-        $allSubKriterias = $this->getSubKriteriaStructure();
-        
-        $kriteriaData = [
-            'kondisi_fisik' => [],
-            'ekonomi' => [],
-            'konsumsi' => []
-        ];
-
-        // Map existing penilaian by sub_kriteria_id for quick lookup
-        $existingPenilaian = $kandidat->penilaian->keyBy('sub_kriteria_id');
-
-        // Build complete structure with all subkriteria
-        foreach ($allSubKriterias as $kriteriaName => $subKriterias) {
-            $kriteriaKey = $this->getKriteriaKey($kriteriaName);
-            
-            foreach ($subKriterias as $subKriteria) {
-                $penilaian = $existingPenilaian->get($subKriteria['id']);
-                
-                $kriteriaData[$kriteriaKey][] = [
-                    'id' => $subKriteria['id'],
-                    'nama' => $subKriteria['nama'],
-                    'nilai' => $penilaian ? ($penilaian->parameterNilai->nilai ?? null) : null,
-                    'label' => $penilaian ? ($penilaian->parameterNilai->deskripsi ?? 'Belum dinilai') : 'Belum dinilai',
-                    'parameter_nilais' => $subKriteria['parameter_nilais']
-                ];
-            }
-        }
-
-        return [
-            'id' => $kandidat->id,
-            'nama' => $kandidat->nama,
-            'id_pln' => $kandidat->id_pln,
-            'lokasi' => $kandidat->alamat,
-            'tanggal_daftar' => $kandidat->created_at->format('d M Y'),
-            'status' => $kandidat->status,
-            'skor' => $kandidat->skor_akhir,
-            'kategori' => $kandidat->kategori,
-            'kriteria' => $kriteriaData
-        ];
-    }
-
-    /**
-     * Get kriteria key mapping
-     */
-    private function getKriteriaKey($kriteriaName)
-    {
-        $mapping = [
-            'Kondisi Fisik Rumah' => 'kondisi_fisik',
-            'Profil Ekonomi' => 'ekonomi',
-            'Konsumsi & Demografi' => 'konsumsi'
-        ];
-
-        return $mapping[$kriteriaName] ?? 'konsumsi';
     }
 }

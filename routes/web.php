@@ -140,7 +140,7 @@ Route::name('surveyor.')->group(function () {
 // Route Penilaian
 Route::name('admin.')->group(function () {
     Route::get('/master/penilaian', [PenilaianController::class, 'index'])->name('master.penilaian');
-    Route::get('/create/{id}', [PenilaianController::class, 'create'])->name('penilaian');
+    Route::get('/penilaian/{id}', [PenilaianController::class, 'create'])->name('penilaian');
     Route::post('/store', [PenilaianController::class, 'store'])->name('store');
     Route::get('/detail/{id}', [PenilaianController::class, 'show'])->name('show');
     Route::put('/update/{id}', [PenilaianController::class, 'update'])->name('update');

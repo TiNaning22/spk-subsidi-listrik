@@ -2,34 +2,34 @@
 @section('page_title', 'Formulir Penilaian - Step by Step')
 @section('content')
 
-<div class="space-y-6" x-data="penilaianManager()">
+<div class="space-y-6" x-data="penilaianManager({{ json_encode($kriteriaData) }}, {{ json_encode($kandidat) }})">
     {{-- Header dengan Info Kandidat --}}
     <div class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue rounded-lg shadow-md p-6 text-white">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm opacity-90 mb-1">Menilai Kandidat</p>
-                <h1 class="text-3xl font-bold">Udin</h1>
+                <h1 class="text-3xl font-bold">{{ $kandidat->nama_kepala_keluarga }}</h1>
                 <div class="flex items-center gap-4 mt-3">
                     <div class="flex items-center gap-2">
                         <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
-                        <span class="font-medium">ID PLN: 512345678</span>
+                        <span class="font-medium">ID PLN: {{ $kandidat->id_pelanggan_pln ?? '-' }}</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                             <circle cx="12" cy="10" r="3"></circle>
                         </svg>
-                        <span>Depok, Yogyakarta</span>
+                        <span>{{ $kandidat->kelurahan ?? '' }}{{ $kandidat->kecamatan ? ', ' . $kandidat->kecamatan : '' }}</span>
                     </div>
                 </div>
             </div>
             <div class="text-right">
                 <p class="text-sm opacity-90">Status Penilaian</p>
                 <span class="inline-block mt-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg font-semibold">
-                    Belum Dinilai
+                    {{ $kandidat->status === 'pending' ? 'Belum Dinilai' : 'Sudah Dinilai' }}
                 </span>
             </div>
         </div>
@@ -52,82 +52,45 @@
         <div class="flex items-center justify-between mb-6">
             <div class="flex-1">
                 <div class="flex items-center justify-between">
-                    <!-- Step 1 -->
-                    <div class="flex flex-col items-center flex-1">
-                        <div class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300"
-                             :class="currentStep >= 1 ? 
-                                 'bg-pln-lightblue text-white' : 
-                                 'bg-gray-200 text-gray-500'">
-                            <span x-show="currentStep > 1">✓</span>
-                            <span x-show="currentStep <= 1">1</span>
-                        </div>
-                        <span class="text-xs mt-2 font-medium"
-                              :class="currentStep >= 1 ? 'text-pln-darkblue' : 'text-gray-500'">
-                            Kondisi Fisik
-                        </span>
-                    </div>
-                    
-                    <!-- Connector -->
-                    <div class="flex-1 h-1 mx-2 bg-gray-200 relative">
-                        <div class="absolute top-0 left-0 h-full bg-pln-lightblue transition-all duration-300"
-                             :class="currentStep >= 2 ? 'w-full' : 'w-0'"></div>
-                    </div>
-
-                    <!-- Step 2 -->
-                    <div class="flex flex-col items-center flex-1">
-                        <div class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300"
-                             :class="currentStep >= 2 ? 
-                                 'bg-pln-lightblue text-white' : 
-                                 'bg-gray-200 text-gray-500'">
-                            <span x-show="currentStep > 2">✓</span>
-                            <span x-show="currentStep <= 2">2</span>
-                        </div>
-                        <span class="text-xs mt-2 font-medium"
-                              :class="currentStep >= 2 ? 'text-pln-darkblue' : 'text-gray-500'">
-                            Ekonomi
-                        </span>
-                    </div>
-
-                    <!-- Connector -->
-                    <div class="flex-1 h-1 mx-2 bg-gray-200 relative">
-                        <div class="absolute top-0 left-0 h-full bg-pln-lightblue transition-all duration-300"
-                             :class="currentStep >= 3 ? 'w-full' : 'w-0'"></div>
-                    </div>
-
-                    <!-- Step 3 -->
-                    <div class="flex flex-col items-center flex-1">
-                        <div class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300"
-                             :class="currentStep >= 3 ? 
-                                 'bg-pln-lightblue text-white' : 
-                                 'bg-gray-200 text-gray-500'">
-                            <span x-show="currentStep > 3">✓</span>
-                            <span x-show="currentStep <= 3">3</span>
-                        </div>
-                        <span class="text-xs mt-2 font-medium"
-                              :class="currentStep >= 3 ? 'text-pln-darkblue' : 'text-gray-500'">
-                            Konsumsi
-                        </span>
-                    </div>
-
-                    <!-- Connector -->
-                    <div class="flex-1 h-1 mx-2 bg-gray-200 relative">
-                        <div class="absolute top-0 left-0 h-full bg-pln-lightblue transition-all duration-300"
-                             :class="currentStep >= 4 ? 'w-full' : 'w-0'"></div>
-                    </div>
-
-                    <!-- Step 4 -->
-                    <div class="flex flex-col items-center flex-1">
-                        <div class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300"
-                             :class="currentStep >= 4 ? 
-                                 'bg-pln-lightblue text-white' : 
-                                 'bg-gray-200 text-gray-500'">
-                            <span>4</span>
-                        </div>
-                        <span class="text-xs mt-2 font-medium"
-                              :class="currentStep >= 4 ? 'text-pln-darkblue' : 'text-gray-500'">
-                            Review
-                        </span>
-                    </div>
+                    <template x-for="(step, index) in steps" :key="index">
+                        <template x-if="index > 0">
+                            <div class="flex items-center flex-1">
+                                {{-- Connector --}}
+                                <div class="flex-1 h-1 mx-2 bg-gray-200 relative">
+                                    <div class="absolute top-0 left-0 h-full bg-pln-lightblue transition-all duration-300"
+                                         :style="'width: ' + (currentStep > index ? '100%' : '0')"></div>
+                                </div>
+                                
+                                {{-- Step Circle --}}
+                                <div class="flex flex-col items-center">
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300"
+                                         :class="currentStep >= index + 1 ? 
+                                             'bg-pln-lightblue text-white' : 
+                                             'bg-gray-200 text-gray-500'">
+                                        <span x-show="currentStep > index + 1">✓</span>
+                                        <span x-show="currentStep <= index + 1" x-text="index + 1"></span>
+                                    </div>
+                                    <span class="text-xs mt-2 font-medium"
+                                          :class="currentStep >= index + 1 ? 'text-pln-darkblue' : 'text-gray-500'"
+                                          x-text="step.label"></span>
+                                </div>
+                            </div>
+                        </template>
+                        <template x-if="index === 0">
+                            <div class="flex flex-col items-center">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300"
+                                     :class="currentStep >= 1 ? 
+                                         'bg-pln-lightblue text-white' : 
+                                         'bg-gray-200 text-gray-500'">
+                                    <span x-show="currentStep > 1">✓</span>
+                                    <span x-show="currentStep <= 1">1</span>
+                                </div>
+                                <span class="text-xs mt-2 font-medium"
+                                      :class="currentStep >= 1 ? 'text-pln-darkblue' : 'text-gray-500'"
+                                      x-text="step.label"></span>
+                            </div>
+                        </template>
+                    </template>
                 </div>
             </div>
         </div>
@@ -146,383 +109,61 @@
         </div>
     </div>
 
-    {{-- Step Content --}}
+    {{-- Step Content - Dynamic Steps --}}
     <div class="bg-white rounded-lg shadow-md p-8">
-        {{-- Step 1: Kondisi Fisik --}}
-        <div x-show="currentStep === 1" x-transition class="space-y-8">
-            <div class="text-center mb-8">
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">Kondisi Fisik Rumah</h2>
-                <p class="text-gray-600">Pilih kondisi fisik rumah kandidat berdasarkan parameter berikut</p>
-            </div>
+        <template x-for="(step, stepIndex) in steps" :key="stepIndex">
+            <div x-show="currentStep === stepIndex + 1" x-transition class="space-y-8">
+                {{-- Step Header --}}
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2" x-text="step.title"></h2>
+                    <p class="text-gray-600" x-text="step.description"></p>
+                </div>
 
-            {{-- Luas Lantai --}}
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                    </svg>
-                    Luas Lantai Rumah
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <template x-for="option in luasLantaiOptions" :key="option.value">
-                        <div class="cursor-pointer"
-                             @click="formData.luas_lantai = option.value">
-                            <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
-                                 :class="formData.luas_lantai === option.value ? 
-                                     'border-pln-lightblue bg-pln-softblue shadow-md' : 
-                                     'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
-                                <div class="flex items-start justify-between mb-3">
-                                    <h4 class="font-semibold text-gray-800" x-text="option.label"></h4>
-                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
-                                         :class="formData.luas_lantai === option.value ? 
-                                             'border-pln-lightblue bg-pln-lightblue' : 
-                                             'border-gray-300'">
-                                        <svg x-show="formData.luas_lantai === option.value" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                                        </svg>
+                {{-- Sub Kriteria Loop --}}
+                <template x-for="subKriteria in step.sub_kriterias" :key="subKriteria.id">
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            </svg>
+                            <span x-text="subKriteria.nama"></span>
+                        </h3>
+                        
+                        {{-- Parameter Options --}}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <template x-for="param in subKriteria.parameters" :key="param.id">
+                                <div class="cursor-pointer"
+                                     @click="selectParameter(subKriteria.id, param.id)">
+                                    <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
+                                         :class="isSelected(subKriteria.id, param.id) ? 
+                                             'border-pln-lightblue bg-pln-softblue shadow-md' : 
+                                             'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <h4 class="font-semibold text-gray-800" x-text="param.deskripsi"></h4>
+                                            <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
+                                                 :class="isSelected(subKriteria.id, param.id) ? 
+                                                     'border-pln-lightblue bg-pln-lightblue' : 
+                                                     'border-gray-300'">
+                                                <svg x-show="isSelected(subKriteria.id, param.id)" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                                            <span class="font-medium">Nilai:</span>
+                                            <span class="px-2 py-1 bg-pln-lightblue/10 text-pln-darkblue rounded font-semibold" x-text="param.nilai"></span>
+                                        </div>
                                     </div>
                                 </div>
-                                <p class="text-sm text-gray-600" x-text="option.description"></p>
-                            </div>
+                            </template>
                         </div>
-                    </template>
-                </div>
+                    </div>
+                </template>
             </div>
+        </template>
 
-            {{-- Kualitas Dinding --}}
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
-                    </svg>
-                    Kualitas Dinding Rumah
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <template x-for="option in dindingOptions" :key="option.value">
-                        <div class="cursor-pointer"
-                             @click="formData.kualitas_dinding = option.value">
-                            <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
-                                 :class="formData.kualitas_dinding === option.value ? 
-                                     'border-pln-lightblue bg-pln-softblue shadow-md' : 
-                                     'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
-                                <div class="flex items-start justify-between mb-3">
-                                    <h4 class="font-semibold text-gray-800" x-text="option.label"></h4>
-                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
-                                         :class="formData.kualitas_dinding === option.value ? 
-                                             'border-pln-lightblue bg-pln-lightblue' : 
-                                             'border-gray-300'">
-                                        <svg x-show="formData.kualitas_dinding === option.value" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-600" x-text="option.description"></p>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-
-            {{-- Fasilitas BAB --}}
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                    </svg>
-                    Fasilitas Buang Air Besar
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <template x-for="option in fasilitasBABOptions" :key="option.value">
-                        <div class="cursor-pointer"
-                             @click="formData.fasilitas_bab = option.value">
-                            <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
-                                 :class="formData.fasilitas_bab === option.value ? 
-                                     'border-pln-lightblue bg-pln-softblue shadow-md' : 
-                                     'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
-                                <div class="flex items-start justify-between mb-3">
-                                    <h4 class="font-semibold text-gray-800" x-text="option.label"></h4>
-                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
-                                         :class="formData.fasilitas_bab === option.value ? 
-                                             'border-pln-lightblue bg-pln-lightblue' : 
-                                             'border-gray-300'">
-                                        <svg x-show="formData.fasilitas_bab === option.value" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-600" x-text="option.description"></p>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-
-            {{-- Sumber Air --}}
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-                    </svg>
-                    Sumber Air Bersih
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <template x-for="option in sumberAirOptions" :key="option.value">
-                        <div class="cursor-pointer"
-                             @click="formData.sumber_air = option.value">
-                            <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
-                                 :class="formData.sumber_air === option.value ? 
-                                     'border-pln-lightblue bg-pln-softblue shadow-md' : 
-                                     'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
-                                <div class="flex items-start justify-between mb-3">
-                                    <h4 class="font-semibold text-gray-800" x-text="option.label"></h4>
-                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
-                                         :class="formData.sumber_air === option.value ? 
-                                             'border-pln-lightblue bg-pln-lightblue' : 
-                                             'border-gray-300'">
-                                        <svg x-show="formData.sumber_air === option.value" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-600" x-text="option.description"></p>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-        </div>
-
-        {{-- Step 2: Ekonomi --}}
-        <div x-show="currentStep === 2" x-transition class="space-y-8">
-            <div class="text-center mb-8">
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">Profil Ekonomi Keluarga</h2>
-                <p class="text-gray-600">Pilih kondisi ekonomi dan aset produktif keluarga</p>
-            </div>
-
-            {{-- Pendapatan --}}
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
-                    Pendapatan Bulanan Keluarga
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <template x-for="option in pendapatanOptions" :key="option.value">
-                        <div class="cursor-pointer"
-                             @click="formData.pendapatan = option.value">
-                            <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
-                                 :class="formData.pendapatan === option.value ? 
-                                     'border-pln-lightblue bg-pln-softblue shadow-md' : 
-                                     'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
-                                <div class="flex items-start justify-between mb-3">
-                                    <h4 class="font-semibold text-gray-800" x-text="option.label"></h4>
-                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
-                                         :class="formData.pendapatan === option.value ? 
-                                             'border-pln-lightblue bg-pln-lightblue' : 
-                                             'border-gray-300'">
-                                        <svg x-show="formData.pendapatan === option.value" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-600" x-text="option.description"></p>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-
-            {{-- Pekerjaan --}}
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                    </svg>
-                    Jenis Pekerjaan Utama
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <template x-for="option in pekerjaanOptions" :key="option.value">
-                        <div class="cursor-pointer"
-                             @click="formData.pekerjaan = option.value">
-                            <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
-                                 :class="formData.pekerjaan === option.value ? 
-                                     'border-pln-lightblue bg-pln-softblue shadow-md' : 
-                                     'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
-                                <div class="flex items-start justify-between mb-3">
-                                    <h4 class="font-semibold text-gray-800" x-text="option.label"></h4>
-                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
-                                         :class="formData.pekerjaan === option.value ? 
-                                             'border-pln-lightblue bg-pln-lightblue' : 
-                                             'border-gray-300'">
-                                        <svg x-show="formData.pekerjaan === option.value" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-600" x-text="option.description"></p>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-
-            {{-- Aset Produktif --}}
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                    </svg>
-                    Kepemilikan Aset Produktif
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <template x-for="option in asetProduktifOptions" :key="option.value">
-                        <div class="cursor-pointer"
-                             @click="formData.aset_produktif = option.value">
-                            <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
-                                 :class="formData.aset_produktif === option.value ? 
-                                     'border-pln-lightblue bg-pln-softblue shadow-md' : 
-                                     'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
-                                <div class="flex items-start justify-between mb-3">
-                                    <h4 class="font-semibold text-gray-800" x-text="option.label"></h4>
-                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
-                                         :class="formData.aset_produktif === option.value ? 
-                                             'border-pln-lightblue bg-pln-lightblue' : 
-                                             'border-gray-300'">
-                                        <svg x-show="formData.aset_produktif === option.value" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-600" x-text="option.description"></p>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-        </div>
-
-        {{-- Step 3: Konsumsi & Lainnya --}}
-        <div x-show="currentStep === 3" x-transition class="space-y-8">
-            <div class="text-center mb-8">
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">Pola Konsumsi & Demografi</h2>
-                <p class="text-gray-600">Pilih pola konsumsi dan kondisi demografi keluarga</p>
-            </div>
-
-            {{-- Konsumsi Listrik --}}
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                    </svg>
-                    Konsumsi Listrik Bulanan
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <template x-for="option in konsumsiListrikOptions" :key="option.value">
-                        <div class="cursor-pointer"
-                             @click="formData.konsumsi_listrik = option.value">
-                            <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
-                                 :class="formData.konsumsi_listrik === option.value ? 
-                                     'border-pln-lightblue bg-pln-softblue shadow-md' : 
-                                     'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
-                                <div class="flex items-start justify-between mb-3">
-                                    <h4 class="font-semibold text-gray-800" x-text="option.label"></h4>
-                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
-                                         :class="formData.konsumsi_listrik === option.value ? 
-                                             'border-pln-lightblue bg-pln-lightblue' : 
-                                             'border-gray-300'">
-                                        <svg x-show="formData.konsumsi_listrik === option.value" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-600" x-text="option.description"></p>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-
-            {{-- Beban Tanggungan --}}
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                    Jumlah Anggota Keluarga
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <template x-for="option in bebanTanggunganOptions" :key="option.value">
-                        <div class="cursor-pointer"
-                             @click="formData.beban_tanggungan = option.value">
-                            <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
-                                 :class="formData.beban_tanggungan === option.value ? 
-                                     'border-pln-lightblue bg-pln-softblue shadow-md' : 
-                                     'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
-                                <div class="flex items-start justify-between mb-3">
-                                    <h4 class="font-semibold text-gray-800" x-text="option.label"></h4>
-                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
-                                         :class="formData.beban_tanggungan === option.value ? 
-                                             'border-pln-lightblue bg-pln-lightblue' : 
-                                             'border-gray-300'">
-                                        <svg x-show="formData.beban_tanggungan === option.value" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-600" x-text="option.description"></p>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-
-            {{-- Kelompok Rentan --}}
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                    Kelompok Rentan dalam Keluarga
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <template x-for="option in kelompokRentanOptions" :key="option.value">
-                        <div class="cursor-pointer"
-                             @click="formData.kelompok_rentan = option.value">
-                            <div class="border-2 rounded-xl p-6 transition-all duration-200 h-full"
-                                 :class="formData.kelompok_rentan === option.value ? 
-                                     'border-pln-lightblue bg-pln-softblue shadow-md' : 
-                                     'border-gray-200 bg-white hover:border-pln-lightblue hover:bg-pln-softblue/50'">
-                                <div class="flex items-start justify-between mb-3">
-                                    <h4 class="font-semibold text-gray-800" x-text="option.label"></h4>
-                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
-                                         :class="formData.kelompok_rentan === option.value ? 
-                                             'border-pln-lightblue bg-pln-lightblue' : 
-                                             'border-gray-300'">
-                                        <svg x-show="formData.kelompok_rentan === option.value" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-600" x-text="option.description"></p>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-        </div>
-
-        {{-- Step 4: Review --}}
-        <div x-show="currentStep === 4" x-transition class="space-y-8">
+        {{-- Step Review --}}
+        <div x-show="currentStep === totalSteps" x-transition class="space-y-8">
             <div class="text-center mb-8">
                 <h2 class="text-2xl font-bold text-gray-800 mb-2">Review Penilaian</h2>
                 <p class="text-gray-600">Tinjau kembali semua penilaian sebelum menyimpan</p>
@@ -530,75 +171,28 @@
 
             <div class="bg-gray-50 rounded-xl p-6 border border-gray-200">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {{-- Kondisi Fisik --}}
-                    <div class="space-y-4">
-                        <h3 class="text-lg font-semibold text-pln-darkblue border-b pb-2">Kondisi Fisik</h3>
-                        <div class="space-y-3">
-                            <div>
-                                <span class="text-sm font-medium text-gray-600">Luas Lantai:</span>
-                                <p class="font-semibold" x-text="getOptionLabel('luas_lantai')"></p>
-                            </div>
-                            <div>
-                                <span class="text-sm font-medium text-gray-600">Kualitas Dinding:</span>
-                                <p class="font-semibold" x-text="getOptionLabel('kualitas_dinding')"></p>
-                            </div>
-                            <div>
-                                <span class="text-sm font-medium text-gray-600">Fasilitas BAB:</span>
-                                <p class="font-semibold" x-text="getOptionLabel('fasilitas_bab')"></p>
-                            </div>
-                            <div>
-                                <span class="text-sm font-medium text-gray-600">Sumber Air:</span>
-                                <p class="font-semibold" x-text="getOptionLabel('sumber_air')"></p>
+                    <template x-for="(step, index) in steps" :key="index">
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-semibold text-pln-darkblue border-b pb-2" x-text="step.label"></h3>
+                            <div class="space-y-3">
+                                <template x-for="subKriteria in step.sub_kriterias" :key="subKriteria.id">
+                                    <div>
+                                        <span class="text-sm font-medium text-gray-600" x-text="subKriteria.nama + ':'"></span>
+                                        <p class="font-semibold" x-text="getSelectedLabel(subKriteria.id)"></p>
+                                    </div>
+                                </template>
                             </div>
                         </div>
-                    </div>
-
-                    {{-- Ekonomi --}}
-                    <div class="space-y-4">
-                        <h3 class="text-lg font-semibold text-pln-darkblue border-b pb-2">Ekonomi</h3>
-                        <div class="space-y-3">
-                            <div>
-                                <span class="text-sm font-medium text-gray-600">Pendapatan:</span>
-                                <p class="font-semibold" x-text="getOptionLabel('pendapatan')"></p>
-                            </div>
-                            <div>
-                                <span class="text-sm font-medium text-gray-600">Pekerjaan:</span>
-                                <p class="font-semibold" x-text="getOptionLabel('pekerjaan')"></p>
-                            </div>
-                            <div>
-                                <span class="text-sm font-medium text-gray-600">Aset Produktif:</span>
-                                <p class="font-semibold" x-text="getOptionLabel('aset_produktif')"></p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Konsumsi --}}
-                    <div class="space-y-4">
-                        <h3 class="text-lg font-semibold text-pln-darkblue border-b pb-2">Konsumsi & Lainnya</h3>
-                        <div class="space-y-3">
-                            <div>
-                                <span class="text-sm font-medium text-gray-600">Konsumsi Listrik:</span>
-                                <p class="font-semibold" x-text="getOptionLabel('konsumsi_listrik')"></p>
-                            </div>
-                            <div>
-                                <span class="text-sm font-medium text-gray-600">Jumlah Tanggungan:</span>
-                                <p class="font-semibold" x-text="getOptionLabel('beban_tanggungan')"></p>
-                            </div>
-                            <div>
-                                <span class="text-sm font-medium text-gray-600">Kelompok Rentan:</span>
-                                <p class="font-semibold" x-text="getOptionLabel('kelompok_rentan')"></p>
-                            </div>
-                        </div>
-                    </div>
+                    </template>
                 </div>
 
-                {{-- Total Score --}}
+                {{-- Total Score Preview --}}
                 <div class="mt-8 p-4 bg-white rounded-lg border border-pln-lightblue">
                     <div class="flex items-center justify-between">
-                        <span class="text-lg font-semibold text-gray-800">Total Skor Penilaian:</span>
-                        <span class="text-2xl font-bold text-pln-darkblue" x-text="calculateTotalScore()"></span>
+                        <span class="text-lg font-semibold text-gray-800">Total Parameter Diisi:</span>
+                        <span class="text-2xl font-bold text-pln-darkblue" x-text="filledCount + ' / ' + totalFields"></span>
                     </div>
-                    <p class="text-sm text-gray-600 mt-2" x-text="getScoreInterpretation()"></p>
+                    <p class="text-sm text-gray-600 mt-2">Skor akhir akan dihitung menggunakan metode SMART setelah penilaian disimpan</p>
                 </div>
             </div>
         </div>
@@ -619,12 +213,12 @@
             </div>
             
             <div class="text-sm text-gray-600 text-center">
-                <p class="font-medium">Langkah <span x-text="currentStep"></span> dari 4</p>
+                <p class="font-medium">Langkah <span x-text="currentStep"></span> dari <span x-text="totalSteps"></span></p>
                 <p class="text-xs text-gray-500 mt-1" x-text="getStepDescription()"></p>
             </div>
 
             <div>
-                <button x-show="currentStep < 4"
+                <button x-show="currentStep < totalSteps"
                         @click="nextStep()"
                         :disabled="!isStepComplete(currentStep)"
                         :class="!isStepComplete(currentStep) ? 'bg-gray-300 cursor-not-allowed' : 'bg-gradient-to-r from-pln-darkblue to-pln-lightblue hover:shadow-lg'"
@@ -635,7 +229,7 @@
                     </svg>
                 </button>
 
-                <button x-show="currentStep === 4"
+                <button x-show="currentStep === totalSteps"
                         @click="submitPenilaian()"
                         :disabled="filledCount < totalFields"
                         :class="filledCount < totalFields ? 'bg-gray-300 cursor-not-allowed' : 'bg-gradient-to-r from-green-500 to-green-600 hover:shadow-lg'"
@@ -715,21 +309,246 @@
     </div>
 </div>
 
-<script src="{{ asset('script/penilaian.js') }}"></script>
+<script>
+function penilaianManager(kriteriaData, kandidat) {
+    return {
+        // Data State
+        kandidat: kandidat,
+        kriteriaData: kriteriaData,
+        formData: {},
+        currentStep: 1,
+        steps: [],
+        totalSteps: 0,
+        
+        // Alert State
+        alertState: {
+            show: false,
+            type: 'info',
+            title: '',
+            message: ''
+        },
+
+        // Initialize
+        init() {
+            this.buildSteps();
+            this.totalSteps = this.steps.length + 1; // +1 untuk review step
+            this.initializeFormData();
+            console.log('Penilaian Manager Initialized', {
+                kandidat: this.kandidat,
+                steps: this.steps,
+                totalFields: this.totalFields
+            });
+        },
+
+        // Build steps from kriteria data
+        buildSteps() {
+            this.steps = this.kriteriaData.map((kriteria, index) => {
+                return {
+                    id: kriteria.id,
+                    key: kriteria.key,
+                    label: this.getShortLabel(kriteria.nama),
+                    title: kriteria.nama,
+                    description: this.getStepDescriptionByName(kriteria.nama),
+                    sub_kriterias: kriteria.sub_kriterias
+                };
+            });
+        },
+
+        // Get short label for stepper
+        getShortLabel(nama) {
+            const mapping = {
+                'Kondisi Fisik Rumah': 'Kondisi Fisik',
+                'Profil Ekonomi': 'Ekonomi',
+                'Konsumsi & Demografi': 'Konsumsi'
+            };
+            return mapping[nama] || nama;
+        },
+
+        // Get step description
+        getStepDescriptionByName(nama) {
+            const mapping = {
+                'Kondisi Fisik Rumah': 'Pilih kondisi fisik rumah kandidat berdasarkan parameter berikut',
+                'Profil Ekonomi': 'Pilih kondisi ekonomi dan aset produktif keluarga',
+                'Konsumsi & Demografi': 'Pilih pola konsumsi dan kondisi demografi keluarga'
+            };
+            return mapping[nama] || 'Lengkapi penilaian untuk kriteria ini';
+        },
+
+        // Initialize form data structure
+        initializeFormData() {
+            this.steps.forEach(step => {
+                step.sub_kriterias.forEach(subKriteria => {
+                    this.formData[subKriteria.id] = null;
+                });
+            });
+        },
+
+        // Select parameter
+        selectParameter(subKriteriaId, parameterId) {
+            this.formData[subKriteriaId] = parameterId;
+            console.log('Parameter selected:', { subKriteriaId, parameterId });
+        },
+
+        // Check if parameter is selected
+        isSelected(subKriteriaId, parameterId) {
+            return this.formData[subKriteriaId] === parameterId;
+        },
+
+        // Get selected label for review
+        getSelectedLabel(subKriteriaId) {
+            const parameterId = this.formData[subKriteriaId];
+            if (!parameterId) return 'Belum dipilih';
+
+            // Find parameter in all steps
+            for (let step of this.steps) {
+                for (let subKriteria of step.sub_kriterias) {
+                    if (subKriteria.id === subKriteriaId) {
+                        const param = subKriteria.parameters.find(p => p.id === parameterId);
+                        return param ? param.deskripsi : 'Belum dipilih';
+                    }
+                }
+            }
+            return 'Belum dipilih';
+        },
+
+        // Calculate progress
+        get totalFields() {
+            return Object.keys(this.formData).length;
+        },
+
+        get filledCount() {
+            return Object.values(this.formData).filter(v => v !== null).length;
+        },
+
+        get progress() {
+            if (this.totalFields === 0) return 0;
+            return Math.round((this.filledCount / this.totalFields) * 100);
+        },
+
+        // Check if step is complete
+        isStepComplete(stepNumber) {
+            if (stepNumber > this.steps.length) return false;
+            
+            const step = this.steps[stepNumber - 1];
+            return step.sub_kriterias.every(subKriteria => 
+                this.formData[subKriteria.id] !== null
+            );
+        },
+
+        // Navigation
+        nextStep() {
+            if (this.currentStep < this.totalSteps && this.isStepComplete(this.currentStep)) {
+                this.currentStep++;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (!this.isStepComplete(this.currentStep)) {
+                this.showAlert('warning', 'Lengkapi Semua Field', 'Mohon lengkapi semua parameter pada step ini sebelum melanjutkan');
+            }
+        },
+
+        previousStep() {
+            if (this.currentStep > 1) {
+                this.currentStep--;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        },
+
+        // Get step description for navigation
+        getStepDescription() {
+            if (this.currentStep <= this.steps.length) {
+                return this.steps[this.currentStep - 1].description;
+            }
+            return 'Review semua penilaian sebelum menyimpan';
+        },
+
+        // Submit penilaian
+        async submitPenilaian() {
+            if (this.filledCount < this.totalFields) {
+                this.showAlert('warning', 'Penilaian Belum Lengkap', 'Mohon lengkapi semua parameter penilaian');
+                return;
+            }
+
+            // Prepare data for submission
+            const penilaianData = [];
+            for (let [subKriteriaId, parameterId] of Object.entries(this.formData)) {
+                if (parameterId !== null) {
+                    penilaianData.push({
+                        sub_kriteria_id: parseInt(subKriteriaId),
+                        parameter_nilai_id: parseInt(parameterId),
+                        keterangan: null
+                    });
+                }
+            }
+
+            const payload = {
+                calon_penerima_id: this.kandidat.id,
+                penilaian: penilaianData,
+                _token: document.querySelector('meta[name="csrf-token"]').content
+            };
+
+            console.log('Submitting penilaian:', payload);
+
+            try {
+                const response = await fetch('/admin/penilaian/store', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': payload._token,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    this.showAlert('success', 'Berhasil!', result.message || 'Penilaian berhasil disimpan');
+                    
+                    // Redirect after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = result.redirect || '/admin/penilaian';
+                    }, 2000);
+                } else {
+                    this.showAlert('danger', 'Gagal!', result.message || 'Terjadi kesalahan saat menyimpan penilaian');
+                }
+            } catch (error) {
+                console.error('Error submitting penilaian:', error);
+                this.showAlert('danger', 'Error!', 'Terjadi kesalahan koneksi. Silakan coba lagi.');
+            }
+        },
+
+        // Alert management
+        showAlert(type, title, message) {
+            this.alertState = {
+                show: true,
+                type: type,
+                title: title,
+                message: message
+            };
+
+            // Auto close after 5 seconds
+            setTimeout(() => {
+                this.closeAlert();
+            }, 5000);
+        },
+
+        closeAlert() {
+            this.alertState.show = false;
+        }
+    };
+}
+</script>
 
 <style>
 [x-cloak] { 
     display: none !important; 
 }
 
-/* Smooth transitions */
 .transition-all {
     transition-property: all;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 300ms;
 }
 
-/* Custom card hover effects */
 .cursor-pointer:hover .border-gray-200 {
     border-color: #0066cc;
     background-color: rgba(0, 102, 204, 0.05);
