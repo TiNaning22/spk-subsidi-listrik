@@ -18,7 +18,8 @@
         </a>
     </div>
 
-        <div x-show="alertState.show" 
+    {{-- Alert Notification --}}
+    <div x-show="alertState.show" 
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0 transform translate-y-2"
          x-transition:enter-end="opacity-100 transform translate-y-0"
@@ -117,7 +118,7 @@
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <x-stats-card 
             title="Total Parameter" 
-            :value="$parameterNilai->count()"
+            :value="$totalParameter"
             subtitle="Total keseluruhan parameter"
             bgColor="bg-pln-softblue"
             borderColor="border-pln-lightblue">
@@ -131,7 +132,7 @@
 
         <x-stats-card 
             title="Sub Kriteria" 
-            :value="$parameterNilai->pluck('sub_kriteria_id')->unique()->count()"
+            :value="$parameterPerSubKriteria->count()"
             subtitle="Jumlah sub kriteria aktif"
             trendType="success"
             bgColor="bg-green-100"
@@ -145,7 +146,7 @@
 
         <x-stats-card 
             title="Rata-rata Nilai" 
-            :value="number_format($parameterNilai->avg('nilai_mentah'), 1)"
+            :value="number_format(($minNilai + $maxNilai) / 2, 1)"
             subtitle="Nilai mentah rata-rata"
             trendType="info"
             bgColor="bg-blue-100"
@@ -160,7 +161,7 @@
 
         <x-stats-card 
             title="Parameter Tertinggi" 
-            :value="$parameterNilai->max('nilai_mentah')"
+            :value="$maxNilai"
             subtitle="Nilai mentah maksimum"
             trendType="warning"
             bgColor="bg-amber-100"
@@ -176,28 +177,71 @@
     {{-- Table Card --}}
     <div class="bg-white rounded-lg shadow-md overflow-hidden">
         <div class="p-6 border-b border-gray-200">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <h2 class="text-xl font-semibold text-gray-800">Daftar Parameter Nilai</h2>
-                <div class="flex items-center gap-4">
-                    <select 
-                        class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent"
-                        x-model="filterSubKriteria"
-                    >
-                        <option value="">Semua Sub Kriteria</option>
-                        @foreach($subKriteriaList as $sub)
-                            <option value="{{ $sub->id }}">
-                                {{ $sub->kode_sub_kriteria }} - {{ $sub->nama_sub_kriteria }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <input 
-                        type="text" 
-                        placeholder="Cari parameter..." 
-                        class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent"
-                        x-model="searchQuery"
-                    />
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    {{-- Filter Sub Kriteria --}}
+                    <form method="GET" action="{{ route('admin.parameter') }}" class="flex-1 sm:flex-initial">
+                        <select 
+                            name="sub_kriteria_id"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent"
+                            onchange="this.form.submit()"
+                        >
+                            <option value="">Semua Sub Kriteria</option>
+                            @foreach($subKriteriaList as $sub)
+                                <option value="{{ $sub->id }}" {{ request('sub_kriteria_id') == $sub->id ? 'selected' : '' }}>
+                                    {{ $sub->kode_sub_kriteria }} - {{ $sub->nama_sub_kriteria }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
+
+                    {{-- Search Form --}}
+                    <form method="GET" action="{{ route('admin.parameter') }}" class="flex-1 sm:flex-initial">
+                        <input type="hidden" name="sub_kriteria_id" value="{{ request('sub_kriteria_id') }}">
+                        <input type="hidden" name="per_page" value="{{ request('per_page', 15) }}">
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                name="search"
+                                value="{{ request('search') }}"
+                                placeholder="Cari parameter..." 
+                                class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent"
+                            />
+                            <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                        </div>
+                    </form>
+
+                    {{-- Per Page Selector --}}
+                    <form method="GET" action="{{ route('admin.parameter') }}" class="flex-initial">
+                        <input type="hidden" name="sub_kriteria_id" value="{{ request('sub_kriteria_id') }}">
+                        <input type="hidden" name="search" value="{{ request('search') }}">
+                        <select 
+                            name="per_page"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent"
+                            onchange="this.form.submit()"
+                        >
+                            <option value="10" {{ request('per_page') == 10 ? 'selected' : '' }}>10 / halaman</option>
+                            <option value="15" {{ request('per_page', 15) == 15 ? 'selected' : '' }}>15 / halaman</option>
+                            <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>25 / halaman</option>
+                            <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50 / halaman</option>
+                            <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100 / halaman</option>
+                        </select>
+                    </form>
                 </div>
             </div>
+
+            {{-- Showing entries info --}}
+            @if($parameterNilai->total() > 0)
+            <div class="mt-4 text-sm text-gray-600">
+                Menampilkan <span class="font-semibold">{{ $parameterNilai->firstItem() }}</span> 
+                sampai <span class="font-semibold">{{ $parameterNilai->lastItem() }}</span> 
+                dari <span class="font-semibold">{{ $parameterNilai->total() }}</span> data
+            </div>
+            @endif
         </div>
 
         <div class="overflow-x-auto">
@@ -214,10 +258,10 @@
                 </thead>
                 <tbody class="divide-y divide-gray-200">
                     @forelse($parameterNilai as $index => $item)
-                    <tr class="hover:bg-gray-50 transition-colors" 
-                        x-show="searchFilter('{{ $item->sub_kriteria_kode }}', '{{ $item->deskripsi }}', {{ $item->sub_kriteria_id }})"
-                        x-transition>
-                        <td class="px-6 py-4 text-sm text-gray-800">{{ $index + 1 }}</td>
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-800">
+                            {{ $parameterNilai->firstItem() + $index }}
+                        </td>
                         <td class="px-6 py-4">
                             <div class="space-y-1">
                                 <span class="px-3 py-1 bg-pln-softblue text-pln-darkblue text-xs font-semibold rounded-full">
@@ -296,8 +340,25 @@
                                     <line x1="12" y1="8" x2="12" y2="12"></line>
                                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                                 </svg>
-                                <p class="text-gray-500 text-lg font-medium">Belum ada parameter nilai</p>
-                                <p class="text-gray-400 text-sm mt-1">Klik tombol "Tambah Parameter" untuk memulai</p>
+                                <p class="text-gray-500 text-lg font-medium">
+                                    @if(request('search'))
+                                        Tidak ada hasil untuk "{{ request('search') }}"
+                                    @else
+                                        Belum ada parameter nilai
+                                    @endif
+                                </p>
+                                <p class="text-gray-400 text-sm mt-1">
+                                    @if(request('search'))
+                                        Coba gunakan kata kunci lain
+                                    @else
+                                        Klik tombol "Tambah Parameter" untuk memulai
+                                    @endif
+                                </p>
+                                @if(request('search') || request('sub_kriteria_id'))
+                                <a href="{{ route('admin.parameter') }}" class="mt-4 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+                                    Reset Filter
+                                </a>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -305,6 +366,76 @@
                 </tbody>
             </table>
         </div>
+
+        {{-- Pagination --}}
+        @if($parameterNilai->hasPages())
+        <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                {{-- Pagination Info --}}
+                <div class="text-sm text-gray-600">
+                    Halaman <span class="font-semibold">{{ $parameterNilai->currentPage() }}</span> 
+                    dari <span class="font-semibold">{{ $parameterNilai->lastPage() }}</span>
+                </div>
+
+                {{-- Pagination Links --}}
+                <div class="flex items-center gap-2">
+                    {{-- Previous Button --}}
+                    @if ($parameterNilai->onFirstPage())
+                        <span class="px-3 py-2 text-sm text-gray-400 bg-white border border-gray-300 rounded-lg cursor-not-allowed">
+                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                        </span>
+                    @else
+                        <a href="{{ $parameterNilai->previousPageUrl() }}" class="px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                        </a>
+                    @endif
+
+                    {{-- Page Numbers --}}
+                    <div class="hidden sm:flex items-center gap-1">
+                        @foreach ($parameterNilai->getUrlRange(1, $parameterNilai->lastPage()) as $page => $url)
+                            @if ($page == $parameterNilai->currentPage())
+                                <span class="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-pln-darkblue to-pln-lightblue rounded-lg">
+                                    {{ $page }}
+                                </span>
+                            @elseif ($page == 1 || $page == $parameterNilai->lastPage() || abs($page - $parameterNilai->currentPage()) <= 2)
+                                <a href="{{ $url }}" class="px-4 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                    {{ $page }}
+                                </a>
+                            @elseif (abs($page - $parameterNilai->currentPage()) == 3)
+                                <span class="px-2 text-gray-500">...</span>
+                            @endif
+                        @endforeach
+                    </div>
+
+                    {{-- Mobile: Current Page Indicator --}}
+                    <div class="sm:hidden">
+                        <span class="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-pln-darkblue to-pln-lightblue rounded-lg">
+                            {{ $parameterNilai->currentPage() }} / {{ $parameterNilai->lastPage() }}
+                        </span>
+                    </div>
+
+                    {{-- Next Button --}}
+                    @if ($parameterNilai->hasMorePages())
+                        <a href="{{ $parameterNilai->nextPageUrl() }}" class="px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </a>
+                    @else
+                        <span class="px-3 py-2 text-sm text-gray-400 bg-white border border-gray-300 rounded-lg cursor-not-allowed">
+                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </div>
+        @endif
     </div>
 
     {{-- Detail Modal --}}
@@ -320,8 +451,6 @@
 <script>
 function parameterManager() {
     return {
-        searchQuery: '',
-        filterSubKriteria: '',
         showDetailModal: false,
         showEditModal: false,
         showDeleteModal: false,
@@ -342,16 +471,15 @@ function parameterManager() {
             message: ''
         },
 
-        searchFilter(kode, deskripsi, subKriteriaId) {
-            if (this.searchQuery === '' && this.filterSubKriteria === '') return true;
-            
-            const query = this.searchQuery.toLowerCase();
-            const filterMatch = this.filterSubKriteria === '' || this.filterSubKriteria == subKriteriaId;
-            const searchMatch = query === '' || 
-                               kode.toLowerCase().includes(query) || 
-                               deskripsi.toLowerCase().includes(query);
-            
-            return filterMatch && searchMatch;
+        init() {
+            // Check for success message from session
+            @if(session('success'))
+                this.showAlert('success', 'Berhasil!', '{{ session("success") }}');
+            @endif
+
+            @if(session('error'))
+                this.showAlert('danger', 'Gagal!', '{{ session("error") }}');
+            @endif
         },
 
         showAlert(type, title, message) {

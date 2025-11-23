@@ -21,9 +21,9 @@ class KriteriaUtamaController extends Controller
                     ->when($request->is_active !== null, function ($query) use ($request) {
                         return $query->where('is_active', $request->is_active);
                     })
-                    ->when($request->tipe, function ($query, $tipe) {
-                        return $query->where('tipe', $tipe);
-                    })
+                    // ->when($request->tipe, function ($query, $tipe) {
+                    //     return $query->where('tipe', $tipe);
+                    // })
                     ->when($request->search, function ($query, $search) {
                         return $query->where(function ($q) use ($search) {
                             $q->where('kode_kriteria', 'like', "%{$search}%")
@@ -45,16 +45,16 @@ class KriteriaUtamaController extends Controller
             // Hitung statistik
             $totalKriteria = KriteriaUtama::count();
             $totalActive = KriteriaUtama::where('is_active', true)->count();
-            $totalBenefit = KriteriaUtama::where('tipe', 'benefit')->count();
-            $totalCost = KriteriaUtama::where('tipe', 'cost')->count();
+            // $totalBenefit = KriteriaUtama::where('tipe', 'benefit')->count();
+            // $totalCost = KriteriaUtama::where('tipe', 'cost')->count();
             $totalBobot = KriteriaUtama::where('is_active', true)->sum('bobot_global');
 
             return view('dashboard.admin.kriteria-utama', compact(
                 'kriteria',
                 'totalKriteria',
                 'totalActive',
-                'totalBenefit',
-                'totalCost',
+                // 'totalBenefit',
+                // 'totalCost',
                 'totalBobot'
             ));
             

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('kode_kriteria', 10)->unique();
             $table->string('nama_kriteria');
             $table->float('bobot_global', 5, 2)->comment('Contoh: 0.35 (35%)');
-            $table->enum('tipe', ['benefit', 'cost'])->default('benefit');
+            // $table->enum('tipe', ['benefit', 'cost'])->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

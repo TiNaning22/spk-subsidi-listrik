@@ -19,7 +19,10 @@ class ParameterNilaiController extends Controller
     {
         try {
             if ($request->wantsJson()) {
-                $parameterNilai = ParameterNilai::with('subKriteria.kriteriaUtama')
+                $parameterNilai = ParameterNilai::with([
+                        'subKriteria:id,nama_sub_kriteria,kriteria_utama_id',
+                        'subKriteria.kriteriaUtama:id,nama_kriteria'
+                    ])
                     ->when($request->sub_kriteria_id, function ($query, $subKriteriaId) {
                         return $query->where('sub_kriteria_id', $subKriteriaId);
                     })
@@ -34,43 +37,84 @@ class ParameterNilaiController extends Controller
                     })
                     ->orderBy('sub_kriteria_id')
                     ->orderBy('urutan')
-                    ->paginate($request->per_page ?? 10);
+                    ->paginate($request->input('per_page', 10))
+                    ->withQueryString(); // Maintain query parameters in pagination links
 
                 return response()->json([
                     'success' => true,
                     'message' => 'Data berhasil diambil',
-                    'data' => $parameterNilai
+                    'data' => $parameterNilai->items(),
+                    'meta' => [
+                        'current_page' => $parameterNilai->currentPage(),
+                        'last_page' => $parameterNilai->lastPage(),
+                        'per_page' => $parameterNilai->perPage(),
+                        'total' => $parameterNilai->total(),
+                        'from' => $parameterNilai->firstItem(),
+                        'to' => $parameterNilai->lastItem(),
+                    ],
+                    'links' => [
+                        'first' => $parameterNilai->url(1),
+                        'last' => $parameterNilai->url($parameterNilai->lastPage()),
+                        'prev' => $parameterNilai->previousPageUrl(),
+                        'next' => $parameterNilai->nextPageUrl(),
+                    ]
                 ], 200);
             }
 
-            $parameterNilai = ParameterNilai::with('subKriteria.kriteriaUtama')
+            // For web view with pagination
+            $perPage = $request->input('per_page', 10);
+            
+            $parameterNilai = ParameterNilai::with([
+                    'subKriteria:id,nama_sub_kriteria,kriteria_utama_id',
+                    'subKriteria.kriteriaUtama:id,nama_kriteria'
+                ])
+                ->when($request->sub_kriteria_id, function ($query, $subKriteriaId) {
+                    return $query->where('sub_kriteria_id', $subKriteriaId);
+                })
+                ->when($request->search, function ($query, $search) {
+                    return $query->where(function ($q) use ($search) {
+                        $q->where('deskripsi', 'like', "%{$search}%")
+                            ->orWhere('nilai_mentah', 'like', "%{$search}%")
+                            ->orWhereHas('subKriteria', function ($q) use ($search) {
+                                $q->where('nama_sub_kriteria', 'like', "%{$search}%");
+                            });
+                    });
+                })
                 ->orderBy('sub_kriteria_id')
                 ->orderBy('urutan')
-                ->get();
+                ->paginate($perPage)
+                ->withQueryString();
             
-            $subKriteriaList = SubKriteria::with('kriteriaUtama')
+            // Optimized: Only select necessary columns
+            $subKriteriaList = SubKriteria::with('kriteriaUtama:id,nama_kriteria')
+                ->select('id', 'nama_sub_kriteria', 'kriteria_utama_id')
                 ->where('is_active', true)
                 ->get();
             
-            // Hitung statistik
-            $totalParameter = ParameterNilai::count();
+            // Optimized: Use single query for statistics
+            $statistics = DB::table('parameter_nilais')
+                ->selectRaw('
+                    COUNT(*) as total_parameter,
+                    MIN(nilai_mentah) as min_nilai,
+                    MAX(nilai_mentah) as max_nilai
+                ')
+                ->first();
+            
+            // Optimized: Group statistics with proper selection
             $parameterPerSubKriteria = ParameterNilai::selectRaw('sub_kriteria_id, COUNT(*) as total')
                 ->groupBy('sub_kriteria_id')
                 ->with('subKriteria:id,nama_sub_kriteria')
                 ->get();
-            
-            // Range nilai mentah
-            $minNilai = ParameterNilai::min('nilai_mentah') ?? 0;
-            $maxNilai = ParameterNilai::max('nilai_mentah') ?? 0;
 
             return view('dashboard.admin.parameter', compact(
                 'parameterNilai',
                 'subKriteriaList',
-                'totalParameter',
-                'parameterPerSubKriteria',
-                'minNilai',
-                'maxNilai'
-            ));
+                'parameterPerSubKriteria'
+            ))->with([
+                'totalParameter' => $statistics->total_parameter ?? 0,
+                'minNilai' => $statistics->min_nilai ?? 0,
+                'maxNilai' => $statistics->max_nilai ?? 0,
+            ]);
             
         } catch (\Exception $e) {
             Log::error('Error fetching parameter nilai: ' . $e->getMessage());

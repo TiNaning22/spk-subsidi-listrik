@@ -199,7 +199,7 @@
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Kode</th>
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Nama Kriteria</th>
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Bobot Global</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Tipe</th>
+                        {{-- <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Tipe</th> --}}
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
                         <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">Aksi</th>
                     </tr>
@@ -225,7 +225,7 @@
                                 <span class="font-semibold">{{ number_format($item->bobot_global, 2) }}</span>
                             </div>
                         </td>
-                        <td class="px-6 py-4">
+                        {{-- <td class="px-6 py-4">
                             @if($item->tipe === 'benefit')
                             <span class="px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">
                                 Benefit
@@ -235,7 +235,7 @@
                                 Cost
                             </span>
                             @endif
-                        </td>
+                        </td> --}}
                         <td class="px-6 py-4">
                             @if($item->is_active)
                             <span class="px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full flex items-center gap-1 w-fit">
