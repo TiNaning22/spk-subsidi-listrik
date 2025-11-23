@@ -96,7 +96,7 @@
         </div>
 
         {{-- Progress Bar --}}
-        <div class="mt-4">
+        {{-- <div class="mt-4">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-sm font-medium text-gray-700">Progress Pengisian</span>
                 <span class="text-sm font-semibold text-pln-darkblue" x-text="progress + '%'"></span>
@@ -106,7 +106,7 @@
                      :style="'width: ' + progress + '%'"></div>
             </div>
             <p class="text-xs text-gray-500 mt-2" x-text="filledCount + ' dari ' + totalFields + ' parameter telah diisi'"></p>
-        </div>
+        </div> --}}
     </div>
 
     {{-- Step Content - Dynamic Steps --}}

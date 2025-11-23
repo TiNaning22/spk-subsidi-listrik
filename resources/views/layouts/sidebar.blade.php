@@ -96,16 +96,6 @@
                     </div>
                 </div>
 
-                <a href="{{ route('admin.master.penilaian') }}" 
-                   class="flex items-center px-4 py-2.5 mt-2 text-sm font-medium rounded-lg mx-1 transition-all duration-200
-                          {{ request()->is('admin/perhitungan*') ? 'bg-pln-lightblue text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
-                    <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                        <path d="M9 7v10M15 7v10"></path>
-                    </svg>
-                    Proses Perhitungan
-                </a>
-
                 <a href="{{ route('admin.user') }}" 
                    class="flex items-center px-4 py-2.5 mt-2 text-sm font-medium rounded-lg mx-1 transition-all duration-200
                           {{ request()->is('admin/users*') ? 'bg-pln-lightblue text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
@@ -142,6 +132,16 @@
                         <polyline points="9 22 9 12 15 12 15 22"></polyline>
                     </svg>
                     Dashboard
+                </a>
+
+                <a href="{{ route('admin.master.penilaian') }}" 
+                   class="flex items-center px-4 py-2.5 mt-2 text-sm font-medium rounded-lg mx-1 transition-all duration-200
+                          {{ request()->is('admin/perhitungan*') ? 'bg-pln-lightblue text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+                    <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <path d="M9 7v10M15 7v10"></path>
+                    </svg>
+                    Proses Perhitungan
                 </a>
 
                 <a href="{{ route('surveyor.calon-penerima') }}" 

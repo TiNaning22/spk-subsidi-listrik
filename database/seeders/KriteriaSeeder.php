@@ -22,7 +22,7 @@ class KriteriaSeeder extends Seeder
 
         // 1. Kriteria Utama: Kondisi Perumahan & Sanitasi
         $k1 = KriteriaUtama::create([
-            'kode_kriteria' => 'KU-001',
+            'kode_kriteria' => 'KU-01',
             'nama_kriteria' => 'Kondisi Perumahan & Sanitasi',
             'bobot_global'  => 0.35,
             'is_active'     => true,
@@ -71,7 +71,7 @@ class KriteriaSeeder extends Seeder
         // 2. Kriteria Utama: Profil Sosio-Ekonomi & Aset
         // =================================================================
         $k2 = KriteriaUtama::create([
-            'kode_kriteria' => 'K2',
+            'kode_kriteria' => 'KU-02',
             'nama_kriteria' => 'Profil Sosio-Ekonomi & Aset',
             'bobot_global'  => 0.40,
             'is_active'     => true,
@@ -109,7 +109,7 @@ class KriteriaSeeder extends Seeder
         // 3. Kriteria Utama: Pola Konsumsi Energi & Demografi
         // =================================================================
         $k3 = KriteriaUtama::create([
-            'kode_kriteria' => 'K3',
+            'kode_kriteria' => 'KU-03',
             'nama_kriteria' => 'Pola Konsumsi Energi & Demografi',
             'bobot_global'  => 0.25,
             'is_active'     => true,
