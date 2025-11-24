@@ -14,8 +14,9 @@ return new class extends Migration
         Schema::create('calon_penerimas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('periode_id')->constrained('periodes')->cascadeOnDelete();
             $table->string('nama_kepala_keluarga');
-            $table->string('no_kk')->unique();
+            $table->string('no_kk');
             $table->string('id_pelanggan_pln')->nullable();
             $table->text('alamat');
             $table->string('rt', 5)->nullable();
@@ -28,8 +29,10 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
+            $table->unique(['no_kk', 'periode_id']);
             $table->index('status');
             $table->index('user_id');
+            $table->index('periode_id');
         });
     }
 

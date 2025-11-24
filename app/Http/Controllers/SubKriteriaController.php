@@ -3,22 +3,47 @@
 namespace App\Http\Controllers;
 
 use App\Models\SubKriteria;
-use App\Models\KriteriaUtama;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Validator;
+use App\Models\KriteriaUtama;
 use Illuminate\Validation\Rule;
+use App\Services\PeriodeService;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Validator;
 
 class SubKriteriaController extends Controller
 {
+
+    protected $periodeService;
+
+    public function __construct(PeriodeService $periodeService)
+    {
+        $this->periodeService = $periodeService;
+    }
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tidak ada periode aktif.',
+                        'data' => []
+                    ], 404);
+                }
+
+                return redirect()->route('periode.create')
+                    ->with('warning', 'Tidak ada periode aktif. Silakan buat periode terlebih dahulu.');
+            }
+            
             if ($request->wantsJson()) {
                 $subKriteria = SubKriteria::with('kriteriaUtama')
+                    ->where('periode_id', $periodeAktif->id)
                     ->when($request->kriteria_utama_id, function ($query, $kriteriaId) {
                         return $query->where('kriteria_utama_id', $kriteriaId);
                     })
@@ -40,19 +65,33 @@ class SubKriteriaController extends Controller
                 return response()->json([
                     'success' => true,
                     'message' => 'Data berhasil diambil',
-                    'data' => $subKriteria
+                    'data' => $subKriteria,
+                    'periode' => [
+                        'id' => $periodeAktif->id,
+                        'nama' => $periodeAktif->nama_periode,
+                        'kode' => $periodeAktif->kode_periode,
+                    ]
                 ], 200);
             }
 
-            $subKriteria = SubKriteria::with('kriteriaUtama')->latest()->get();
-            $kriteriaUtamaList = KriteriaUtama::where('is_active', true)->get();
+            $subKriteria = SubKriteria::with('kriteriaUtama')
+                ->where('periode_id', $periodeAktif->id)
+                ->latest()
+                ->get();
+
+            $kriteriaUtamaList = KriteriaUtama::where('periode_id', $periodeAktif->id)
+                ->where('is_active', true)
+                ->get();
             
-            // Hitung statistik
-            $totalSubKriteria = SubKriteria::count();
-            $totalActive = SubKriteria::where('is_active', true)->count();
+            // Hitung statistik HANYA untuk periode aktif
+            $totalSubKriteria = SubKriteria::where('periode_id', $periodeAktif->id)->count();
+            $totalActive = SubKriteria::where('periode_id', $periodeAktif->id)
+                ->where('is_active', true)
+                ->count();
             
-            // Statistik per kriteria utama
+            // Statistik per kriteria utama (hanya periode aktif)
             $subKriteriaPerKriteria = SubKriteria::selectRaw('kriteria_utama_id, COUNT(*) as total')
+                ->where('periode_id', $periodeAktif->id)
                 ->groupBy('kriteria_utama_id')
                 ->with('kriteriaUtama:id,nama_kriteria')
                 ->get();
@@ -60,6 +99,7 @@ class SubKriteriaController extends Controller
             return view('dashboard.admin.sub-kriteria', compact(
                 'subKriteria',
                 'kriteriaUtamaList',
+                'periodeAktif',
                 'totalSubKriteria',
                 'totalActive',
                 'subKriteriaPerKriteria'
@@ -79,6 +119,7 @@ class SubKriteriaController extends Controller
             return back()->with('error', 'Gagal mengambil data: ' . $e->getMessage());
         }
     }
+
 
     /**
      * Show the form for creating a new resource.
@@ -106,9 +147,31 @@ class SubKriteriaController extends Controller
     public function store(Request $request)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                $message = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 400);
+                }
+
+                return back()->withErrors(['error' => $message])->withInput();
+            }
+
             $validator = Validator::make($request->all(), [
                 'kriteria_utama_id' => 'required|exists:kriteria_utamas,id',
-                'kode_sub_kriteria' => 'required|string|max:15|unique:sub_kriterias,kode_sub_kriteria',
+                'kode_sub_kriteria' => [
+                    'required',
+                    'string',
+                    'max:15',
+
+                    Rule::unique('sub_kriterias', 'kode_sub_kriteria')
+                        ->where('periode_id', $periodeAktif->id)
+                ],
                 'nama_sub_kriteria' => 'required|string|max:100',
                 'bobot_lokal' => 'required|numeric|min:0|max:1',
                 'tipe' => 'required|in:benefit,cost',
@@ -117,7 +180,7 @@ class SubKriteriaController extends Controller
                 'kriteria_utama_id.required' => 'Kriteria utama wajib dipilih',
                 'kriteria_utama_id.exists' => 'Kriteria utama tidak valid',
                 'kode_sub_kriteria.required' => 'Kode sub kriteria wajib diisi',
-                'kode_sub_kriteria.unique' => 'Kode sub kriteria sudah digunakan',
+                'kode_sub_kriteria.unique' => 'Kode sub kriteria sudah digunakan di periode ini',
                 'kode_sub_kriteria.max' => 'Kode sub kriteria maksimal 15 karakter',
                 'nama_sub_kriteria.required' => 'Nama sub kriteria wajib diisi',
                 'nama_sub_kriteria.max' => 'Nama sub kriteria maksimal 100 karakter',
@@ -142,8 +205,26 @@ class SubKriteriaController extends Controller
                     ->withInput();
             }
 
+            $kriteriaUtama = KriteriaUtama::where('id', $request->kriteria_utama_id)
+                ->where('periode_id', $periodeAktif->id)
+                ->first();
+
+            if (!$kriteriaUtama) {
+                $message = 'Kriteria utama tidak valid atau bukan dari periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 422);
+                }
+
+                return back()
+                    ->with('error', $message)
+                    ->withInput();
+            }
+
             // Validasi kriteria utama aktif
-            $kriteriaUtama = KriteriaUtama::find($request->kriteria_utama_id);
             if (!$kriteriaUtama->is_active) {
                 $message = 'Kriteria utama yang dipilih sedang tidak aktif';
                 
@@ -159,14 +240,14 @@ class SubKriteriaController extends Controller
                     ->withInput();
             }
 
-            // Validasi total bobot lokal tidak melebihi 1 (100%) per kriteria utama
             $totalBobotLokal = SubKriteria::where('kriteria_utama_id', $request->kriteria_utama_id)
+                ->where('periode_id', $periodeAktif->id)
                 ->where('is_active', true)
                 ->sum('bobot_lokal');
             
             $newBobot = $request->bobot_lokal;
             
-            if (($totalBobotLokal + $newBobot) > 1) {
+            if (($totalBobotLokal + $newBobot) > 1.01) { // Toleransi 0.01
                 $sisaBobot = 1 - $totalBobotLokal;
                 $message = "Total bobot lokal untuk kriteria '{$kriteriaUtama->nama_kriteria}' tidak boleh melebihi 1 (100%). Sisa bobot yang tersedia: " . number_format($sisaBobot, 2);
                 
@@ -183,6 +264,7 @@ class SubKriteriaController extends Controller
             }
 
             $subKriteria = SubKriteria::create([
+                'periode_id' => $periodeAktif->id,
                 'kriteria_utama_id' => $request->kriteria_utama_id,
                 'kode_sub_kriteria' => $request->kode_sub_kriteria,
                 'nama_sub_kriteria' => $request->nama_sub_kriteria,
@@ -295,7 +377,35 @@ class SubKriteriaController extends Controller
     public function update(Request $request, $id)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                $message = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 400);
+                }
+
+                return back()->withErrors(['error' => $message]);
+            }
+
             $subKriteria = SubKriteria::findOrFail($id);
+
+            if ($subKriteria->periode_id !== $periodeAktif->id) {
+                $message = 'Tidak dapat mengedit sub kriteria dari periode yang tidak aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 403);
+                }
+
+                return back()->withErrors(['error' => $message]);
+            }
 
             $validator = Validator::make($request->all(), [
                 'kriteria_utama_id' => 'required|exists:kriteria_utamas,id',
@@ -303,7 +413,9 @@ class SubKriteriaController extends Controller
                     'required',
                     'string',
                     'max:15',
-                    Rule::unique('sub_kriterias', 'kode_sub_kriteria')->ignore($id)
+                    Rule::unique('sub_kriterias', 'kode_sub_kriteria')
+                        ->where('periode_id', $periodeAktif->id)
+                        ->ignore($id)
                 ],
                 'nama_sub_kriteria' => 'required|string|max:100',
                 'bobot_lokal' => 'required|numeric|min:0|max:1',
@@ -313,7 +425,7 @@ class SubKriteriaController extends Controller
                 'kriteria_utama_id.required' => 'Kriteria utama wajib dipilih',
                 'kriteria_utama_id.exists' => 'Kriteria utama tidak valid',
                 'kode_sub_kriteria.required' => 'Kode sub kriteria wajib diisi',
-                'kode_sub_kriteria.unique' => 'Kode sub kriteria sudah digunakan',
+                'kode_sub_kriteria.unique' => 'Kode sub kriteria sudah digunakan di periode ini',
                 'kode_sub_kriteria.max' => 'Kode sub kriteria maksimal 15 karakter',
                 'nama_sub_kriteria.required' => 'Nama sub kriteria wajib diisi',
                 'nama_sub_kriteria.max' => 'Nama sub kriteria maksimal 100 karakter',
@@ -338,8 +450,26 @@ class SubKriteriaController extends Controller
                     ->withInput();
             }
 
+            $kriteriaUtama = KriteriaUtama::where('id', $request->kriteria_utama_id)
+                ->where('periode_id', $periodeAktif->id)
+                ->first();
+
+            if (!$kriteriaUtama) {
+                $message = 'Kriteria utama tidak valid atau bukan dari periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 422);
+                }
+
+                return back()
+                    ->with('error', $message)
+                    ->withInput();
+            }
+
             // Validasi kriteria utama aktif
-            $kriteriaUtama = KriteriaUtama::find($request->kriteria_utama_id);
             if (!$kriteriaUtama->is_active) {
                 $message = 'Kriteria utama yang dipilih sedang tidak aktif';
                 
@@ -355,15 +485,15 @@ class SubKriteriaController extends Controller
                     ->withInput();
             }
 
-            // Validasi total bobot lokal tidak melebihi 1 (100%) per kriteria utama
             $totalBobotLokal = SubKriteria::where('kriteria_utama_id', $request->kriteria_utama_id)
+                ->where('periode_id', $periodeAktif->id)
                 ->where('is_active', true)
                 ->where('id', '!=', $id)
                 ->sum('bobot_lokal');
             
             $newBobot = $request->bobot_lokal;
             
-            if (($totalBobotLokal + $newBobot) > 1) {
+            if (($totalBobotLokal + $newBobot) > 1.01) { // Toleransi 0.01
                 $sisaBobot = 1 - $totalBobotLokal;
                 $message = "Total bobot lokal untuk kriteria '{$kriteriaUtama->nama_kriteria}' tidak boleh melebihi 1 (100%). Sisa bobot yang tersedia: " . number_format($sisaBobot, 2);
                 
@@ -438,7 +568,36 @@ class SubKriteriaController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                $message = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 400);
+                }
+
+                return back()->withErrors(['error' => $message]);
+            }
+
             $subKriteria = SubKriteria::findOrFail($id);
+
+            if ($subKriteria->periode_id !== $periodeAktif->id) {
+                $message = 'Tidak dapat menghapus sub kriteria dari periode yang tidak aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 403);
+                }
+
+                return back()->withErrors(['error' => $message]);
+            }
+
             $subKriteria->delete();
 
             if ($request->wantsJson()) {
@@ -451,7 +610,7 @@ class SubKriteriaController extends Controller
             return redirect()
                 ->route('admin.sub-kriteria')
                 ->with('success', 'Sub kriteria berhasil dihapus');
-            
+
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::error('Sub kriteria not found: ' . $id);
 
@@ -463,7 +622,7 @@ class SubKriteriaController extends Controller
             }
 
             return back()->with('error', 'Data tidak ditemukan');
-            
+
         } catch (\Exception $e) {
             Log::error('Error deleting sub kriteria: ' . $e->getMessage());
 

@@ -51,7 +51,7 @@ class PenilaianController extends Controller
             // Get kriteria structure for display
             $kriteriaStructure = $this->getKriteriaStructure();
 
-            return view('dashboard.admin.penilaian.index', compact(
+            return view('dashboard.surveyor.penilaian.index', compact(
                 'kandidatData', 
                 'stats', 
                 'totalKandidat',
@@ -309,7 +309,7 @@ class PenilaianController extends Controller
                 ];
             });
 
-            return view('dashboard.admin.penilaian.penilaian', compact('kandidat', 'kriteriaData'));
+            return view('dashboard.surveyor.penilaian.penilaian', compact('kandidat', 'kriteriaData'));
             
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning('Kandidat not found: ' . $id);

@@ -2,28 +2,52 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\KriteriaUtama;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Validator;
+use App\Models\KriteriaUtama;
 use Illuminate\Validation\Rule;
+use App\Services\PeriodeService;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Validator;
 
 class KriteriaUtamaController extends Controller
 {
+
+    protected $periodeService;
+
+    public function __construct(PeriodeService $periodeService)
+    {
+        $this->periodeService = $periodeService;
+    }
         /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         try {
+
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            // Jika tidak ada periode aktif
+            if (!$periodeAktif) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tidak ada periode aktif. Silakan buat periode terlebih dahulu.',
+                        'data' => []
+                    ], 404);
+                }
+
+                return redirect()->route('periode.create')
+                    ->with('warning', 'Tidak ada periode aktif. Silakan buat periode terlebih dahulu.');
+            }
+
             if ($request->wantsJson()) {
                 $kriteria = KriteriaUtama::query()
+                    ->where('periode_id', $periodeAktif->id)
                     ->when($request->is_active !== null, function ($query) use ($request) {
                         return $query->where('is_active', $request->is_active);
                     })
-                    // ->when($request->tipe, function ($query, $tipe) {
-                    //     return $query->where('tipe', $tipe);
-                    // })
                     ->when($request->search, function ($query, $search) {
                         return $query->where(function ($q) use ($search) {
                             $q->where('kode_kriteria', 'like', "%{$search}%")
@@ -36,25 +60,33 @@ class KriteriaUtamaController extends Controller
                 return response()->json([
                     'success' => true,
                     'message' => 'Data berhasil diambil',
-                    'data' => $kriteria
+                    'data' => $kriteria,
+                    'periode' => [
+                        'id' => $periodeAktif->id,
+                        'nama' => $periodeAktif->nama_periode,
+                        'kode' => $periodeAktif->kode_periode,
+                    ]
                 ], 200);
             }
 
-            $kriteria = KriteriaUtama::latest()->get();
+            $kriteria = KriteriaUtama::where('periode_id', $periodeAktif->id)
+                ->latest()
+                ->get();
             
             // Hitung statistik
-            $totalKriteria = KriteriaUtama::count();
-            $totalActive = KriteriaUtama::where('is_active', true)->count();
-            // $totalBenefit = KriteriaUtama::where('tipe', 'benefit')->count();
-            // $totalCost = KriteriaUtama::where('tipe', 'cost')->count();
-            $totalBobot = KriteriaUtama::where('is_active', true)->sum('bobot_global');
+            $totalKriteria = KriteriaUtama::where('periode_id', $periodeAktif->id)->count();
+            $totalActive = KriteriaUtama::where('periode_id', $periodeAktif->id)
+                ->where('is_active', true)
+                ->count();
+            $totalBobot = KriteriaUtama::where('periode_id', $periodeAktif->id)
+                ->where('is_active', true)
+                ->sum('bobot_global');
 
             return view('dashboard.admin.kriteria-utama', compact(
                 'kriteria',
                 'totalKriteria',
+                'periodeAktif',
                 'totalActive',
-                // 'totalBenefit',
-                // 'totalCost',
                 'totalBobot'
             ));
             
@@ -96,7 +128,6 @@ class KriteriaUtamaController extends Controller
                 'kode_kriteria' => 'required|string|max:10|unique:kriteria_utamas,kode_kriteria',
                 'nama_kriteria' => 'required|string|max:255',
                 'bobot_global' => 'required|numeric|min:0|max:1',
-                'tipe' => 'required|in:benefit,cost',
                 'is_active' => 'boolean'
             ], [
                 'kode_kriteria.required' => 'Kode kriteria wajib diisi',
@@ -105,9 +136,23 @@ class KriteriaUtamaController extends Controller
                 'bobot_global.required' => 'Bobot global wajib diisi',
                 'bobot_global.min' => 'Bobot global minimal 0',
                 'bobot_global.max' => 'Bobot global maksimal 1',
-                'tipe.required' => 'Tipe kriteria wajib dipilih',
-                'tipe.in' => 'Tipe kriteria harus benefit atau cost'
             ]);
+
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                return back()->withErrors(['error' => 'Tidak ada periode aktif!']);
+            }
+
+            $exists = KriteriaUtama::where('periode_id', $periodeAktif->id)
+                ->where('kode_kriteria', $validated['kode_kriteria'])
+                ->exists();
+
+            if ($exists) {
+                return back()->withErrors([
+                    'kode_kriteria' => 'Kode kriteria sudah digunakan di periode ini!'
+                ]);
+            }
 
             if ($validator->fails()) {
                 if ($request->wantsJson()) {
@@ -143,10 +188,10 @@ class KriteriaUtamaController extends Controller
             }
 
             $kriteriaUtama = KriteriaUtama::create([
+                'periode_id' => $periodeAktif->id,
                 'kode_kriteria' => $request->kode_kriteria,
                 'nama_kriteria' => $request->nama_kriteria,
                 'bobot_global' => $request->bobot_global,
-                'tipe' => $request->tipe,
                 'is_active' => $request->is_active ?? true
             ]);
 
@@ -251,6 +296,14 @@ class KriteriaUtamaController extends Controller
         try {
             $kriteriaUtama = KriteriaUtama::findOrFail($id);
 
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if ($kriteriaUtama->periode_id !== $periodeAktif->id) {
+                return back()->withErrors([
+                    'error' => 'Tidak dapat mengedit kriteria dari periode yang tidak aktif!'
+                ]);
+            }
+
             $validator = Validator::make($request->all(), [
                 'kode_kriteria' => [
                     'required',
@@ -272,6 +325,17 @@ class KriteriaUtamaController extends Controller
                 'tipe.required' => 'Tipe kriteria wajib dipilih',
                 'tipe.in' => 'Tipe kriteria harus benefit atau cost'
             ]);
+
+            $exists = KriteriaUtama::where('periode_id', $periodeAktif->id)
+                ->where('kode_kriteria', $validated['kode_kriteria'])
+                ->where('id', '!=', $kriteriaUtama->id)
+                ->exists();
+
+            if ($exists) {
+                return back()->withErrors([
+                    'kode_kriteria' => 'Kode kriteria sudah digunakan di periode ini!'
+                ]);
+            }
 
             if ($validator->fails()) {
                 if ($request->wantsJson()) {
@@ -364,6 +428,15 @@ class KriteriaUtamaController extends Controller
     {
         try {
             $kriteriaUtama = KriteriaUtama::findOrFail($id);
+            
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if ($kriteriaUtama->periode_id !== $periodeAktif->id) {
+                return back()->withErrors([
+                    'error' => 'Tidak dapat menghapus kriteria dari periode yang tidak aktif!'
+                ]);
+            }
+            
             $kriteriaUtama->delete();
 
             if ($request->wantsJson()) {

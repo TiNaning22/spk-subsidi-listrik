@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('parameter_nilais', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('periode_id')
+                ->constrained('periodes')
+                ->cascadeOnDelete();
             $table->foreignId('sub_kriteria_id')
                 ->constrained('sub_kriterias')
                 ->cascadeOnDelete();

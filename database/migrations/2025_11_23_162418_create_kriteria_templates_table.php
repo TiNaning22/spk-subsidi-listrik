@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('periodes', function (Blueprint $table) {
+        Schema::create('kriteria_templates', function (Blueprint $table) {
             $table->id();
+            $table->string('nama_template', 100);
+            $table->text('deskripsi')->nullable();
+            $table->json('kriteria_data');
+            $table->foreignId('created_by')->constrained('users');
             $table->timestamps();
         });
     }
@@ -22,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('periodes');
+        Schema::dropIfExists('kriteria_templates');
     }
 };

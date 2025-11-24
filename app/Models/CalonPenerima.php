@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Models\User;
+use App\Models\Periode;
+use App\Models\Penilaian;
 use App\Models\HasilPerhitungan;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 class CalonPenerima extends Model
 {
 
@@ -41,6 +44,10 @@ class CalonPenerima extends Model
     public function surveyor()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function periode() {
+        return $this->belongsTo(Periode::class);
     }
 
     /**

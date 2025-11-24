@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('sub_kriterias', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('periode_id')
+                    ->constrained('periodes')
+                    ->cascadeOnDelete();
             $table->foreignId('kriteria_utama_id')
                     ->constrained('kriteria_utamas')
                     ->cascadeOnDelete();
@@ -22,6 +25,9 @@ return new class extends Migration
             $table->enum('tipe', ['benefit', 'cost'])->default('benefit');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
+
+            $table->unique(['kode_sub_kriteria', 'periode_id']);
+            $table->index(['periode_id', 'kriteria_utama_id', 'is_active']);
         });
     }
 

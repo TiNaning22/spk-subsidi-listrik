@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UserSeeder::class,
+            // PeriodeSeeder::class,
             KriteriaSeeder::class,
             // KriteriaUtamaSeeder::class,
             // SubKriteriaSeeder::class,

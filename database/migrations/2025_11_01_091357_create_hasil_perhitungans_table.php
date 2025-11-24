@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('hasil_perhitungans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('calon_penerima_id')->unique()->constrained('calon_penerimas')->cascadeOnDelete();
+            $table->foreignId('periode_id')->constrained('periodes')->cascadeOnDelete();
+            $table->foreignId('calon_penerima_id')->constrained('calon_penerimas')->cascadeOnDelete();
             $table->float('skor_akhir_smart', 6, 2);
             $table->integer('peringkat')->nullable();
             $table->enum('status_rekomendasi', ['Layak', 'Tidak Layak'])->default('Tidak Layak');
@@ -21,8 +22,9 @@ return new class extends Migration
             $table->text('catatan')->nullable();
             $table->timestamps();
 
+            $table->unique(['calon_penerima_id', 'periode_id']);
             $table->index('skor_akhir_smart');
-            $table->index('peringkat');
+            $table->index(['peringkat', 'periode_id']);
             $table->index('status_rekomendasi');
         });
     }

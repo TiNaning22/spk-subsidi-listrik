@@ -2,27 +2,53 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ParameterNilai;
 use App\Models\SubKriteria;
 use Illuminate\Http\Request;
+use App\Models\ParameterNilai;
+use App\Services\PeriodeService;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Routing\Controller;
 
 class ParameterNilaiController extends Controller
 {
+
+    protected $periodeService;
+
+    public function __construct(PeriodeService $periodeService)
+    {
+        $this->periodeService = $periodeService;
+    }
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         try {
+            // ✅ AMBIL PERIODE AKTIF
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tidak ada periode aktif.',
+                        'data' => []
+                    ], 404);
+                }
+
+                return redirect()->route('periode.create')
+                    ->with('warning', 'Tidak ada periode aktif. Silakan buat periode terlebih dahulu.');
+            }
+
             if ($request->wantsJson()) {
                 $parameterNilai = ParameterNilai::with([
                         'subKriteria:id,nama_sub_kriteria,kriteria_utama_id',
                         'subKriteria.kriteriaUtama:id,nama_kriteria'
                     ])
+                    // ✅ FILTER BY PERIODE AKTIF
+                    ->where('periode_id', $periodeAktif->id)
                     ->when($request->sub_kriteria_id, function ($query, $subKriteriaId) {
                         return $query->where('sub_kriteria_id', $subKriteriaId);
                     })
@@ -38,12 +64,17 @@ class ParameterNilaiController extends Controller
                     ->orderBy('sub_kriteria_id')
                     ->orderBy('urutan')
                     ->paginate($request->input('per_page', 10))
-                    ->withQueryString(); // Maintain query parameters in pagination links
+                    ->withQueryString();
 
                 return response()->json([
                     'success' => true,
                     'message' => 'Data berhasil diambil',
                     'data' => $parameterNilai->items(),
+                    'periode' => [
+                        'id' => $periodeAktif->id,
+                        'nama' => $periodeAktif->nama_periode,
+                        'kode' => $periodeAktif->kode_periode,
+                    ],
                     'meta' => [
                         'current_page' => $parameterNilai->currentPage(),
                         'last_page' => $parameterNilai->lastPage(),
@@ -68,6 +99,8 @@ class ParameterNilaiController extends Controller
                     'subKriteria:id,nama_sub_kriteria,kriteria_utama_id',
                     'subKriteria.kriteriaUtama:id,nama_kriteria'
                 ])
+                // ✅ FILTER BY PERIODE AKTIF
+                ->where('periode_id', $periodeAktif->id)
                 ->when($request->sub_kriteria_id, function ($query, $subKriteriaId) {
                     return $query->where('sub_kriteria_id', $subKriteriaId);
                 })
@@ -85,31 +118,36 @@ class ParameterNilaiController extends Controller
                 ->paginate($perPage)
                 ->withQueryString();
             
-            // Optimized: Only select necessary columns
+            // ✅ SUB KRITERIA LIST - HANYA PERIODE AKTIF
             $subKriteriaList = SubKriteria::with('kriteriaUtama:id,nama_kriteria')
                 ->select('id', 'nama_sub_kriteria', 'kriteria_utama_id')
+                ->where('periode_id', $periodeAktif->id)
                 ->where('is_active', true)
                 ->get();
             
-            // Optimized: Use single query for statistics
+            // ✅ STATISTIK - HANYA PERIODE AKTIF
             $statistics = DB::table('parameter_nilais')
                 ->selectRaw('
                     COUNT(*) as total_parameter,
                     MIN(nilai_mentah) as min_nilai,
                     MAX(nilai_mentah) as max_nilai
                 ')
+                ->where('periode_id', $periodeAktif->id)
                 ->first();
             
-            // Optimized: Group statistics with proper selection
+            // ✅ GROUP STATISTIK - HANYA PERIODE AKTIF
             $parameterPerSubKriteria = ParameterNilai::selectRaw('sub_kriteria_id, COUNT(*) as total')
+                ->where('periode_id', $periodeAktif->id)
                 ->groupBy('sub_kriteria_id')
                 ->with('subKriteria:id,nama_sub_kriteria')
                 ->get();
 
+            // ✅ KIRIM PERIODE KE VIEW
             return view('dashboard.admin.parameter', compact(
                 'parameterNilai',
                 'subKriteriaList',
-                'parameterPerSubKriteria'
+                'parameterPerSubKriteria',
+                'periodeAktif'
             ))->with([
                 'totalParameter' => $statistics->total_parameter ?? 0,
                 'minNilai' => $statistics->min_nilai ?? 0,
@@ -159,6 +197,22 @@ class ParameterNilaiController extends Controller
     public function store(Request $request)
     {
         try {
+            // ✅ AMBIL PERIODE AKTIF
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                $message = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 400);
+                }
+
+                return back()->withErrors(['error' => $message])->withInput();
+            }
+
             $validator = Validator::make($request->all(), [
                 'sub_kriteria_id' => 'required|exists:sub_kriterias,id',
                 'deskripsi' => 'required|string|max:255',
@@ -192,8 +246,28 @@ class ParameterNilaiController extends Controller
                     ->withInput();
             }
 
+            // ✅ VALIDASI: Sub kriteria harus dari periode aktif
+            $subKriteria = SubKriteria::with('kriteriaUtama')
+                ->where('id', $request->sub_kriteria_id)
+                ->where('periode_id', $periodeAktif->id)
+                ->first();
+
+            if (!$subKriteria) {
+                $message = 'Sub kriteria tidak valid atau bukan dari periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 422);
+                }
+
+                return back()
+                    ->with('error', $message)
+                    ->withInput();
+            }
+
             // Validasi sub kriteria aktif
-            $subKriteria = SubKriteria::with('kriteriaUtama')->find($request->sub_kriteria_id);
             if (!$subKriteria->is_active) {
                 $message = 'Sub kriteria yang dipilih sedang tidak aktif';
                 
@@ -209,21 +283,23 @@ class ParameterNilaiController extends Controller
                     ->withInput();
             }
 
-            // Jika urutan tidak diisi, otomatis ambil urutan tertinggi + 1
+            // ✅ URUTAN: Auto increment per sub kriteria & periode
             $urutan = $request->urutan;
             if ($urutan === null || $urutan === '') {
                 $maxUrutan = ParameterNilai::where('sub_kriteria_id', $request->sub_kriteria_id)
+                    ->where('periode_id', $periodeAktif->id)
                     ->max('urutan') ?? -1;
                 $urutan = $maxUrutan + 1;
             }
 
-            // Validasi duplikasi nilai mentah dalam sub kriteria yang sama
+            // ✅ VALIDASI: Duplikasi nilai mentah dalam sub kriteria & periode yang sama
             $existingNilai = ParameterNilai::where('sub_kriteria_id', $request->sub_kriteria_id)
+                ->where('periode_id', $periodeAktif->id)
                 ->where('nilai_mentah', $request->nilai_mentah)
                 ->exists();
 
             if ($existingNilai) {
-                $message = 'Nilai mentah ' . $request->nilai_mentah . ' sudah digunakan untuk sub kriteria ini';
+                $message = 'Nilai mentah ' . $request->nilai_mentah . ' sudah digunakan untuk sub kriteria ini di periode ini';
                 
                 if ($request->wantsJson()) {
                     return response()->json([
@@ -237,7 +313,9 @@ class ParameterNilaiController extends Controller
                     ->withInput();
             }
 
+            // ✅ TAMBAHKAN PERIODE_ID
             $parameterNilai = ParameterNilai::create([
+                'periode_id' => $periodeAktif->id,
                 'sub_kriteria_id' => $request->sub_kriteria_id,
                 'deskripsi' => $request->deskripsi,
                 'nilai_mentah' => $request->nilai_mentah,
@@ -275,6 +353,7 @@ class ParameterNilaiController extends Controller
                 ->withInput();
         }
     }
+
 
     /**
      * Display the specified resource.
@@ -483,7 +562,38 @@ class ParameterNilaiController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
+            // ✅ AMBIL PERIODE AKTIF
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                $message = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 400);
+                }
+
+                return back()->withErrors(['error' => $message]);
+            }
+
             $parameterNilai = ParameterNilai::findOrFail($id);
+
+            // ✅ VALIDASI: Parameter harus dari periode aktif
+            if ($parameterNilai->periode_id !== $periodeAktif->id) {
+                $message = 'Tidak dapat menghapus parameter dari periode yang tidak aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 403);
+                }
+
+                return back()->withErrors(['error' => $message]);
+            }
+
             $parameterNilai->delete();
 
             if ($request->wantsJson()) {
@@ -494,9 +604,9 @@ class ParameterNilaiController extends Controller
             }
 
             return redirect()
-                ->route('parameter-nilai.index')
+                ->route('admin.parameter')
                 ->with('success', 'Parameter nilai berhasil dihapus');
-            
+
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::error('Parameter nilai not found: ' . $id);
 
@@ -508,7 +618,7 @@ class ParameterNilaiController extends Controller
             }
 
             return back()->with('error', 'Data tidak ditemukan');
-            
+
         } catch (\Exception $e) {
             Log::error('Error deleting parameter nilai: ' . $e->getMessage());
 

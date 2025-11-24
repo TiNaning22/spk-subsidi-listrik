@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('penilaians', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('periode_id')
+                  ->constrained('periodes')
+                  ->cascadeOnDelete();
             $table->foreignId('calon_penerima_id')
                   ->constrained('calon_penerimas')
                   ->cascadeOnDelete();
@@ -29,7 +32,7 @@ return new class extends Migration
             $table->text('keterangan')->nullable();
             $table->timestamps();
 
-            $table->index('calon_penerima_id');
+            $table->index(['periode_id', 'calon_penerima_id']);
             $table->index('user_id');
         });
     }

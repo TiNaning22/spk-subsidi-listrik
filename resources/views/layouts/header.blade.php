@@ -10,6 +10,23 @@
         <h1 class="text-2xl font-bold text-gray-800">
             @yield('page_title', 'Dashboard')
         </h1>
+
+        @if(isset($periodeAktif))
+            <div class="ms-auto me-3">
+                <span class="badge bg-primary fs-6">
+                    <i class="fas fa-calendar-alt"></i>
+                    Periode: {{ $periodeAktif->nama_periode }}
+                    <small>({{ $periodeAktif->tanggal_mulai->format('d/m/Y') }} - {{ $periodeAktif->tanggal_selesai->format('d/m/Y') }})</small>
+                </span>
+            </div>
+        @else
+            <div class="ms-auto me-3">
+                <span class="badge bg-danger fs-6">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Tidak Ada Periode Aktif
+                </span>
+            </div>
+        @endif
     </div>
 
     {{-- Breadcrumb / Status Info (Optional) --}}

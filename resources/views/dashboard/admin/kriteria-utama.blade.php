@@ -7,7 +7,32 @@
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-3xl font-bold text-gray-800">Kelola Kriteria Utama</h1>
-            <p class="text-gray-500 mt-2">Kelola kriteria penilaian untuk sistem evaluasi kandidat</p>
+            {{-- <p class="text-gray-500 mt-2">Kelola kriteria penilaian untuk sistem evaluasi kandidat</p> --}}
+            <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-primary">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-1">
+                                    <i class="fas fa-calendar-check text-primary"></i>
+                                    Periode Aktif: <strong>{{ $periodeAktif->nama_periode }}</strong>
+                                </h5>
+                                <p class="text-muted mb-0">
+                                    <i class="fas fa-info-circle"></i>
+                                    Data yang ditampilkan adalah kriteria untuk periode ini saja
+                                </p>
+                            </div>
+                            <div>
+                                <a href="" class="btn btn-outline-primary">
+                                    <i class="fas fa-history"></i> Lihat Semua Periode
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         </div>
         <a href="{{ route('admin.tambah-kriteria') }}" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-pln-darkblue to-pln-lightblue text-white rounded-lg hover:shadow-lg transition-all duration-200">
             <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -16,6 +41,7 @@
             </svg>
             Tambah Kriteria
         </a>
+
     </div>
 
     <div x-show="alertState.show" 

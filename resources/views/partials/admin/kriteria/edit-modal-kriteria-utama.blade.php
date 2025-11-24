@@ -40,6 +40,11 @@
                         </svg>
                     </button>
                 </div>
+                <small>
+                    <i class="fas fa-info-circle"></i>
+                        Kriteria ini akan disimpan untuk periode: 
+                        <strong>{{ $periodeAktif->nama_periode }}</strong>
+                </small>
             </div>
 
             {{-- Modal Body --}}

@@ -7,7 +7,8 @@ use App\Http\Controllers\CalonPenerimaController;
 use App\Http\Controllers\KriteriaUtamaController;
 
 Route::post('/login', [AuthController::class, 'login']);
-// Route::get('/kriteria-utama', [KriteriaUtamaController::class, 'index']);
+Route::get('/kriteria-utama', [KriteriaUtamaController::class, 'index']);
+// Route::post('/periodes', [App\Http\Controllers\PeriodeController::class, 'store']);
 
 Route::middleware('auth:sanctum')->group(function(){
 
