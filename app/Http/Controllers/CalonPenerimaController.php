@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Models\CalonPenerima;
+use Illuminate\Validation\Rule;
+use App\Services\PeriodeService;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -12,14 +14,37 @@ use Illuminate\Support\Facades\Validator;
 
 class CalonPenerimaController extends Controller
 {
+
+    protected $periodeService;
+
+    public function __construct(PeriodeService $periodeService)
+    {
+        $this->periodeService = $periodeService;
+    }
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tidak ada periode aktif.',
+                        'data' => []
+                    ], 404);
+                }
+
+                return redirect()->route('periode.create')
+                    ->with('warning', 'Tidak ada periode aktif. Silakan buat periode terlebih dahulu.');
+            }
+
             if ($request->wantsJson()) {
                 $calonPenerima = CalonPenerima::with('user')
+                    ->where('periode_id', $periodeAktif->id)
                     ->when($request->status, function ($query, $status) {
                         return $query->where('status', $status);
                     })
@@ -36,25 +61,48 @@ class CalonPenerimaController extends Controller
                 return response()->json([
                     'success' => true,
                     'message' => 'Data berhasil diambil',
-                    'data' => $calonPenerima
+                    'data' => $calonPenerima,
+                    'periode' => [
+                        'id' => $periodeAktif->id,
+                        'nama' => $periodeAktif->nama_periode,
+                        'kode' => $periodeAktif->kode_periode,
+                    ]
                 ], 200);
             }
 
-            // Ambil data untuk view dengan relasi surveyor
             $calonPenerima = CalonPenerima::with('user')
+                ->where('periode_id', $periodeAktif->id)
+                ->when($request->status, function ($query, $status) {
+                    return $query->where('status', $status);
+                })
+                ->when($request->search, function ($query, $search) {
+                    return $query->where(function ($q) use ($search) {
+                        $q->where('nama_kepala_keluarga', 'like', "%{$search}%")
+                            ->orWhere('no_kk', 'like', "%{$search}%")
+                            ->orWhere('alamat', 'like', "%{$search}%");
+                    });
+                })
                 ->latest()
-                ->get();
+                ->paginate(20);
 
-            // Hitung statistik per status
-            $totalPending = CalonPenerima::where('status', 'pending')->count();
-            $totalDinilai = CalonPenerima::where('status', 'dinilai')->count();
-            $totalFinal = CalonPenerima::where('status', 'final')->count();
+            $totalPending = CalonPenerima::where('periode_id', $periodeAktif->id)
+                ->where('status', 'pending')
+                ->count();
+            $totalDinilai = CalonPenerima::where('periode_id', $periodeAktif->id)
+                ->where('status', 'dinilai')
+                ->count();
+            $totalFinal = CalonPenerima::where('periode_id', $periodeAktif->id)
+                ->where('status', 'final')
+                ->count();
+            $totalCalon = CalonPenerima::where('periode_id', $periodeAktif->id)->count();
 
             return view('dashboard.surveyor.calon-penerima', compact(
                 'calonPenerima',
+                'periodeAktif',
                 'totalPending',
                 'totalDinilai',
-                'totalFinal'
+                'totalFinal',
+                'totalCalon'
             ));
             
         } catch (\Exception $e) {
@@ -78,6 +126,8 @@ class CalonPenerimaController extends Controller
     public function create()
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
             $surveyors = User::where('role', 'surveyor')->get();
             
             return view('dashboard.surveyor.tambah-calon-penerima', compact('surveyors'));
@@ -93,9 +143,32 @@ class CalonPenerimaController extends Controller
     public function store(Request $request)
     {
         try {
+
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                $message = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 400);
+                }
+
+                return back()->withErrors(['error' => $message])->withInput();
+            }
+
             $validator = Validator::make($request->all(), [
                 'nama_kepala_keluarga' => 'required|string|max:255',
-                'no_kk' => 'required|string|unique:calon_penerimas,no_kk|max:255',
+                'no_kk' => [
+                    'required',
+                    'string',
+                    'max:255',
+
+                    Rule::unique('calon_penerimas', 'no_kk')
+                        ->where('periode_id', $periodeAktif->id)
+                ],
                 'id_pelanggan_pln' => 'nullable|string|max:255',
                 'alamat' => 'required|string',
                 'rt' => 'nullable|string|max:5',
@@ -108,7 +181,7 @@ class CalonPenerimaController extends Controller
             ], [
                 'nama_kepala_keluarga.required' => 'Nama kepala keluarga harus diisi',
                 'no_kk.required' => 'Nomor KK harus diisi',
-                'no_kk.unique' => 'Nomor KK sudah terdaftar',
+                'no_kk.unique' => 'Nomor KK sudah terdaftar di periode ini',
                 'alamat.required' => 'Alamat harus diisi',
             ]);
 
@@ -129,7 +202,10 @@ class CalonPenerimaController extends Controller
             DB::beginTransaction();
 
             $data = $validator->validated();
+
+            $data['periode_id'] = $periodeAktif->id;
             $data['user_id'] = auth()->id();
+            $data['status'] = $data['status'] ?? 'pending';
 
             $calonPenerima = CalonPenerima::create($data);
 
@@ -235,11 +311,49 @@ class CalonPenerimaController extends Controller
     public function update(Request $request, $id)
     {
         try {
+            // ✅ AMBIL PERIODE AKTIF
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                $message = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 400);
+                }
+
+                return back()->withErrors(['error' => $message]);
+            }
+
             $calonPenerima = CalonPenerima::findOrFail($id);
+
+            // ✅ VALIDASI: Calon penerima harus dari periode aktif
+            if ($calonPenerima->periode_id !== $periodeAktif->id) {
+                $message = 'Tidak dapat mengedit data calon penerima dari periode yang tidak aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 403);
+                }
+
+                return back()->withErrors(['error' => $message]);
+            }
 
             $validator = Validator::make($request->all(), [
                 'nama_kepala_keluarga' => 'required|string|max:255',
-                'no_kk' => 'required|string|max:255|unique:calon_penerimas,no_kk,' . $id,
+                'no_kk' => [
+                    'required',
+                    'string',
+                    'max:255',
+                    // ✅ UNIQUE PER PERIODE (kecuali diri sendiri)
+                    Rule::unique('calon_penerimas', 'no_kk')
+                        ->where('periode_id', $periodeAktif->id)
+                        ->ignore($id)
+                ],
                 'id_pelanggan_pln' => 'nullable|string|max:255',
                 'alamat' => 'required|string',
                 'rt' => 'nullable|string|max:5',
@@ -252,7 +366,7 @@ class CalonPenerimaController extends Controller
             ], [
                 'nama_kepala_keluarga.required' => 'Nama kepala keluarga harus diisi',
                 'no_kk.required' => 'Nomor KK harus diisi',
-                'no_kk.unique' => 'Nomor KK sudah terdaftar',
+                'no_kk.unique' => 'Nomor KK sudah terdaftar di periode ini',
                 'alamat.required' => 'Alamat harus diisi',
             ]);
 
@@ -324,9 +438,40 @@ class CalonPenerimaController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
+            // ✅ AMBIL PERIODE AKTIF
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                $message = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 400);
+                }
+
+                return back()->withErrors(['error' => $message]);
+            }
+
             DB::beginTransaction();
 
             $calonPenerima = CalonPenerima::findOrFail($id);
+
+            // ✅ VALIDASI: Calon penerima harus dari periode aktif
+            if ($calonPenerima->periode_id !== $periodeAktif->id) {
+                $message = 'Tidak dapat menghapus data calon penerima dari periode yang tidak aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 403);
+                }
+
+                return back()->withErrors(['error' => $message]);
+            }
+
             $calonPenerima->delete();
 
             DB::commit();
