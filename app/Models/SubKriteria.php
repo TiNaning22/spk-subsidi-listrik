@@ -8,6 +8,7 @@ class SubKriteria extends Model
 {
    
     protected $fillable = [
+        'periode_id',
         'kriteria_utama_id',
         'kode_sub_kriteria',
         'nama_sub_kriteria',

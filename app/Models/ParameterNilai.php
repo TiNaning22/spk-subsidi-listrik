@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class ParameterNilai extends Model
 {
     protected $fillable = [
+        'periode_id',
         'sub_kriteria_id',
         'deskripsi',
         'nilai_mentah',

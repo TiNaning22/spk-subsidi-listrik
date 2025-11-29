@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class KriteriaUtama extends Model
 {
     protected $fillable = [
+        'periode_id',
         'kode_kriteria',
         'nama_kriteria',
         'bobot_global',

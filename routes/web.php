@@ -23,14 +23,6 @@ Route::get('/dashboard/surveyor', function () {
     return view('dashboard.surveyor.index');
 })->name('surveyor.dashboard');
 
-// Route::get('/kriteria', function () {
-//     return view('dashboard.admin.kriteria-utama');
-// })->name('admin.kriteria');
-
-// Route::get('/tambah-kriteria', function () {
-//     return view('dashboard.admin.create.tambah-kriteria');
-// })->name('admin.tambah-kriteria');
-
 Route::prefix('kriteria-utama')->name('admin.')->group(function () {
     Route::get('/', [KriteriaUtamaController::class, 'index'])->name('kriteria');
     Route::get('/create', [KriteriaUtamaController::class, 'create'])->name('tambah-kriteria');
@@ -41,14 +33,6 @@ Route::prefix('kriteria-utama')->name('admin.')->group(function () {
     Route::delete('/{id}', [KriteriaUtamaController::class, 'destroy'])->name('destroy.kriteria');
     Route::post('/{id}/toggle-status', [KriteriaUtamaController::class, 'toggleStatus'])->name('toggle-status');
 });
-
-// Route::get('/sub-kriteria', function () {
-//     return view('dashboard.admin.sub-kriteria');
-// })->name('admin.sub-kriteria');
-
-// Route::get('/tambah-sub-kriteria', function () {
-//     return view('dashboard.admin.create.tambah-sub-kriteria');
-// })->name('admin.tambah.sub-kriteria');
 
 Route::prefix('sub-kriteria')->name('admin.')->group(function () {
     Route::get('/', [SubKriteriaController::class, 'index'])->name('sub-kriteria');
@@ -64,14 +48,6 @@ Route::prefix('sub-kriteria')->name('admin.')->group(function () {
     Route::get('/kriteria-utama/{kriteriaUtamaId}', [SubKriteriaController::class, 'getByKriteriaUtama'])->name('by-kriteria-utama');
     Route::get('/bobot-summary/{kriteriaUtamaId}', [SubKriteriaController::class, 'getBobotSummary'])->name('bobot-summary');
 });
-
-// Route::get('/parameter', function () {
-//     return view('dashboard.admin.parameter');
-// })->name('admin.parameter');
-
-// Route::get('/tambah-parameter', function () {
-//     return view('dashboard.admin.create.tambah-parameter');
-// })->name('admin.tambah-parameter');
 
 Route::prefix('parameter')->name('admin.')->group(function () {
     Route::get('/', [ParameterNilaiController::class, 'index'])->name('parameter');
@@ -129,14 +105,6 @@ Route::name('surveyor.')->group(function () {
         ->name('calon-penerima.destroy');
 });
 
-// Route::get('/penilaian', function () {
-//     return view('dashboard.admin.penilaian.penilaian');
-// })->name('penilaian');
-
-// Route::get('master/penilaian', function () {
-//     return view('dashboard.admin.penilaian.index');
-// })->name('master.penilaian');
-
 // Route Penilaian
 Route::name('admin.')->group(function () {
     Route::get('/master/penilaian', [PenilaianController::class, 'index'])->name('master.penilaian');
@@ -145,6 +113,12 @@ Route::name('admin.')->group(function () {
     Route::get('/detail/{id}', [PenilaianController::class, 'show'])->name('show');
     Route::put('/update/{id}', [PenilaianController::class, 'update'])->name('update');
     Route::delete('/delete/{id}', [PenilaianController::class, 'destroy'])->name('destroy');
+});
+
+Route::name('admin.')->group(function () {
+    Route::get('/periode', [App\Http\Controllers\PeriodeController::class, 'index'])->name('periode');
+    Route::get('/periode/create', [App\Http\Controllers\PeriodeController::class, 'create'])->name('tambah.periode');
+    Route::post('/periode', [App\Http\Controllers\PeriodeController::class, 'store'])->name('periode.store');
 });
 
 
