@@ -488,7 +488,7 @@ function penilaianManager(kriteriaData, kandidat) {
             console.log('Submitting penilaian:', payload);
 
             try {
-                const response = await fetch('/admin/penilaian/store', {
+                const response = await fetch('store', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

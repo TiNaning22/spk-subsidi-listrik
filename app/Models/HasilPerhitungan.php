@@ -12,6 +12,7 @@ class HasilPerhitungan extends Model
     use HasFactory;
 
      protected $fillable = [
+        'periode_id',
         'calon_penerima_id',
         'skor_akhir_smart',
         'peringkat',

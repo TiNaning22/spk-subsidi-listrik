@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Penilaian extends Model
 {
     protected $fillable = [
+        'periode_id',
         'calon_penerima_id',
         'sub_kriteria_id',    
         'parameter_nilai_id',    

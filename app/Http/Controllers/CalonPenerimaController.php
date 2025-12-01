@@ -130,7 +130,7 @@ class CalonPenerimaController extends Controller
 
             $surveyors = User::where('role', 'surveyor')->get();
             
-            return view('dashboard.surveyor.tambah-calon-penerima', compact('surveyors'));
+            return view('dashboard.surveyor.tambah-calon-penerima', compact('surveyors', 'periodeAktif'));
         } catch (\Exception $e) {
             Log::error('Error loading create form: ' . $e->getMessage());
             return back()->with('error', 'Gagal memuat halaman: ' . $e->getMessage());

@@ -2,11 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PeriodeController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\SubKriteriaController;
 use App\Http\Controllers\CalonPenerimaController;
 use App\Http\Controllers\KriteriaUtamaController;
 use App\Http\Controllers\ParameterNilaiController;
+use App\Http\Controllers\HasilPerhitunganController;
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -109,10 +111,18 @@ Route::name('surveyor.')->group(function () {
 Route::name('admin.')->group(function () {
     Route::get('/master/penilaian', [PenilaianController::class, 'index'])->name('master.penilaian');
     Route::get('/penilaian/{id}', [PenilaianController::class, 'create'])->name('penilaian');
-    Route::post('/store', [PenilaianController::class, 'store'])->name('store');
+    Route::post('/penilaian/store', [PenilaianController::class, 'store'])->name('penilaian.store');
     Route::get('/detail/{id}', [PenilaianController::class, 'show'])->name('show');
     Route::put('/update/{id}', [PenilaianController::class, 'update'])->name('update');
     Route::delete('/delete/{id}', [PenilaianController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('hasil')->name('hasil.')->group(function () {
+    Route::get('/', [HasilPerhitunganController::class, 'index'])->name('index');
+    Route::get('/detail/{id}', [HasilPerhitunganController::class, 'show'])->name('show');
+    Route::post('/calculate', [HasilPerhitunganController::class, 'calculate'])->name('calculate');
+    Route::post('/recalculate-normalization', [HasilPerhitunganController::class, 'recalculateNormalization'])->name('recalculate');
+    Route::get('/export', [HasilPerhitunganController::class, 'export'])->name('export');
 });
 
 Route::name('admin.')->group(function () {

@@ -69,19 +69,41 @@
 
     {{-- Search & Filter Section --}}
     <div class="bg-white rounded-lg shadow-md p-6">
-        <div class="mb-6">
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            {{-- Search Input --}}
+            <div class="flex-1">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </div>
+                    <input 
+                        type="text" 
+                        x-model="searchQuery"
+                        class="block w-full pl-10 pr-3 py-4 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent text-lg"
+                        placeholder="Cari nama kandidat atau nomor pelanggan...">
                 </div>
-                <input 
-                    type="text" 
-                    x-model="searchQuery"
-                    class="block w-full pl-10 pr-3 py-4 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent text-lg"
-                    placeholder="Cari nama kandidat atau nomor pelanggan...">
+            </div>
+
+            {{-- Action Button (Hitung SMART) --}}
+            <div class="md:w-auto">
+                <form method="POST" action="{{ route('hasil.calculate') }}">
+                    @csrf
+                    <button type="submit"
+                            class="w-full md:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 text-white font-medium rounded-lg transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 20h20"></path>
+                            <path d="M9 8h6"></path>
+                            <path d="M9 12h6"></path>
+                            <path d="M4 4h16v4H4z"></path>
+                            <path d="M4 8v12"></path>
+                            <path d="M20 8v12"></path>
+                        </svg>
+                        <span>Hitung SMART</span>
+                    </button>
+                </form>
             </div>
         </div>
 
@@ -172,7 +194,7 @@
                             {{-- Button Proses Penilaian (untuk kandidat pending) --}}
                             <template x-if="kandidat.status === 'pending'">
                                 <a :href="'/penilaian/' + kandidat.id" 
-                                   class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue hover:from-pln-ligthblue hover:to-pln-darkblue text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 flex items-center space-x-2 shadow-md hover:shadow-lg">
+                                   class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue hover:from-pln-lightblue hover:to-pln-darkblue text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 flex items-center space-x-2 shadow-md hover:shadow-lg">
                                     <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>

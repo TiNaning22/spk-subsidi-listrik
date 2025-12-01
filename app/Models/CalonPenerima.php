@@ -16,6 +16,7 @@ class CalonPenerima extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'periode_id',
         'user_id',
         'nama_kepala_keluarga',
         'no_kk',
