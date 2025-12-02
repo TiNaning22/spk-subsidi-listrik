@@ -1,0 +1,380 @@
+<?php
+
+namespace App\Services;
+
+use Carbon\Carbon;
+use App\Models\CalonPenerima;
+use App\Models\HasilPerhitungan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+
+class DashboardService
+{
+    /**
+     * Get statistics untuk Admin Dashboard
+     */
+    public function getAdminStatistics($periodeId)
+    {
+        try {
+            // Total data yang sudah final (sudah dihitung)
+            $totalFinal = HasilPerhitungan::where('periode_id', $periodeId)->count();
+            
+            // Jika belum ada hasil perhitungan, ambil dari calon penerima
+            if ($totalFinal === 0) {
+                $totalInput = CalonPenerima::where('periode_id', $periodeId)->count();
+                $menungguVerifikasi = CalonPenerima::where('periode_id', $periodeId)
+                    ->where('status', 'pending')
+                    ->count();
+                
+                return [
+                    'total_input' => $totalInput,
+                    'layak_subsidi' => 0,
+                    'menunggu_verifikasi' => $menungguVerifikasi,
+                    'tidak_layak' => 0,
+                    'persentase_layak' => 0,
+                    'persentase_menunggu' => $totalInput > 0 ? round(($menungguVerifikasi / $totalInput) * 100, 1) : 0,
+                    'persentase_tidak_layak' => 0,
+                    'has_calculation' => false
+                ];
+            }
+
+            // Jika sudah ada hasil perhitungan
+            $layakSubsidi = HasilPerhitungan::where('periode_id', $periodeId)
+                ->where('status_rekomendasi', 'Layak')
+                ->count();
+            
+            $tidakLayak = HasilPerhitungan::where('periode_id', $periodeId)
+                ->where('status_rekomendasi', 'Tidak Layak')
+                ->count();
+            
+            // Menunggu = kandidat yang sudah dinilai tapi belum dihitung
+            $menungguVerifikasi = CalonPenerima::where('periode_id', $periodeId)
+                ->where('status', 'dinilai')
+                ->whereNotIn('id', function($query) use ($periodeId) {
+                    $query->select('calon_penerima_id')
+                        ->from('hasil_perhitungans')
+                        ->where('periode_id', $periodeId);
+                })
+                ->count();
+
+            $totalInput = $totalFinal + $menungguVerifikasi;
+
+            return [
+                'total_input' => $totalInput,
+                'layak_subsidi' => $layakSubsidi,
+                'menunggu_verifikasi' => $menungguVerifikasi,
+                'tidak_layak' => $tidakLayak,
+                'persentase_layak' => $totalInput > 0 ? round(($layakSubsidi / $totalInput) * 100, 1) : 0,
+                'persentase_menunggu' => $totalInput > 0 ? round(($menungguVerifikasi / $totalInput) * 100, 1) : 0,
+                'persentase_tidak_layak' => $totalInput > 0 ? round(($tidakLayak / $totalInput) * 100, 1) : 0,
+                'has_calculation' => true
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error getting admin statistics: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    /**
+     * Get statistics untuk Surveyor Dashboard
+     * Bisa difilter berdasarkan surveyor jika ada kolom created_by
+     */
+    public function getSurveyorStatistics($periodeId, $userId = null)
+    {
+        try {
+            $query = CalonPenerima::where('periode_id', $periodeId);
+            
+            // Filter by surveyor jika ada kolom created_by atau user_id
+            if ($userId && \Schema::hasColumn('calon_penerima', 'created_by')) {
+                $query->where('created_by', $userId);
+            }
+
+            $totalInput = $query->count();
+
+            // Cek apakah sudah ada hasil perhitungan
+            $hasilQuery = HasilPerhitungan::where('periode_id', $periodeId);
+            
+            if ($userId && \Schema::hasColumn('calon_penerima', 'created_by')) {
+                $hasilQuery->whereHas('calonPenerima', function($q) use ($userId) {
+                    $q->where('created_by', $userId);
+                });
+            }
+
+            $hasCalculation = $hasilQuery->exists();
+
+            if (!$hasCalculation) {
+                $menungguVerifikasi = (clone $query)->where('status', 'pending')->count();
+                
+                return [
+                    'total_input' => $totalInput,
+                    'layak_subsidi' => 0,
+                    'menunggu_verifikasi' => $menungguVerifikasi,
+                    'tidak_layak' => 0,
+                    'persentase_layak' => 0,
+                    'persentase_menunggu' => $totalInput > 0 ? round(($menungguVerifikasi / $totalInput) * 100, 1) : 0,
+                    'persentase_tidak_layak' => 0,
+                    'has_calculation' => false
+                ];
+            }
+
+            $layakSubsidi = (clone $hasilQuery)->where('status_rekomendasi', 'Layak')->count();
+            $tidakLayak = (clone $hasilQuery)->where('status_rekomendasi', 'Tidak Layak')->count();
+            
+            $menungguQuery = (clone $query)->where('status', 'dinilai')
+                ->whereNotIn('id', function($subquery) use ($periodeId) {
+                    $subquery->select('calon_penerima_id')
+                        ->from('hasil_perhitungans')
+                        ->where('periode_id', $periodeId);
+                });
+            
+            $menungguVerifikasi = $menungguQuery->count();
+
+            return [
+                'total_input' => $totalInput,
+                'layak_subsidi' => $layakSubsidi,
+                'menunggu_verifikasi' => $menungguVerifikasi,
+                'tidak_layak' => $tidakLayak,
+                'persentase_layak' => $totalInput > 0 ? round(($layakSubsidi / $totalInput) * 100, 1) : 0,
+                'persentase_menunggu' => $totalInput > 0 ? round(($menungguVerifikasi / $totalInput) * 100, 1) : 0,
+                'persentase_tidak_layak' => $totalInput > 0 ? round(($tidakLayak / $totalInput) * 100, 1) : 0,
+                'has_calculation' => true
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error getting surveyor statistics: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    /**
+     * Get data untuk chart (pie/donut chart)
+     */
+    public function getChartData($periodeId, $userId = null)
+    {
+        try {
+            $stats = $userId 
+                ? $this->getSurveyorStatistics($periodeId, $userId)
+                : $this->getAdminStatistics($periodeId);
+
+            return [
+                'labels' => ['Layak', 'Menunggu', 'Tidak Layak'],
+                'data' => [
+                    $stats['layak_subsidi'],
+                    $stats['menunggu_verifikasi'],
+                    $stats['tidak_layak']
+                ],
+                'percentages' => [
+                    $stats['persentase_layak'],
+                    $stats['persentase_menunggu'],
+                    $stats['persentase_tidak_layak']
+                ],
+                'colors' => ['#14a2ba', '#f59e0b', '#ef4444'],
+                'total' => $stats['total_input']
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error getting chart data: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    /**
+     * Get recent data (5 terakhir)
+     */
+    public function getRecentData($periodeId, $limit = 5)
+    {
+        try {
+            $recentData = CalonPenerima::where('periode_id', $periodeId)
+                ->with(['hasilPerhitungan' => function($query) use ($periodeId) {
+                    $query->where('periode_id', $periodeId);
+                }])
+                ->orderBy('created_at', 'desc')
+                ->limit($limit)
+                ->get()
+                ->map(function($item) {
+                    return [
+                        'id' => $item->id,
+                        'no_id' => $item->no_kk ?? 'CP-' . str_pad($item->id, 6, '0', STR_PAD_LEFT),
+                        'nama' => $item->nama_kepala_keluarga,
+                        'alamat' => $item->alamat ?? '-',
+                        'status' => $this->mapStatus($item),
+                        'status_label' => $this->getStatusLabel($item),
+                        'status_class' => $this->getStatusClass($item),
+                        'tanggal_input' => $item->created_at->format('d M Y')
+                    ];
+                });
+
+            return $recentData;
+
+        } catch (\Exception $e) {
+            Log::error('Error getting recent data: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    /**
+     * Get recent data by surveyor
+     */
+    public function getRecentDataBySurveyor($periodeId, $userId, $limit = 5)
+    {
+        try {
+            $query = CalonPenerima::where('periode_id', $periodeId);
+            
+            if (\Schema::hasColumn('calon_penerima', 'created_by')) {
+                $query->where('created_by', $userId);
+            }
+
+            $recentData = $query->with(['hasilPerhitungan' => function($query) use ($periodeId) {
+                    $query->where('periode_id', $periodeId);
+                }])
+                ->orderBy('created_at', 'desc')
+                ->limit($limit)
+                ->get()
+                ->map(function($item) {
+                    return [
+                        'id' => $item->id,
+                        'no_id' => $item->no_kk ?? 'CP-' . str_pad($item->id, 6, '0', STR_PAD_LEFT),
+                        'nama' => $item->nama_kepala_keluarga,
+                        'alamat' => $item->alamat ?? '-',
+                        'status' => $this->mapStatus($item),
+                        'status_label' => $this->getStatusLabel($item),
+                        'status_class' => $this->getStatusClass($item),
+                        'tanggal_input' => $item->created_at->format('d M Y')
+                    ];
+                });
+
+            return $recentData;
+
+        } catch (\Exception $e) {
+            Log::error('Error getting recent data by surveyor: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    /**
+     * Get monthly comparison (bulan ini vs bulan lalu)
+     */
+    public function getMonthlyComparison()
+    {
+        try {
+            $bulanIni = Carbon::now();
+            $bulanLalu = Carbon::now()->subMonth();
+
+            $totalBulanIni = CalonPenerima::whereYear('created_at', $bulanIni->year)
+                ->whereMonth('created_at', $bulanIni->month)
+                ->count();
+
+            $totalBulanLalu = CalonPenerima::whereYear('created_at', $bulanLalu->year)
+                ->whereMonth('created_at', $bulanLalu->month)
+                ->count();
+
+            $persentasePerubahan = 0;
+            $isIncrease = true;
+
+            if ($totalBulanLalu > 0) {
+                $persentasePerubahan = round((($totalBulanIni - $totalBulanLalu) / $totalBulanLalu) * 100, 1);
+                $isIncrease = $persentasePerubahan >= 0;
+            } else if ($totalBulanIni > 0) {
+                $persentasePerubahan = 100;
+                $isIncrease = true;
+            }
+
+            return [
+                'bulan_ini' => $totalBulanIni,
+                'bulan_lalu' => $totalBulanLalu,
+                'persentase_perubahan' => abs($persentasePerubahan),
+                'is_increase' => $isIncrease,
+                'label' => $isIncrease ? '↑' : '↓'
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error getting monthly comparison: ' . $e->getMessage());
+            return [
+                'bulan_ini' => 0,
+                'bulan_lalu' => 0,
+                'persentase_perubahan' => 0,
+                'is_increase' => true,
+                'label' => '↑'
+            ];
+        }
+    }
+
+    /**
+     * Map status kandidat
+     */
+    private function mapStatus($kandidat)
+    {
+        if ($kandidat->hasilPerhitungan) {
+            return $kandidat->hasilPerhitungan->status_rekomendasi;
+        }
+
+        return match($kandidat->status) {
+            'pending' => 'Menunggu',
+            'dinilai' => 'Menunggu',
+            'final' => 'Menunggu',
+            default => 'Menunggu'
+        };
+    }
+
+    /**
+     * Get status label
+     */
+    private function getStatusLabel($kandidat)
+    {
+        $status = $this->mapStatus($kandidat);
+        
+        return match($status) {
+            'Layak' => 'Layak',
+            'Tidak Layak' => 'Tidak Layak',
+            'Dinilai' => 'Dinilai',
+            default => 'Menunggu'
+        };
+    }
+
+    /**
+     * Get status CSS class
+     */
+    private function getStatusClass($kandidat)
+    {
+        $status = $this->mapStatus($kandidat);
+        
+        return match($status) {
+            'Layak' => 'bg-green-100 text-green-800',
+            'Tidak Layak' => 'bg-red-100 text-red-800',
+            'Dinilai' => 'bg-blue-100 text-blue-800',
+            default => 'bg-amber-100 text-amber-800'
+        };
+    }
+
+    /**
+     * Get trend data untuk grafik timeline (opsional)
+     */
+    public function getTrendData($periodeId, $days = 7)
+    {
+        try {
+            $trendData = [];
+            $startDate = Carbon::now()->subDays($days);
+
+            for ($i = 0; $i < $days; $i++) {
+                $date = $startDate->copy()->addDays($i);
+                
+                $count = CalonPenerima::where('periode_id', $periodeId)
+                    ->whereDate('created_at', $date->format('Y-m-d'))
+                    ->count();
+
+                $trendData[] = [
+                    'date' => $date->format('d M'),
+                    'count' => $count
+                ];
+            }
+
+            return $trendData;
+
+        } catch (\Exception $e) {
+            Log::error('Error getting trend data: ' . $e->getMessage());
+            return [];
+        }
+    }
+}

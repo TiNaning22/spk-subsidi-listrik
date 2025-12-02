@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PeriodeController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\SubKriteriaController;
 use App\Http\Controllers\CalonPenerimaController;
@@ -17,13 +18,16 @@ Route::get('/', function () {
     return view('auth.login');
 })->name('login');
 
-Route::get('/dashboard', function () {
-    return view('dashboard.admin.index');
-})->name('admin.dashboard');
+// Route::get('/dashboard', function () {
+//     return view('dashboard.admin.index');
+// })->name('admin.dashboard');
 
-Route::get('/dashboard/surveyor', function () {
-    return view('dashboard.surveyor.index');
-})->name('surveyor.dashboard');
+// Route::get('/dashboard/surveyor', function () {
+//     return view('dashboard.surveyor.index');
+// })->name('surveyor.dashboard');
+
+Route::get('/surveyor/dashboard', [DashboardController::class, 'surveyorDashboard'])
+    ->name('surveyor.dashboard');
 
 Route::prefix('kriteria-utama')->name('admin.')->group(function () {
     Route::get('/', [KriteriaUtamaController::class, 'index'])->name('kriteria');

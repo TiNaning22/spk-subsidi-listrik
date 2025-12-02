@@ -23,8 +23,12 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm font-medium">Data Input Bulan Ini</p>
-                    <p class="text-3xl font-bold text-gray-800 mt-2">487</p>
-                    <p class="text-xs text-green-600 mt-1">↑ 23% dari bulan lalu</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">{{ $stats['total_input'] ?? 0 }}</p>
+                    @if(isset($monthlyComparison))
+                    <p class="text-xs {{ $monthlyComparison['is_increase'] ? 'text-green-600' : 'text-red-600' }} mt-1">
+                        {{ $monthlyComparison['label'] }} {{ $monthlyComparison['persentase_perubahan'] }}% dari bulan lalu
+                    </p>
+                    @endif
                 </div>
                 <div class="bg-pln-softblue p-3 rounded-lg">
                     <svg class="w-8 h-8 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -39,8 +43,8 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm font-medium">Layak Subsidi</p>
-                    <p class="text-3xl font-bold text-gray-800 mt-2">342</p>
-                    <p class="text-xs text-green-600 mt-1">↑ 15% dari total</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">{{ $stats['layak_subsidi'] ?? 0 }}</p>
+                    <p class="text-xs text-green-600 mt-1">{{ $stats['persentase_layak'] ?? 0 }}% dari total</p>
                 </div>
                 <div class="bg-green-100 p-3 rounded-lg">
                     <svg class="w-8 h-8 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -55,8 +59,8 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm font-medium">Menunggu Verifikasi</p>
-                    <p class="text-3xl font-bold text-gray-800 mt-2">98</p>
-                    <p class="text-xs text-amber-600 mt-1">Perlu perhatian segera</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">{{ $stats['menunggu_verifikasi'] ?? 0 }}</p>
+                    <p class="text-xs text-amber-600 mt-1">{{ $stats['persentase_menunggu'] ?? 0 }}% dari total</p>
                 </div>
                 <div class="bg-amber-100 p-3 rounded-lg">
                     <svg class="w-8 h-8 text-amber-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -72,8 +76,8 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm font-medium">Tidak Layak Subsidi</p>
-                    <p class="text-3xl font-bold text-gray-800 mt-2">47</p>
-                    <p class="text-xs text-red-600 mt-1">↓ 2% dari total</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">{{ $stats['tidak_layak'] ?? 0 }}</p>
+                    <p class="text-xs text-red-600 mt-1">{{ $stats['persentase_tidak_layak'] ?? 0 }}% dari total</p>
                 </div>
                 <div class="bg-red-100 p-3 rounded-lg">
                     <svg class="w-8 h-8 text-red-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -104,6 +108,19 @@
                     </div>
                 </div>
 
+
+                            @php
+                                // Hitung stroke lengths untuk chart dari chartData
+                                $total = $chartData['total'] ?? 1;
+                                $layak = $chartData['data'][0] ?? 0;
+                                $menunggu = $chartData['data'][1] ?? 0;
+                                $tidakLayak = $chartData['data'][2] ?? 0;
+                                
+                                $circumference = 440;
+                                $layakStroke = ($layak / $total) * $circumference;
+                                $menungguStroke = ($menunggu / $total) * $circumference;
+                                $tidakLayakStroke = ($tidakLayak / $total) * $circumference;
+                            @endphp
                 {{-- Modern Pie Chart --}}
                 <div class="space-y-6">
                     <div class="flex justify-center items-center h-80 relative">
@@ -122,12 +139,12 @@
                                     fill="none" 
                                     stroke="#14a2ba" 
                                     stroke-width="28"
-                                    stroke-dasharray="309.6 440"
+                                    stroke-dasharray="{{ $layakStroke }} 440"
                                     stroke-dashoffset="0"
                                     class="transition-all duration-500 hover:stroke-width-32 cursor-pointer drop-shadow-lg chart-segment"
                                     data-label="Layak"
-                                    data-value="342"
-                                    data-percentage="70.2%"
+                                    data-value="{{ $stats['layak_subsidi'] }}"
+                                    data-percentage="{{ $stats['persentase_layak'] ?? 0 }}%"
                                     stroke-linecap="round">
                             </circle>
                             
@@ -136,12 +153,12 @@
                                     fill="none" 
                                     stroke="#f59e0b" 
                                     stroke-width="28"
-                                    stroke-dasharray="88.4 440"
+                                    stroke-dasharray="{{ $menungguStroke }} 440"
                                     stroke-dashoffset="-309.6"
                                     class="transition-all duration-500 hover:stroke-width-32 cursor-pointer drop-shadow-lg chart-segment"
                                     data-label="Menunggu"
-                                    data-value="98"
-                                    data-percentage="20.1%"
+                                    data-value="{{ $stats['menunggu_verifikasi'] ?? 0 }}"
+                                    data-percentage="{{ $stats['persentase_menunggu'] ?? 0 }}%"
                                     stroke-linecap="round">
                             </circle>
                             
@@ -150,12 +167,12 @@
                                     fill="none" 
                                     stroke="#ef4444" 
                                     stroke-width="28"
-                                    stroke-dasharray="42.6 440"
+                                    stroke-dasharray="{{ $tidakLayakStroke }} 440"
                                     stroke-dashoffset="-398"
                                     class="transition-all duration-500 hover:stroke-width-32 cursor-pointer drop-shadow-lg chart-segment"
                                     data-label="Tidak Layak"
-                                    data-value="47"
-                                    data-percentage="9.7%"
+                                    data-value="{{ $stats['tidak_layak'] ?? 0 }}"
+                                    data-percentage="{{ $stats['persentase_tidak_layak'] ?? 0 }}%"
                                     stroke-linecap="round">
                             </circle>
                         </svg>
@@ -163,7 +180,7 @@
                         {{-- Center Content with Glassmorphism --}}
                         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                             <div class="text-center bg-white/80 backdrop-blur-sm rounded-full p-8 shadow-inner">
-                                <p class="text-5xl font-bold text-gray-800 mb-1" id="chartCenterValue">487</p>
+                                <p class="text-5xl font-bold text-gray-800 mb-1" id="chartCenterValue">{{ $stats['total_input'] ?? 0 }}</p>
                                 <p class="text-sm text-gray-500 font-medium" id="chartCenterLabel">Total Data</p>
                             </div>
                         </div>
@@ -176,12 +193,12 @@
                                 <div class="w-4 h-4 bg-gradient-to-br from-pln-lightblue to-cyan-600 rounded-full shadow-sm"></div>
                                 <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Layak</p>
                             </div>
-                            <p class="text-2xl font-bold text-gray-900 mb-1">342</p>
+                            <p class="text-2xl font-bold text-gray-900 mb-1">{{ $stats['layak_subsidi'] }}</p>
                             <div class="flex items-center gap-2">
                                 <div class="flex-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
-                                    <div class="bg-gradient-to-r from-pln-lightblue to-cyan-600 h-full rounded-full" style="width: 70.2%"></div>
+                                    <div class="bg-gradient-to-r from-pln-lightblue to-cyan-600 h-full rounded-full"></div>
                                 </div>
-                                <span class="text-xs font-semibold text-gray-600">70.2%</span>
+                                <span class="text-xs font-semibold text-gray-600">{{ $stats['persentase_layak'] ?? 0 }}%</span>
                             </div>
                         </div>
                         
@@ -190,12 +207,12 @@
                                 <div class="w-4 h-4 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full shadow-sm"></div>
                                 <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Menunggu</p>
                             </div>
-                            <p class="text-2xl font-bold text-gray-900 mb-1">98</p>
+                            <p class="text-2xl font-bold text-gray-900 mb-1">{{ $stats['menunggu_verifikasi'] ?? 0 }}</p>
                             <div class="flex items-center gap-2">
                                 <div class="flex-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
-                                    <div class="bg-gradient-to-r from-amber-400 to-amber-600 h-full rounded-full" style="width: 20.1%"></div>
+                                    <div class="bg-gradient-to-r from-amber-400 to-amber-600 h-full rounded-full"></div>
                                 </div>
-                                <span class="text-xs font-semibold text-gray-600">20.1%</span>
+                                <span class="text-xs font-semibold text-gray-600">{{ $stats['persentase_menunggu'] ?? 0 }}%</span>
                             </div>
                         </div>
                         
@@ -204,12 +221,12 @@
                                 <div class="w-4 h-4 bg-gradient-to-br from-red-500 to-red-600 rounded-full shadow-sm"></div>
                                 <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Tidak Layak</p>
                             </div>
-                            <p class="text-2xl font-bold text-gray-900 mb-1">47</p>
+                            <p class="text-2xl font-bold text-gray-900 mb-1">{{ $stats['tidak_layak'] ?? 0 }}</p>
                             <div class="flex items-center gap-2">
                                 <div class="flex-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
-                                    <div class="bg-gradient-to-r from-red-500 to-red-600 h-full rounded-full" style="width: 9.7%"></div>
+                                    <div class="bg-gradient-to-r from-red-500 to-red-600 h-full rounded-full"></div>
                                 </div>
-                                <span class="text-xs font-semibold text-gray-600">9.7%</span>
+                                <span class="text-xs font-semibold text-gray-600">{{ $stats['persentase_tidak_layak'] ?? 0 }}%</span>
                             </div>
                         </div>
                     </div>
@@ -247,9 +264,9 @@
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-gray-800 group-hover:text-pln-darkblue">Verifikasi Data</p>
-                        <p class="text-xs text-gray-500 truncate">Tinjau 98 data pending</p>
+                        <p class="text-xs text-gray-500 truncate">Tinjau {{ $stats['menunggu_verifikasi'] ?? 0 }} data pending</p>
                     </div>
-                    <span class="inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1 bg-red-600 rounded-full group-hover:translate-x-0 transition-transform">98</span>
+                    <span class="inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1 bg-red-600 rounded-full group-hover:translate-x-0 transition-transform">{{ $stats['menunggu_verifikasi'] ?? 0 }}</span>
                 </a>
 
                 {{-- Lihat Laporan --}}
@@ -317,63 +334,21 @@
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Tanggal Input</th>
                     </tr>
                 </thead>
+                @foreach ($recentData as $item)
+                    
+                @endforeach
                 <tbody class="divide-y divide-gray-200">
                     <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-4 py-3 text-sm font-medium text-gray-800">CP-2025-001</td>
-                        <td class="px-4 py-3 text-sm text-gray-700">Siti Rahayu</td>
-                        <td class="px-4 py-3 text-sm text-gray-600">Jl. Merdeka No. 45</td>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">{{ $item['no_id'] ?? 0 }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">{{ $item['nama'] }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">{{ Str::limit($item['alamat'], 50) }}</td>
                         <td class="px-4 py-3 text-sm">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
-                                Layak
+                                {{ $item['status'] }}
                             </span>
                         </td>
-                        <td class="px-4 py-3 text-sm text-gray-600">13 Nov 2025</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">{{ $item['tanggal_input'] }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-4 py-3 text-sm font-medium text-gray-800">CP-2025-002</td>
-                        <td class="px-4 py-3 text-sm text-gray-700">Hendra Wijaya</td>
-                        <td class="px-4 py-3 text-sm text-gray-600">Jl. Ahmad Yani No. 12</td>
-                        <td class="px-4 py-3 text-sm">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                                Menunggu
-                            </span>
-                        </td>
-                        <td class="px-4 py-3 text-sm text-gray-600">13 Nov 2025</td>
-                    </tr>
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-4 py-3 text-sm font-medium text-gray-800">CP-2025-003</td>
-                        <td class="px-4 py-3 text-sm text-gray-700">Nur Hasanah</td>
-                        <td class="px-4 py-3 text-sm text-gray-600">Jl. Sudirman No. 78</td>
-                        <td class="px-4 py-3 text-sm">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
-                                Tidak Layak
-                            </span>
-                        </td>
-                        <td class="px-4 py-3 text-sm text-gray-600">12 Nov 2025</td>
-                    </tr>
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-4 py-3 text-sm font-medium text-gray-800">CP-2025-004</td>
-                        <td class="px-4 py-3 text-sm text-gray-700">Bambang Suryanto</td>
-                        <td class="px-4 py-3 text-sm text-gray-600">Jl. Gatot Subroto No. 56</td>
-                        <td class="px-4 py-3 text-sm">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
-                                Layak
-                            </span>
-                        </td>
-                        <td class="px-4 py-3 text-sm text-gray-600">12 Nov 2025</td>
-                    </tr>
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-4 py-3 text-sm font-medium text-gray-800">CP-2025-005</td>
-                        <td class="px-4 py-3 text-sm text-gray-700">Dewi Lestari</td>
-                        <td class="px-4 py-3 text-sm text-gray-600">Jl. Imam Bonjol No. 23</td>
-                        <td class="px-4 py-3 text-sm">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                                Menunggu
-                            </span>
-                        </td>
-                        <td class="px-4 py-3 text-sm text-gray-600">11 Nov 2025</td>
-                    </tr>
-                </tbody>
             </table>
         </div>
     </div>
@@ -418,7 +393,7 @@
             });
             
             segment.addEventListener('mouseleave', function() {
-                centerValue.textContent = '487';
+                centerValue.textContent = '{{ $stats['total_input'] ?? 0 }}';
                 centerLabel.textContent = 'Total Data';
                 
                 // Reset legend
@@ -443,7 +418,7 @@
             });
             
             card.addEventListener('mouseleave', function() {
-                centerValue.textContent = '487';
+                centerValue.textContent = '{{ $stats['total_input'] ?? 0 }}';
                 centerLabel.textContent = 'Total Data';
                 
                 // Reset segment

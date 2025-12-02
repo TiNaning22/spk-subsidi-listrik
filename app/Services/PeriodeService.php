@@ -416,10 +416,10 @@ class PeriodeService
                 ->first();
 
             if ($periodeAktif) {
-                Log::info('Active periode found', [
-                    'periode_id' => $periodeAktif->id,
-                    'nama' => $periodeAktif->nama_periode
-                ]);
+                // Log::info('Active periode found', [
+                //     'periode_id' => $periodeAktif->id,
+                //     'nama' => $periodeAktif->nama_periode
+                // ]);
             } else {
                 Log::info('No active periode found');
             }
