@@ -34,16 +34,16 @@ class HasilPerhitunganController extends Controller
             }
 
             $perPage = $request->get('per_page', 20);
-            $data = $this->smartService->getHasilPerhitungan(
+            $hasilPerhitungan = $this->smartService->getHasilPerhitungan(
                 $periodeAktif->id, 
                 true, 
                 $perPage
             );
 
-            return view('dashboard.admin.hasil.index', [
-                'hasilList' => $data['hasil'],
-                'stats' => $data['stats'],
-                'periodeAktif' => $data['periode']
+            return view('dashboard.admin.laporan.hasil-perhitungan', [
+                'hasilList' => $hasilPerhitungan['hasil'],
+                'stats' => $hasilPerhitungan['stats'],
+                'periodeAktif' => $hasilPerhitungan['periode']
             ]);
 
         } catch (\Exception $e) {

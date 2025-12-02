@@ -78,9 +78,9 @@ Route::name('admin.')->group(function () {
     Route::get('user', [AuthController::class, 'index'])->name('user');
 });
 
-Route::get('/hasil-perhitungan', function () {
-    return view('dashboard.admin.laporan.hasil-perhitungan');
-})->name('laporan.hasil-perhitungan');
+// Route::get('/hasil-perhitungan', function () {
+//     return view('dashboard.admin.laporan.hasil-perhitungan');
+// })->name('laporan.hasil-perhitungan');
 
 // Route untuk Calon Penerima
 Route::name('surveyor.')->group(function () {
@@ -118,7 +118,7 @@ Route::name('admin.')->group(function () {
 });
 
 Route::prefix('hasil')->name('hasil.')->group(function () {
-    Route::get('/', [HasilPerhitunganController::class, 'index'])->name('index');
+    Route::get('/perhitungan', [HasilPerhitunganController::class, 'index'])->name('perhitungan');
     Route::get('/detail/{id}', [HasilPerhitunganController::class, 'show'])->name('show');
     Route::post('/calculate', [HasilPerhitunganController::class, 'calculate'])->name('calculate');
     Route::post('/recalculate-normalization', [HasilPerhitunganController::class, 'recalculateNormalization'])->name('recalculate');

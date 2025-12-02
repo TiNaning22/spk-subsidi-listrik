@@ -3,118 +3,14 @@
 @section('content')
 
 @php
-    // Data Dummy Hasil Perhitungan
-    $hasilPerhitungan = collect([
-        (object)[
-            'id' => 1,
-            'calon_penerima_id' => 1,
-            'calon_penerima' => (object)[
-                'nama' => 'Ahmad Santoso',
-                'nik' => '3578010101010001',
-                'alamat' => 'Jl. Merdeka No. 123, Jakarta'
-            ],
-            'skor_akhir_smart' => 0.85,
-            'peringkat' => 1,
-            'status_rekomendasi' => 'Layak',
-            'detail_skor' => [
-                'penghasilan' => 0.25,
-                'tanggungan' => 0.20,
-                'kondisi_rumah' => 0.18,
-                'kepemilikan_aset' => 0.15,
-                'jarak_lokasi' => 0.07
-            ],
-            'catatan' => 'Calon memenuhi semua kriteria dengan skor tinggi',
-            'created_at' => '2024-01-15 10:30:00'
-        ],
-        (object)[
-            'id' => 2,
-            'calon_penerima_id' => 2,
-            'calon_penerima' => (object)[
-                'nama' => 'Siti Rahayu',
-                'nik' => '3578010101010002',
-                'alamat' => 'Jl. Jenderal Sudirman No. 45, Jakarta'
-            ],
-            'skor_akhir_smart' => 0.72,
-            'peringkat' => 2,
-            'status_rekomendasi' => 'Layak',
-            'detail_skor' => [
-                'penghasilan' => 0.20,
-                'tanggungan' => 0.18,
-                'kondisi_rumah' => 0.16,
-                'kepemilikan_aset' => 0.12,
-                'jarak_lokasi' => 0.06
-            ],
-            'catatan' => 'Kondisi rumah perlu perbaikan',
-            'created_at' => '2024-01-15 10:35:00'
-        ],
-        (object)[
-            'id' => 3,
-            'calon_penerima_id' => 3,
-            'calon_penerima' => (object)[
-                'nama' => 'Budi Prasetyo',
-                'nik' => '3578010101010003',
-                'alamat' => 'Jl. Thamrin No. 78, Jakarta'
-            ],
-            'skor_akhir_smart' => 0.45,
-            'peringkat' => 3,
-            'status_rekomendasi' => 'Tidak Layak',
-            'detail_skor' => [
-                'penghasilan' => 0.15,
-                'tanggungan' => 0.10,
-                'kondisi_rumah' => 0.08,
-                'kepemilikan_aset' => 0.08,
-                'jarak_lokasi' => 0.04
-            ],
-            'catatan' => 'Skor di bawah ambang batas minimum',
-            'created_at' => '2024-01-15 10:40:00'
-        ],
-        (object)[
-            'id' => 4,
-            'calon_penerima_id' => 4,
-            'calon_penerima' => (object)[
-                'nama' => 'Maya Sari',
-                'nik' => '3578010101010004',
-                'alamat' => 'Jl. Gatot Subroto No. 56, Jakarta'
-            ],
-            'skor_akhir_smart' => 0.68,
-            'peringkat' => 4,
-            'status_rekomendasi' => 'Layak',
-            'detail_skor' => [
-                'penghasilan' => 0.18,
-                'tanggungan' => 0.16,
-                'kondisi_rumah' => 0.15,
-                'kepemilikan_aset' => 0.13,
-                'jarak_lokasi' => 0.06
-            ],
-            'catatan' => 'Memiliki tanggungan keluarga banyak',
-            'created_at' => '2024-01-15 10:45:00'
-        ],
-        (object)[
-            'id' => 5,
-            'calon_penerima_id' => 5,
-            'calon_penerima' => (object)[
-                'nama' => 'Rizki Pratama',
-                'nik' => '3578010101010005',
-                'alamat' => 'Jl. Hayam Wuruk No. 89, Jakarta'
-            ],
-            'skor_akhir_smart' => 0.38,
-            'peringkat' => 5,
-            'status_rekomendasi' => 'Tidak Layak',
-            'detail_skor' => [
-                'penghasilan' => 0.12,
-                'tanggungan' => 0.08,
-                'kondisi_rumah' => 0.07,
-                'kepemilikan_aset' => 0.07,
-                'jarak_lokasi' => 0.04
-            ],
-            'catatan' => 'Penghasilan di atas rata-rata',
-            'created_at' => '2024-01-15 10:50:00'
-        ],
-    ]);
-
-    $totalLayak = $hasilPerhitungan->where('status_rekomendasi', 'Layak')->count();
-    $totalTidakLayak = $hasilPerhitungan->where('status_rekomendasi', 'Tidak Layak')->count();
-    $skorRataRata = $hasilPerhitungan->avg('skor_akhir_smart');
+    // Data dari controller
+    $hasilPerhitungan = $hasilList ?? collect();
+    $periodeAktif = $periodeAktif ?? null;
+    $stats = $stats ?? [];
+    
+    $totalLayak = $stats['layak'] ?? 0;
+    $totalTidakLayak = $stats['tidak_layak'] ?? 0;
+    $skorRataRata = $stats['rata_rata_skor'] ?? 0;
 @endphp
 
 <div class="space-y-6" x-data="laporanManager()">
@@ -123,6 +19,16 @@
         <div>
             <h1 class="text-3xl font-bold text-gray-800">Laporan Hasil Perhitungan</h1>
             <p class="text-gray-500 mt-2">Hasil perhitungan SMART Method untuk seleksi calon penerima</p>
+            
+            @if($periodeAktif)
+            <div class="mt-2 flex items-center gap-2 text-sm">
+                <span class="px-2 py-1 bg-blue-100 text-blue-700 rounded">Periode: {{ $periodeAktif->nama_periode }}</span>
+                <span class="text-gray-500">
+                    {{ \Carbon\Carbon::parse($periodeAktif->tanggal_mulai)->format('d M Y') }} - 
+                    {{ \Carbon\Carbon::parse($periodeAktif->tanggal_selesai)->format('d M Y') }}
+                </span>
+            </div>
+            @endif
         </div>
         <div class="flex items-center gap-3">
             <button 
@@ -152,11 +58,33 @@
         </div>
     </div>
 
+    {{-- Warning jika tidak ada periode aktif --}}
+    @if(!$periodeAktif)
+    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm text-yellow-700">
+                    Tidak ada periode aktif. Silakan buat periode baru terlebih dahulu.
+                    <a href="{{ route('periode.create') }}" class="font-medium underline text-yellow-700 hover:text-yellow-600">
+                        Buat periode baru
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+    @endif
+
     {{-- Stats Cards --}}
+    @if($periodeAktif)
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <x-stats-card 
             title="Total Calon" 
-            :value="$hasilPerhitungan->count()"
+            :value="$stats['total_kandidat'] ?? 0"
             subtitle="Seluruh peserta seleksi"
             bgColor="bg-pln-softblue"
             borderColor="border-pln-lightblue">
@@ -218,12 +146,14 @@
             </x-slot>
         </x-stats-card>
     </div>
+    @endif
 
     {{-- Table Card --}}
     <div class="bg-white rounded-lg shadow-md overflow-hidden">
         <div class="p-6 border-b border-gray-200">
             <div class="flex items-center justify-between">
                 <h2 class="text-xl font-semibold text-gray-800">Daftar Hasil Perhitungan</h2>
+                @if($periodeAktif)
                 <div class="flex items-center gap-4">
                     <input 
                         type="text" 
@@ -240,9 +170,50 @@
                         <option value="Tidak Layak">Tidak Layak</option>
                     </select>
                 </div>
+                @endif
             </div>
         </div>
 
+        @if(!$periodeAktif)
+        <div class="p-12 text-center">
+            <div class="flex flex-col items-center justify-center">
+                <svg class="w-16 h-16 text-gray-300 mb-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 17c0 .5.5 1 1 1h4c.5 0 1-.5 1-1v-4c0-.5-.5-1-1-1h-4c-.5 0-1 .5-1 1v4z"></path>
+                    <path d="M12 3v1"></path>
+                    <path d="M18.364 5.636l-.707.707"></path>
+                    <path d="M21 12h-1"></path>
+                    <path d="M18.364 18.364l-.707-.707"></path>
+                    <path d="M12 21v-1"></path>
+                    <path d="M5.636 18.364l.707-.707"></path>
+                    <path d="M3 12h1"></path>
+                    <path d="M5.636 5.636l.707.707"></path>
+                </svg>
+                <p class="text-gray-500 text-lg font-medium">Tidak ada periode aktif</p>
+                <p class="text-gray-400 text-sm mt-1">Silakan buat periode baru untuk melihat hasil perhitungan</p>
+                <a href="{{ route('periode.create') }}" class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    Buat Periode Baru
+                </a>
+            </div>
+        </div>
+        @elseif($hasilPerhitungan->isEmpty())
+        <div class="p-12 text-center">
+            <div class="flex flex-col items-center justify-center">
+                <svg class="w-16 h-16 text-gray-300 mb-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 17c0 .5.5 1 1 1h4c.5 0 1-.5 1-1v-4c0-.5-.5-1-1-1h-4c-.5 0-1 .5-1 1v4z"></path>
+                    <path d="M12 3v1"></path>
+                    <path d="M18.364 5.636l-.707.707"></path>
+                    <path d="M21 12h-1"></path>
+                    <path d="M18.364 18.364l-.707-.707"></path>
+                    <path d="M12 21v-1"></path>
+                    <path d="M5.636 18.364l.707-.707"></path>
+                    <path d="M3 12h1"></path>
+                    <path d="M5.636 5.636l.707.707"></path>
+                </svg>
+                <p class="text-gray-500 text-lg font-medium">Belum ada hasil perhitungan</p>
+                <p class="text-gray-400 text-sm mt-1">Proses perhitungan SMART belum dilakukan untuk periode ini</p>
+            </div>
+        </div>
+        @else
         <div class="overflow-x-auto">
             <table class="w-full">
                 <thead class="bg-gray-50">
@@ -257,9 +228,9 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
-                    @forelse($hasilPerhitungan->sortBy('peringkat') as $item)
+                    @forelse($hasilPerhitungan as $item)
                     <tr class="hover:bg-gray-50 transition-colors" 
-                        x-show="searchFilter('{{ $item->calon_penerima->nama }}', '{{ $item->calon_penerima->nik }}', '{{ $item->status_rekomendasi }}')"
+                        x-show="searchFilter('{{ $item->calonPenerima->nama ?? '' }}', '{{ $item->calonPenerima->nik ?? '' }}', '{{ $item->status_rekomendasi ?? '' }}')"
                         x-transition>
                         <td class="px-6 py-4">
                             @if($item->peringkat <= 3)
@@ -274,18 +245,18 @@
                         </td>
                         <td class="px-6 py-4">
                             <div>
-                                <div class="text-sm font-medium text-gray-900">{{ $item->calon_penerima->nama }}</div>
-                                <div class="text-sm text-gray-500">{{ $item->calon_penerima->alamat }}</div>
+                                <div class="text-sm font-medium text-gray-900">{{ $item->calonPenerima->nama_kepala_keluarga ?? 'N/A' }}</div>
+                                <div class="text-sm text-gray-500">{{ $item->calonPenerima->alamat ?? '' }}</div>
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-sm text-gray-800 font-mono">{{ $item->calon_penerima->nik }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-mono">{{ $item->calonPenerima->no_kk ?? 'N/A' }}</td>
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
                                 <div class="flex-1 bg-gray-200 rounded-full h-2 max-w-[120px]">
                                     <div class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue h-2 rounded-full" 
-                                         style="width: {{ $item->skor_akhir_smart * 100 }}%"></div>
+                                         style="width: {{ ($item->skor_akhir_smart ?? 0) * 100 }}%"></div>
                                 </div>
-                                <span class="font-bold text-gray-800">{{ number_format($item->skor_akhir_smart, 3) }}</span>
+                                <span class="font-bold text-gray-800">{{ number_format($item->skor_akhir_smart ?? 0, 3) }}</span>
                             </div>
                         </td>
                         <td class="px-6 py-4">
@@ -312,7 +283,20 @@
                         <td class="px-6 py-4">
                             <div class="flex items-center justify-center gap-2">
                                 <button 
-                                    @click="openDetailModal({{ json_encode($item) }})"
+                                    @click="openDetailModal({{ json_encode([
+                                        'id' => $item->id,
+                                        'calon_penerima' => [
+                                            'nama' => $item->calonPenerima->nama ?? '',
+                                            'nik' => $item->calonPenerima->nik ?? '',
+                                            'alamat' => $item->calonPenerima->alamat ?? ''
+                                        ],
+                                        'skor_akhir_smart' => $item->skor_akhir_smart,
+                                        'peringkat' => $item->peringkat,
+                                        'status_rekomendasi' => $item->status_rekomendasi,
+                                        'detail_skor' => json_decode($item->detail_skor, true) ?? [],
+                                        'catatan' => $item->catatan ?? '',
+                                        'created_at' => $item->created_at
+                                    ]) }})"
                                     class="flex items-center gap-1 px-3 py-2 bg-pln-softblue text-pln-lightblue rounded-lg hover:bg-blue-100 transition-colors text-sm"
                                     title="Detail Perhitungan">
                                     <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -348,121 +332,19 @@
                     @endforelse
                 </tbody>
             </table>
+            
+            {{-- Pagination --}}
+            @if($hasilPerhitungan instanceof \Illuminate\Pagination\LengthAwarePaginator)
+            <div class="px-6 py-4 border-t border-gray-200">
+                {{ $hasilPerhitungan->links() }}
+            </div>
+            @endif
         </div>
+        @endif
     </div>
 
     {{-- Detail Modal --}}
-    <div x-show="showDetailModal" 
-         x-cloak
-         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0">
-        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden"
-             x-show="showDetailModal"
-             @click.away="closeDetailModal"
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 transform scale-95"
-             x-transition:enter-end="opacity-100 transform scale-100"
-             x-transition:leave="transition ease-in duration-200"
-             x-transition:leave-start="opacity-100 transform scale-100"
-             x-transition:leave-end="opacity-0 transform scale-95">
-            
-            {{-- Modal Header --}}
-            <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-pln-darkblue to-pln-lightblue text-white">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-semibold">Detail Perhitungan</h3>
-                    <button @click="closeDetailModal" class="text-white hover:text-gray-200 transition-colors">
-                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            {{-- Modal Content --}}
-            <div class="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-120px)]">
-                {{-- Info Calon --}}
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <h4 class="text-sm font-semibold text-gray-500 mb-1">Nama Calon</h4>
-                        <p class="text-lg font-medium text-gray-900" x-text="detailData.calon_penerima?.nama"></p>
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-semibold text-gray-500 mb-1">NIK</h4>
-                        <p class="text-lg font-mono text-gray-900" x-text="detailData.calon_penerima?.nik"></p>
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-semibold text-gray-500 mb-1">Peringkat</h4>
-                        <p class="text-lg font-bold text-gray-900" x-text="detailData.peringkat"></p>
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-semibold text-gray-500 mb-1">Status</h4>
-                        <span x-show="detailData.status_rekomendasi === 'Layak'" 
-                              class="px-3 py-1 bg-green-100 text-green-700 text-sm font-semibold rounded-full">
-                            Layak
-                        </span>
-                        <span x-show="detailData.status_rekomendasi === 'Tidak Layak'" 
-                              class="px-3 py-1 bg-red-100 text-red-700 text-sm font-semibold rounded-full">
-                            Tidak Layak
-                        </span>
-                    </div>
-                </div>
-
-                {{-- Skor Detail --}}
-                <div>
-                    <h4 class="text-sm font-semibold text-gray-500 mb-3">Detail Skor Kriteria</h4>
-                    <div class="space-y-3">
-                        <template x-for="(score, criterion) in detailData.detail_skor" :key="criterion">
-                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                                <span class="text-sm font-medium text-gray-700 capitalize" x-text="criterion.replace('_', ' ')"></span>
-                                <div class="flex items-center gap-3">
-                                    <div class="w-24 bg-gray-200 rounded-full h-2">
-                                        <div class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue h-2 rounded-full" 
-                                             :style="`width: ${score * 100}%`"></div>
-                                    </div>
-                                    <span class="text-sm font-semibold text-gray-900 w-12 text-right" 
-                                          x-text="score.toFixed(3)"></span>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                </div>
-
-                {{-- Skor Akhir --}}
-                <div class="p-4 bg-pln-softblue rounded-lg">
-                    <div class="flex items-center justify-between">
-                        <span class="text-lg font-semibold text-pln-darkblue">Skor Akhir SMART</span>
-                        <span class="text-2xl font-bold text-pln-darkblue" 
-                              x-text="detailData.skor_akhir_smart?.toFixed(3)"></span>
-                    </div>
-                </div>
-
-                {{-- Catatan --}}
-                <div x-show="detailData.catatan">
-                    <h4 class="text-sm font-semibold text-gray-500 mb-2">Catatan</h4>
-                    <p class="text-gray-700 bg-yellow-50 p-3 rounded-lg" x-text="detailData.catatan"></p>
-                </div>
-
-                {{-- Timestamp --}}
-                <div class="text-xs text-gray-400 text-center">
-                    Diperbarui: <span x-text="new Date(detailData.created_at).toLocaleString('id-ID')"></span>
-                </div>
-            </div>
-
-            {{-- Modal Footer --}}
-            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end">
-                <button @click="closeDetailModal" 
-                        class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors">
-                    Tutup
-                </button>
-            </div>
-        </div>
-    </div>
+    @include('partials.surveyor.detail-modal-hasil-perhitungan')
 </div>
 
 <script>
@@ -483,8 +365,29 @@ function laporanManager() {
             return statusMatch && searchMatch;
         },
 
+        formatCriterionName(criterion) {
+            const names = {
+                'penghasilan': 'Penghasilan',
+                'tanggungan': 'Tanggungan',
+                'kondisi_rumah': 'Kondisi Rumah',
+                'kepemilikan_aset': 'Kepemilikan Aset',
+                'jarak_lokasi': 'Jarak Lokasi'
+            };
+            return names[criterion] || criterion.replace(/_/g, ' ');
+        },
+
         openDetailModal(item) {
             this.detailData = { ...item };
+            
+            // Pastikan detail_skor adalah object jika string JSON
+            if (typeof this.detailData.detail_skor === 'string') {
+                try {
+                    this.detailData.detail_skor = JSON.parse(this.detailData.detail_skor);
+                } catch (e) {
+                    this.detailData.detail_skor = {};
+                }
+            }
+            
             this.showDetailModal = true;
             document.body.style.overflow = 'hidden';
         },
@@ -495,14 +398,14 @@ function laporanManager() {
         },
 
         exportPDF() {
-            // Implementasi export PDF
-            alert('Fitur Export PDF akan diimplementasikan!');
+            const periodeName = "{{ $periodeAktif->nama_periode ?? 'Laporan' }}";
+            alert(`Export PDF untuk periode: ${periodeName}`);
             console.log('Export PDF untuk data:', this.filteredData);
         },
 
         exportExcel() {
-            // Implementasi export Excel
-            alert('Fitur Export Excel akan diimplementasikan!');
+            const periodeName = "{{ $periodeAktif->nama_periode ?? 'Laporan' }}";
+            alert(`Export Excel untuk periode: ${periodeName}`);
             console.log('Export Excel untuk data:', this.filteredData);
         }
     }

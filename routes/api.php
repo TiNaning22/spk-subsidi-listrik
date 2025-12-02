@@ -5,8 +5,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalonPenerimaController;
 use App\Http\Controllers\KriteriaUtamaController;
+use App\Http\Controllers\HasilPerhitunganController;
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/index', [HasilPerhitunganController::class, 'index'])->name('index');
+
 
 
 Route::middleware('auth:sanctum')->group(function(){
