@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\SMARTCalculationService;
+use App\Models\Periode;
+use Illuminate\Http\Request;
 use App\Services\PeriodeService;
 use App\Services\DashboardService;
-use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use App\Services\SMARTCalculationService;
 
 class DashboardController extends Controller
 {
@@ -87,10 +89,12 @@ class DashboardController extends Controller
         try {
             $user = Auth::user();
             $periodeAktif = $this->periodeService->getPeriodeAktif();
+            $periodeList = $this->periodeService->getAllPeriodes();
 
             if (!$periodeAktif) {
                 return view('dashboard.surveyor.index', [
                     'periodeAktif' => $periodeAktif,
+                    'periodeList' => $periodeList,
                     'stats' => [
                         'total_input' => 0,
                         'layak_subsidi' => 0,
@@ -119,6 +123,7 @@ class DashboardController extends Controller
 
             return view('dashboard.surveyor.index', [
                 'periodeAktif' => $periodeAktif,
+                'periodeList' => $periodeList,
                 'stats' => $stats,
                 'chartData' => $chartData,
                 'recentData' => $recentData
@@ -128,6 +133,67 @@ class DashboardController extends Controller
             Log::error('Error loading surveyor dashboard: ' . $e->getMessage());
             
             return view('dashboard.surveyor.index')
+                ->with('error', 'Terjadi kesalahan saat memuat dashboard');
+        }
+    }
+
+    public function surveyorDashboardOld(Request $request)
+    {
+        try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+            $periodeList = $this->periodeService->getAllPeriodes();
+            
+            // Ambil periode dari request jika ada
+            $periodeId = $request->get('periode');
+            if ($periodeId) {
+                $periodeAktif = Periode::find($periodeId);
+            }
+
+            if (!$periodeAktif) {
+                return view('dashboard.surveyor.index', [
+                    'periodeAktif' => null,
+                    'periodeList' => $periodeList,
+                    'stats' => [
+                        'total_input' => 0,
+                        'layak_subsidi' => 0,
+                        'tidak_layak' => 0,
+                        'pending' => 0,
+                        'dinilai' => 0,
+                        'persentase_layak' => 0,
+                        'persentase_tidak_layak' => 0,
+                        'persentase_pending' => 0,
+                        'persentase_dinilai' => 0
+                    ],
+                    'chartData' => [],
+                    'recentData' => []
+                ]);
+            }
+
+            // Ambil statistik berdasarkan periode
+            $stats = $this->dashboardService->getAdminStatistics($periodeAktif->id);
+            
+            // Ambil data chart
+            $chartData = $this->dashboardService->getChartData($periodeAktif->id);
+            
+            // Ambil data terbaru
+            $recentData = $this->dashboardService->getRecentData($periodeAktif->id, 5);
+            
+            // Ambil comparison data
+            $monthlyComparison = $this->dashboardService->getMonthlyComparison($periodeAktif->id);
+
+            return view('dashboard.surveyor.index', [
+                'periodeAktif' => $periodeAktif,
+                'periodeList' => $periodeList,
+                'stats' => $stats,
+                'chartData' => $chartData,
+                'recentData' => $recentData,
+                'monthlyComparison' => $monthlyComparison
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error loading admin dashboard: ' . $e->getMessage());
+            
+            return view('dashboard.admin.index')
                 ->with('error', 'Terjadi kesalahan saat memuat dashboard');
         }
     }

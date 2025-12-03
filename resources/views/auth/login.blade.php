@@ -177,7 +177,7 @@
                             window.location.replace('/dashboard');
                             break;
                         case 'surveyor':
-                            window.location.replace('/dashboard/surveyor');
+                            window.location.replace('/surveyor/dashboard');
                             break;
                         default:
                             window.location.replace('/dashboard');

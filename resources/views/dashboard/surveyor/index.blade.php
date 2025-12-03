@@ -89,6 +89,37 @@
         </div>
     </div>
 
+    <div class="mb-6">
+        <div class="flex justify-between items-center">
+            {{-- <h2 class="text-2xl font-bold text-gray-800"></h2> --}}
+            
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <select id="periodeSelect" class="block appearance-none w-full bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-blue-500">
+                        <option value="">Pilih Periode</option>
+                        @foreach($periodeList as $periode)
+                            <option value="{{ $periode->id }}" {{ $periodeAktif && $periodeAktif->id == $periode->id ? 'selected' : '' }}>
+                                {{ $periode->nama_periode }} - {{ $periode->tahun }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                        <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                            <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                        </svg>
+                    </div>
+                </div>
+                
+                @if($periodeAktif)
+                    <span class="bg-blue-100 text-blue-800 text-sm font-medium px-3 py-1 rounded-full">
+                        Periode Aktif: {{ $periodeAktif->nama_periode }}
+                    </span>
+                @endif
+            </div>
+        </div>
+    </div>
+
+
     {{-- Main Content Grid --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {{-- Grafik Hasil Perhitungan --}}
@@ -100,11 +131,6 @@
                             <h3 class="text-lg font-semibold text-gray-800">Hasil Perhitungan</h3>
                             <p class="text-sm text-gray-500 mt-1">Distribusi calon penerima</p>
                         </div>
-                        <select class="text-sm px-3 py-1.5 border border-gray-300 rounded-lg text-gray-700 focus:outline-none focus:border-pln-lightblue transition-colors">
-                            <option>Bulan Ini</option>
-                            <option>Bulan Lalu</option>
-                            <option>Tahun Ini</option>
-                        </select>
                     </div>
                 </div>
 
