@@ -122,107 +122,164 @@
         </div>
     </div>
 
-    {{-- <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 p-4 rounded mb-4">
-        <h4 class="font-bold">Debug Chart Data:</h4>
-        <pre class="text-xs">@json($chartData, JSON_PRETTY_PRINT)</pre>
-        <p>Total Data: {{ $chartData['total'] ?? 0 }}</p>
-        <p>Chart Data Exists: {{ isset($chartData) ? 'Yes' : 'No' }}</p>
-        <p>Chart Data Array: {{ is_array($chartData ?? []) ? 'Yes' : 'No' }}</p>
-    </div> --}}
-
     {{-- Main Content Grid --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {{-- Grafik Rekomendasi --}}
+        {{-- Grafik Rekomendasi - MODERN DESIGN --}}
         <div class="lg:col-span-2">
-            <div class="bg-white rounded-lg shadow-md p-6">
-                <div class="mb-4">
-                    <h3 class="text-lg font-semibold text-gray-800">Status Rekomendasi</h3>
-                    <p class="text-sm text-gray-500 mt-1">
-                        @if($periodeAktif)
-                            Periode: {{ $periodeAktif->nama }}
-                        @else
-                            Belum ada periode aktif
-                        @endif
-                    </p>
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+                {{-- Header --}}
+                <div class="mb-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                                <svg class="w-6 h-6 text-pln-lightblue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                Status Rekomendasi
+                            </h3>
+                            <p class="text-sm text-gray-500 mt-1 flex items-center gap-1">
+                                {{-- <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg> --}}
+                                @if($periodeAktif)
+                                    {{ $periodeAktif->nama }}
+                                @else
+                                    Belum ada periode aktif
+                                @endif
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-500">Total Data</p>
+                            <p class="text-2xl font-bold text-pln-darkblue">{{ number_format($chartData['total'] ?? 0) }}</p>
+                        </div>
+                    </div>
                 </div>
 
-                {{-- Bar Chart --}}
                 @if(isset($chartData['total']) && $chartData['total'] > 0)
-                    <div x-data="{
-                        data: [
-                            { 
-                                label: 'Layak', 
-                                value: {{ $chartData['data'][0] ?? 0 }},
-                                percentage: {{ $chartData['percentages'][0] ?? 0 }}, 
-                                hovered: false, 
-                                class: 'bg-gradient-to-t from-pln-lightblue to-pln-lightblue' 
-                            },
-                            { 
-                                label: 'Menunggu', 
-                                value: {{ $chartData['data'][1] ?? 0 }},
-                                percentage: {{ $chartData['percentages'][1] ?? 0 }}, 
-                                hovered: false, 
-                                class: 'bg-gradient-to-t from-orange-400 to-orange-500' 
-                            },
-                            { 
-                                label: 'Tidak Layak', 
-                                value: {{ $chartData['data'][2] ?? 0 }},
-                                percentage: {{ $chartData['percentages'][2] ?? 0 }}, 
-                                hovered: false, 
-                                class: 'bg-gradient-to-t from-red-400 to-red-500' 
-                            }
-                        ]
-                    }" class="space-y-4">
-                        <div class="flex items-end justify-around h-64 bg-gray-50 rounded-lg p-4">
-                            <template x-for="(item, index) in data" :key="index">
-                                <div class="flex flex-col items-center gap-2 flex-1 max-w-[120px]">
-                                    <div 
-                                        :style="'height: ' + (item.percentage > 0 ? item.percentage : 5) + '%'"
-                                        class="w-full rounded-t-lg shadow-md transition-all duration-300 hover:shadow-lg relative"
-                                        :class="item.class"
-                                        @mouseenter="item.hovered = true"
-                                        @mouseleave="item.hovered = false">
-                                        <div x-show="item.hovered" 
-                                            x-transition
-                                            class="absolute inset-0 flex flex-col items-center justify-center text-white text-xs font-bold bg-black bg-opacity-20 rounded-t-lg">
-                                            <span x-text="item.value"></span>
-                                            <span x-text="'(' + item.percentage + '%)'"></span>
-                                        </div>
-                                    </div>
-                                    <div class="text-center">
-                                        <span class="text-xs font-medium text-gray-600 block" x-text="item.label"></span>
-                                        <span class="text-xs text-gray-500 block mt-1" x-text="item.value"></span>
-                                    </div>
+                    {{-- Chart Container --}}
+                    <div class="space-y-6">
+                        {{-- Simple Bar Chart --}}
+                        <div class="relative flex items-end justify-center gap-12 h-80 px-8">
+                            
+                            {{-- Bar 1: Layak --}}
+                            <div class="relative flex flex-col items-center gap-2 flex-1 max-w-[200px]">
+                                {{-- Value at Top --}}
+                                <div class="text-center mb-2">
+                                    <span class="text-2xl font-bold text-gray-800">{{ number_format($chartData['data'][0] ?? 0) }}</span>
+                                    <span class="text-sm text-gray-500 ml-1">({{ number_format($chartData['percentages'][0] ?? 0, 1) }}%)</span>
                                 </div>
-                            </template>
+                                
+                                {{-- Bar --}}
+                                <div class="w-full rounded-lg shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer"
+                                    style="height: {{ $chartData['percentages'][0] > 0 ? $chartData['percentages'][0] : 5 }}%; min-height: 60px; background-color: #14a2ba;">
+                                </div>
+                                
+                                {{-- Label --}}
+                                <div class="text-center mt-2">
+                                    <span class="text-xs font-semibold text-gray-700">Layak</span>
+                                </div>
+                            </div>
+
+                            {{-- Bar 2: Menunggu --}}
+                            <div class="relative flex flex-col items-center gap-2 flex-1 max-w-[200px]">
+                                {{-- Value at Top --}}
+                                <div class="text-center mb-2">
+                                    <span class="text-2xl font-bold text-gray-800">{{ number_format($chartData['data'][1] ?? 0) }}</span>
+                                    <span class="text-sm text-gray-500 ml-1">({{ number_format($chartData['percentages'][1] ?? 0, 1) }}%)</span>
+                                </div>
+                                
+                                {{-- Bar --}}
+                                <div class="w-full rounded-lg shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer"
+                                    style="height: {{ $chartData['percentages'][1] > 0 ? $chartData['percentages'][1] : 5 }}%; min-height: 60px; background-color: #fb923c;">
+                                </div>
+                                
+                                {{-- Label --}}
+                                <div class="text-center mt-2">
+                                    <span class="text-xs font-semibold text-gray-700">Menunggu</span>
+                                </div>
+                            </div>
+
+                            {{-- Bar 3: Tidak Layak --}}
+                            <div class="relative flex flex-col items-center gap-2 flex-1 max-w-[200px]">
+                                {{-- Value at Top --}}
+                                <div class="text-center mb-2">
+                                    <span class="text-2xl font-bold text-gray-800">{{ number_format($chartData['data'][2] ?? 0) }}</span>
+                                    <span class="text-sm text-gray-500 ml-1">({{ number_format($chartData['percentages'][2] ?? 0, 1) }}%)</span>
+                                </div>
+                                
+                                {{-- Bar --}}
+                                <div class="w-full rounded-lg shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer"
+                                    style="height: {{ $chartData['percentages'][2] > 0 ? $chartData['percentages'][2] : 5 }}%; min-height: 60px; background-color: #ef4444;">
+                                </div>
+                                
+                                {{-- Label --}}
+                                <div class="text-center mt-2">
+                                    <span class="text-xs font-semibold text-gray-700">Tidak Layak</span>
+                                </div>
+                            </div>
                         </div>
 
-                        {{-- Legend --}}
-                        <div class="grid grid-cols-3 gap-4 pt-4 border-t">
-                            <div class="flex items-center gap-2">
-                                <div class="w-3 h-3 bg-gradient-to-r from-pln-lightblue to-pln-lightblue rounded-full"></div>
-                                <span class="text-sm text-gray-600">Layak ({{ $chartData['data'][0] ?? 0 }})</span>
+                        {{-- Modern Stats Cards --}}
+                        <div class="grid grid-cols-3 gap-4">
+                            {{-- Layak Card --}}
+                            <div class="bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl p-4 border border-teal-100 hover:shadow-lg transition-all duration-300">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 bg-[#14a2ba] rounded-lg flex items-center justify-center shadow-lg">
+                                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-600 uppercase tracking-wide">Layak Subsidi</p>
+                                        <p class="text-2xl font-bold text-pln-darkblue">{{ number_format($chartData['data'][0] ?? 0) }}</p>
+                                        <p class="text-xs text-teal-600 font-semibold">{{ number_format($chartData['percentages'][0] ?? 0, 1) }}% dari total</p>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <div class="w-3 h-3 bg-gradient-to-r from-orange-400 to-orange-500 rounded-full"></div>
-                                <span class="text-sm text-gray-600">Menunggu ({{ $chartData['data'][1] ?? 0 }})</span>
+
+                            {{-- Menunggu Card --}}
+                            <div class="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-4 border border-orange-100 hover:shadow-lg transition-all duration-300">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 bg-[#fb923c] rounded-lg flex items-center justify-center shadow-lg">
+                                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-600 uppercase tracking-wide">Menunggu</p>
+                                        <p class="text-2xl font-bold text-orange-600">{{ number_format($chartData['data'][1] ?? 0) }}</p>
+                                        <p class="text-xs text-orange-600 font-semibold">{{ number_format($chartData['percentages'][1] ?? 0, 1) }}% dari total</p>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <div class="w-3 h-3 bg-gradient-to-r from-red-400 to-red-500 rounded-full"></div>
-                                <span class="text-sm text-gray-600">Tidak Layak ({{ $chartData['data'][2] ?? 0 }})</span>
+
+                            {{-- Tidak Layak Card --}}
+                            <div class="bg-gradient-to-br from-red-50 to-rose-50 rounded-xl p-4 border border-red-100 hover:shadow-lg transition-all duration-300">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 bg-[#ef4444] rounded-lg flex items-center justify-center shadow-lg">
+                                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-600 uppercase tracking-wide">Tidak Layak</p>
+                                        <p class="text-2xl font-bold text-red-600">{{ number_format($chartData['data'][2] ?? 0) }}</p>
+                                        <p class="text-xs text-red-600 font-semibold">{{ number_format($chartData['percentages'][2] ?? 0, 1) }}% dari total</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 @else
-                    <div class="text-center py-16 bg-gray-50 rounded-lg">
-                        <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="14" width="7" height="7"></rect>
-                            <rect x="3" y="14" width="7" height="7"></rect>
-                        </svg>
-                        <p class="text-gray-500 font-medium">Belum ada data perhitungan</p>
-                        <p class="text-sm text-gray-400 mt-1">
+                    {{-- Empty State --}}
+                    <div class="text-center py-20 bg-gradient-to-br from-gray-50 to-blue-50 rounded-2xl">
+                        <div class="inline-block p-6 bg-white rounded-full shadow-lg mb-6">
+                            <svg class="w-16 h-16 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <h4 class="text-xl font-bold text-gray-800 mb-2">Belum Ada Data Perhitungan</h4>
+                        <p class="text-gray-500 mb-6">
                             @if(!$periodeAktif)
                                 Silakan pilih periode terlebih dahulu
                             @else
@@ -353,34 +410,25 @@
     </div>
 </div>
 
-{{-- <script>
-    function chartData() {
-        return {
-            data: [
-                { 
-                    label: 'Layak', 
-                    value: {{ $chartData['data'][0] ?? 0 }},
-                    percentage: {{ $chartData['percentages'][0] ?? 0 }}, 
-                    hovered: false, 
-                    class: 'bg-gradient-to-t from-pln-lightblue to-pln-lightblue' 
-                },
-                { 
-                    label: 'Menunggu', 
-                    value: {{ $chartData['data'][1] ?? 0 }},
-                    percentage: {{ $chartData['percentages'][1] ?? 0 }}, 
-                    hovered: false, 
-                    class: 'bg-gradient-to-t from-orange-400 to-orange-500' 
-                },
-                { 
-                    label: 'Tidak Layak', 
-                    value: {{ $chartData['data'][2] ?? 0 }},
-                    percentage: {{ $chartData['percentages'][2] ?? 0 }}, 
-                    hovered: false, 
-                    class: 'bg-gradient-to-t from-red-400 to-red-500' 
-                }
-            ]
-        }
-    }
-</script> --}}
-
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Smooth entrance animation for bars
+        const bars = document.querySelectorAll('[style*="background-color"]');
+        bars.forEach((bar, index) => {
+            if (bar.classList.contains('w-full')) {
+                setTimeout(() => {
+                    bar.style.opacity = '0';
+                    bar.style.transform = 'scaleY(0)';
+                    bar.style.transformOrigin = 'bottom';
+                    bar.style.transition = 'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    
+                    setTimeout(() => {
+                        bar.style.opacity = '1';
+                        bar.style.transform = 'scaleY(1)';
+                    }, 50);
+                }, index * 150);
+            }
+        });
+    });
+</script>
 @endsection
