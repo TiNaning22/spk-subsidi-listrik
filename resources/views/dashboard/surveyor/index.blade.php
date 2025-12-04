@@ -16,83 +16,9 @@
         </div>
     </div>
 
-    {{-- Statistics Cards --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {{-- Total Data Input Card --}}
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6 border-l-4 border-pln-lightblue">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-gray-500 text-sm font-medium">Data Input Bulan Ini</p>
-                    <p class="text-3xl font-bold text-gray-800 mt-2">{{ $stats['total_input'] ?? 0 }}</p>
-                    @if(isset($monthlyComparison))
-                    <p class="text-xs {{ $monthlyComparison['is_increase'] ? 'text-green-600' : 'text-red-600' }} mt-1">
-                        {{ $monthlyComparison['label'] }} {{ $monthlyComparison['persentase_perubahan'] }}% dari bulan lalu
-                    </p>
-                    @endif
-                </div>
-                <div class="bg-pln-softblue p-3 rounded-lg">
-                    <svg class="w-8 h-8 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 2v20m0-20a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        {{-- Calon Penerima Sesuai Kriteria Card --}}
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6 border-l-4 border-green-500">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-gray-500 text-sm font-medium">Layak Subsidi</p>
-                    <p class="text-3xl font-bold text-gray-800 mt-2">{{ $stats['layak_subsidi'] ?? 0 }}</p>
-                    <p class="text-xs text-green-600 mt-1">{{ $stats['persentase_layak'] ?? 0 }}% dari total</p>
-                </div>
-                <div class="bg-green-100 p-3 rounded-lg">
-                    <svg class="w-8 h-8 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        {{-- Data Menunggu Verifikasi Card --}}
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6 border-l-4 border-amber-500">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-gray-500 text-sm font-medium">Menunggu Verifikasi</p>
-                    <p class="text-3xl font-bold text-gray-800 mt-2">{{ $stats['menunggu_verifikasi'] ?? 0 }}</p>
-                    <p class="text-xs text-amber-600 mt-1">{{ $stats['persentase_menunggu'] ?? 0 }}% dari total</p>
-                </div>
-                <div class="bg-amber-100 p-3 rounded-lg">
-                    <svg class="w-8 h-8 text-amber-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        {{-- Tidak Sesuai Kriteria Card --}}
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6 border-l-4 border-red-500">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-gray-500 text-sm font-medium">Tidak Layak Subsidi</p>
-                    <p class="text-3xl font-bold text-gray-800 mt-2">{{ $stats['tidak_layak'] ?? 0 }}</p>
-                    <p class="text-xs text-red-600 mt-1">{{ $stats['persentase_tidak_layak'] ?? 0 }}% dari total</p>
-                </div>
-                <div class="bg-red-100 p-3 rounded-lg">
-                    <svg class="w-8 h-8 text-red-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    {{-- Periode Selection --}}
     <div class="mb-6">
         <div class="flex justify-between items-center">
-            {{-- <h2 class="text-2xl font-bold text-gray-800"></h2> --}}
-            
             <div class="flex items-center space-x-4">
                 <div class="relative">
                     <select id="periodeSelect" class="block appearance-none w-full bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-blue-500">
@@ -119,7 +45,6 @@
         </div>
     </div>
 
-
     {{-- Main Content Grid --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {{-- Grafik Hasil Perhitungan --}}
@@ -134,19 +59,27 @@
                     </div>
                 </div>
 
+                @php
+                    // Hitung stroke lengths untuk chart dari chartData
+                    $total = max($chartData['total'] ?? 1, 1); // Prevent division by zero
+                    $layak = $chartData['data'][0] ?? 0;
+                    $dinilai = $chartData['data'][1] ?? 0;
+                    $menunggu = $chartData['data'][2] ?? 0;
+                    $tidakLayak = $chartData['data'][3] ?? 0;
+                    
+                    $circumference = 440;
+                    $layakStroke = ($layak / $total) * $circumference;
+                    $dinilaiStroke = ($dinilai / $total) * $circumference;
+                    $menungguStroke = ($menunggu / $total) * $circumference;
+                    $tidakLayakStroke = ($tidakLayak / $total) * $circumference;
+                    
+                    // Calculate offsets
+                    $layakOffset = 0;
+                    $dinilaiOffset = -$layakStroke;
+                    $menungguOffset = $dinilaiOffset - $dinilaiStroke;
+                    $tidakLayakOffset = $menungguOffset - $menungguStroke;
+                @endphp
 
-                            @php
-                                // Hitung stroke lengths untuk chart dari chartData
-                                $total = $chartData['total'] ?? 1;
-                                $layak = $chartData['data'][0] ?? 0;
-                                $menunggu = $chartData['data'][1] ?? 0;
-                                $tidakLayak = $chartData['data'][2] ?? 0;
-                                
-                                $circumference = 440;
-                                $layakStroke = ($layak / $total) * $circumference;
-                                $menungguStroke = ($menunggu / $total) * $circumference;
-                                $tidakLayakStroke = ($tidakLayak / $total) * $circumference;
-                            @endphp
                 {{-- Modern Pie Chart --}}
                 <div class="space-y-6">
                     <div class="flex justify-center items-center h-80 relative">
@@ -160,13 +93,13 @@
                                     class="drop-shadow-sm">
                             </circle>
                             
-                            {{-- Layak Segment (70.2%) --}}
+                            {{-- Layak Segment --}}
                             <circle cx="100" cy="100" r="70" 
                                     fill="none" 
                                     stroke="#14a2ba" 
                                     stroke-width="28"
-                                    stroke-dasharray="{{ $layakStroke }} 440"
-                                    stroke-dashoffset="0"
+                                    stroke-dasharray="{{ $layakStroke }} {{ $circumference }}"
+                                    stroke-dashoffset="{{ $layakOffset }}"
                                     class="transition-all duration-500 hover:stroke-width-32 cursor-pointer drop-shadow-lg chart-segment"
                                     data-label="Layak"
                                     data-value="{{ $stats['layak_subsidi'] }}"
@@ -174,13 +107,27 @@
                                     stroke-linecap="round">
                             </circle>
                             
-                            {{-- Menunggu Segment (20.1%) --}}
+                            {{-- Dinilai Segment --}}
+                            <circle cx="100" cy="100" r="70" 
+                                    fill="none" 
+                                    stroke="#3b82f6" 
+                                    stroke-width="28"
+                                    stroke-dasharray="{{ $dinilaiStroke }} {{ $circumference }}"
+                                    stroke-dashoffset="{{ $dinilaiOffset }}"
+                                    class="transition-all duration-500 hover:stroke-width-32 cursor-pointer drop-shadow-lg chart-segment"
+                                    data-label="Dinilai"
+                                    data-value="{{ $stats['dinilai'] ?? 0 }}"
+                                    data-percentage="{{ $stats['persentase_dinilai'] ?? 0 }}%"
+                                    stroke-linecap="round">
+                            </circle>
+                            
+                            {{-- Menunggu Segment --}}
                             <circle cx="100" cy="100" r="70" 
                                     fill="none" 
                                     stroke="#f59e0b" 
                                     stroke-width="28"
-                                    stroke-dasharray="{{ $menungguStroke }} 440"
-                                    stroke-dashoffset="-309.6"
+                                    stroke-dasharray="{{ $menungguStroke }} {{ $circumference }}"
+                                    stroke-dashoffset="{{ $menungguOffset }}"
                                     class="transition-all duration-500 hover:stroke-width-32 cursor-pointer drop-shadow-lg chart-segment"
                                     data-label="Menunggu"
                                     data-value="{{ $stats['menunggu_verifikasi'] ?? 0 }}"
@@ -188,13 +135,13 @@
                                     stroke-linecap="round">
                             </circle>
                             
-                            {{-- Tidak Layak Segment (9.7%) --}}
+                            {{-- Tidak Layak Segment --}}
                             <circle cx="100" cy="100" r="70" 
                                     fill="none" 
                                     stroke="#ef4444" 
                                     stroke-width="28"
-                                    stroke-dasharray="{{ $tidakLayakStroke }} 440"
-                                    stroke-dashoffset="-398"
+                                    stroke-dasharray="{{ $tidakLayakStroke }} {{ $circumference }}"
+                                    stroke-dashoffset="{{ $tidakLayakOffset }}"
                                     class="transition-all duration-500 hover:stroke-width-32 cursor-pointer drop-shadow-lg chart-segment"
                                     data-label="Tidak Layak"
                                     data-value="{{ $stats['tidak_layak'] ?? 0 }}"
@@ -213,7 +160,7 @@
                     </div>
 
                     {{-- Modern Legend with Stats Cards --}}
-                    <div class="grid grid-cols-3 gap-4">
+                    <div class="grid grid-cols-4 gap-4">
                         <div class="bg-gradient-to-br from-cyan-50 to-cyan-100/50 rounded-xl p-4 border border-cyan-200 hover:shadow-md transition-all duration-300 cursor-pointer legend-card" data-segment="0">
                             <div class="flex items-center gap-3 mb-2">
                                 <div class="w-4 h-4 bg-gradient-to-br from-pln-lightblue to-cyan-600 rounded-full shadow-sm"></div>
@@ -222,27 +169,41 @@
                             <p class="text-2xl font-bold text-gray-900 mb-1">{{ $stats['layak_subsidi'] }}</p>
                             <div class="flex items-center gap-2">
                                 <div class="flex-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
-                                    <div class="bg-gradient-to-r from-pln-lightblue to-cyan-600 h-full rounded-full"></div>
+                                    <div class="bg-gradient-to-r from-pln-lightblue to-cyan-600 h-full rounded-full" style="width: {{ $stats['persentase_layak'] ?? 0 }}%"></div>
                                 </div>
                                 <span class="text-xs font-semibold text-gray-600">{{ $stats['persentase_layak'] ?? 0 }}%</span>
                             </div>
                         </div>
                         
-                        <div class="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl p-4 border border-amber-200 hover:shadow-md transition-all duration-300 cursor-pointer legend-card" data-segment="1">
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100/50 rounded-xl p-4 border border-blue-200 hover:shadow-md transition-all duration-300 cursor-pointer legend-card" data-segment="1">
                             <div class="flex items-center gap-3 mb-2">
-                                <div class="w-4 h-4 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full shadow-sm"></div>
+                                <div class="w-4 h-4 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full shadow-sm"></div>
+                                <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Dinilai</p>
+                            </div>
+                            <p class="text-2xl font-bold text-gray-900 mb-1">{{ $stats['dinilai'] ?? 0 }}</p>
+                            <div class="flex items-center gap-2">
+                                <div class="flex-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-blue-400 to-blue-600 h-full rounded-full" style="width: {{ $stats['persentase_dinilai'] ?? 0 }}%"></div>
+                                </div>
+                                <span class="text-xs font-semibold text-gray-600">{{ $stats['persentase_dinilai'] ?? 0 }}%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl p-4 border border-amber-200 hover:shadow-md transition-all duration-300 cursor-pointer legend-card" data-segment="2">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-4 h-4 bg-gradient-to-r from-amber-400 to-amber-600 rounded-full shadow-sm"></div>
                                 <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Menunggu</p>
                             </div>
                             <p class="text-2xl font-bold text-gray-900 mb-1">{{ $stats['menunggu_verifikasi'] ?? 0 }}</p>
                             <div class="flex items-center gap-2">
                                 <div class="flex-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
-                                    <div class="bg-gradient-to-r from-amber-400 to-amber-600 h-full rounded-full"></div>
+                                    <div class="bg-gradient-to-r from-amber-400 to-amber-600 h-full rounded-full" style="width: {{ $stats['persentase_menunggu'] ?? 0 }}%"></div>
                                 </div>
                                 <span class="text-xs font-semibold text-gray-600">{{ $stats['persentase_menunggu'] ?? 0 }}%</span>
                             </div>
                         </div>
                         
-                        <div class="bg-gradient-to-br from-red-50 to-red-100/50 rounded-xl p-4 border border-red-200 hover:shadow-md transition-all duration-300 cursor-pointer legend-card" data-segment="2">
+                        <div class="bg-gradient-to-br from-red-50 to-red-100/50 rounded-xl p-4 border border-red-200 hover:shadow-md transition-all duration-300 cursor-pointer legend-card" data-segment="3">
                             <div class="flex items-center gap-3 mb-2">
                                 <div class="w-4 h-4 bg-gradient-to-br from-red-500 to-red-600 rounded-full shadow-sm"></div>
                                 <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Tidak Layak</p>
@@ -250,7 +211,7 @@
                             <p class="text-2xl font-bold text-gray-900 mb-1">{{ $stats['tidak_layak'] ?? 0 }}</p>
                             <div class="flex items-center gap-2">
                                 <div class="flex-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
-                                    <div class="bg-gradient-to-r from-red-500 to-red-600 h-full rounded-full"></div>
+                                    <div class="bg-gradient-to-r from-red-500 to-red-600 h-full rounded-full" style="width: {{ $stats['persentase_tidak_layak'] ?? 0 }}%"></div>
                                 </div>
                                 <span class="text-xs font-semibold text-gray-600">{{ $stats['persentase_tidak_layak'] ?? 0 }}%</span>
                             </div>
@@ -360,21 +321,35 @@
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Tanggal Input</th>
                     </tr>
                 </thead>
-                @foreach ($recentData as $item)
-                    
-                @endforeach
                 <tbody class="divide-y divide-gray-200">
+                    @forelse ($recentData as $item)
                     <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-4 py-3 text-sm font-medium text-gray-800">{{ $item['no_id'] ?? 0 }}</td>
-                        <td class="px-4 py-3 text-sm text-gray-700">{{ $item['nama'] }}</td>
-                        <td class="px-4 py-3 text-sm text-gray-600">{{ Str::limit($item['alamat'], 50) }}</td>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">{{ $item['no_id'] ?? '-' }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">{{ $item['nama'] ?? '-' }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">{{ Str::limit($item['alamat'] ?? '-', 50) }}</td>
                         <td class="px-4 py-3 text-sm">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
-                                {{ $item['status'] }}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold 
+                                @if(($item['status'] ?? '') == 'Layak') bg-green-100 text-green-800
+                                @elseif(($item['status'] ?? '') == 'Sedang Dinilai') bg-blue-100 text-blue-800
+                                @elseif(($item['status'] ?? '') == 'Menunggu') bg-amber-100 text-amber-800
+                                @else bg-red-100 text-red-800
+                                @endif">
+                                {{ $item['status'] ?? '-' }}
                             </span>
                         </td>
-                        <td class="px-4 py-3 text-sm text-gray-600">{{ $item['tanggal_input'] }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">{{ $item['tanggal_input'] ?? '-' }}</td>
                     </tr>
+                    @empty
+                    <tr>
+                        <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <p class="mt-2">Tidak ada data terbaru</p>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
             </table>
         </div>
     </div>
@@ -402,6 +377,7 @@
         const centerValue = document.getElementById('chartCenterValue');
         const centerLabel = document.getElementById('chartCenterLabel');
         const legendCards = document.querySelectorAll('.legend-card');
+        const periodeSelect = document.getElementById('periodeSelect');
         
         // Chart segment hover effect
         segments.forEach((segment, index) => {
@@ -451,6 +427,17 @@
                 segments[index].style.filter = '';
             });
         });
+
+        // Periode selection change handler
+        if (periodeSelect) {
+            periodeSelect.addEventListener('change', function() {
+                const periodeId = this.value;
+                if (periodeId) {
+                    // Reload page dengan parameter periode
+                    window.location.href = window.location.pathname + '?periode=' + periodeId;
+                }
+            });
+        }
     });
 </script>
 

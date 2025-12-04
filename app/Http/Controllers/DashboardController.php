@@ -30,14 +30,25 @@ class DashboardController extends Controller
     /**
      * Dashboard untuk Admin
      */
-    public function adminDashboard()
+    public function adminDashboard(Request $request)
     {
         try {
-            $periodeAktif = $this->periodeService->getPeriodeAktif();
+            $periodeList = $this->periodeService->getAllPeriodes();
+            
+            // Ambil periode dari request atau gunakan aktif
+            $periodeId = $request->get('periode');
+            $periodeAktif = null;
+            
+            if ($periodeId) {
+                $periodeAktif = Periode::find($periodeId);
+            } else {
+                $periodeAktif = $this->periodeService->getPeriodeAktif();
+            }
 
             if (!$periodeAktif) {
                 return view('dashboard.admin.index', [
                     'periodeAktif' => null,
+                    'periodeList' => $periodeList,
                     'stats' => [
                         'total_input' => 0,
                         'layak_subsidi' => 0,
@@ -53,7 +64,7 @@ class DashboardController extends Controller
                 ]);
             }
 
-            // Ambil statistik dashboard
+            // Ambil statistik dashboard berdasarkan periode yang dipilih
             $stats = $this->dashboardService->getAdminStatistics($periodeAktif->id);
             
             // Ambil data untuk chart
@@ -67,6 +78,7 @@ class DashboardController extends Controller
 
             return view('dashboard.admin.index', [
                 'periodeAktif' => $periodeAktif,
+                'periodeList' => $periodeList,
                 'stats' => $stats,
                 'chartData' => $chartData,
                 'recentData' => $recentData,
@@ -84,12 +96,21 @@ class DashboardController extends Controller
     /**
      * Dashboard untuk Surveyor
      */
-    public function surveyorDashboard()
+    public function surveyorDashboard(Request $request)
     {
         try {
             $user = Auth::user();
-            $periodeAktif = $this->periodeService->getPeriodeAktif();
             $periodeList = $this->periodeService->getAllPeriodes();
+            
+            // Ambil periode dari request atau gunakan aktif
+            $periodeId = $request->get('periode');
+            $periodeAktif = null;
+            
+            if ($periodeId) {
+                $periodeAktif = Periode::find($periodeId);
+            } else {
+                $periodeAktif = $this->periodeService->getPeriodeAktif();
+            }
 
             if (!$periodeAktif) {
                 return view('dashboard.surveyor.index', [
@@ -98,88 +119,39 @@ class DashboardController extends Controller
                     'stats' => [
                         'total_input' => 0,
                         'layak_subsidi' => 0,
+                        'dinilai' => 0,
                         'menunggu_verifikasi' => 0,
                         'tidak_layak' => 0,
+                        'final' => 0,
                         'persentase_layak' => 0,
+                        'persentase_dinilai' => 0,
                         'persentase_menunggu' => 0,
-                        'persentase_tidak_layak' => 0
-                    ],
-                    'chartData' => [],
-                    'recentData' => [
-                        'no_id' => 0,
-                        'nama' => '',
-                    ]
-                ]);
-            }
-
-            // Ambil statistik untuk surveyor (bisa difilter berdasarkan user_id jika ada)
-            $stats = $this->dashboardService->getSurveyorStatistics($periodeAktif->id, $user->id);
-            
-            // Ambil data untuk chart
-            $chartData = $this->dashboardService->getChartData($periodeAktif->id, $user->id);
-            
-            // Ambil data terbaru yang diinput surveyor
-            $recentData = $this->dashboardService->getRecentData($periodeAktif->id, $user->id, 5);
-
-            return view('dashboard.surveyor.index', [
-                'periodeAktif' => $periodeAktif,
-                'periodeList' => $periodeList,
-                'stats' => $stats,
-                'chartData' => $chartData,
-                'recentData' => $recentData
-            ]);
-
-        } catch (\Exception $e) {
-            Log::error('Error loading surveyor dashboard: ' . $e->getMessage());
-            
-            return view('dashboard.surveyor.index')
-                ->with('error', 'Terjadi kesalahan saat memuat dashboard');
-        }
-    }
-
-    public function surveyorDashboardOld(Request $request)
-    {
-        try {
-            $periodeAktif = $this->periodeService->getPeriodeAktif();
-            $periodeList = $this->periodeService->getAllPeriodes();
-            
-            // Ambil periode dari request jika ada
-            $periodeId = $request->get('periode');
-            if ($periodeId) {
-                $periodeAktif = Periode::find($periodeId);
-            }
-
-            if (!$periodeAktif) {
-                return view('dashboard.surveyor.index', [
-                    'periodeAktif' => null,
-                    'periodeList' => $periodeList,
-                    'stats' => [
-                        'total_input' => 0,
-                        'layak_subsidi' => 0,
-                        'tidak_layak' => 0,
-                        'pending' => 0,
-                        'dinilai' => 0,
-                        'persentase_layak' => 0,
                         'persentase_tidak_layak' => 0,
-                        'persentase_pending' => 0,
-                        'persentase_dinilai' => 0
+                        'persentase_final' => 0,
+                        'has_calculation' => false
                     ],
-                    'chartData' => [],
+                    'chartData' => [
+                        'labels' => ['Layak', 'Dinilai', 'Menunggu', 'Tidak Layak'],
+                        'data' => [0, 0, 0, 0],
+                        'percentages' => [0, 0, 0, 0],
+                        'colors' => ['#14a2ba', '#3b82f6', '#f59e0b', '#ef4444'],
+                        'total' => 0
+                    ],
                     'recentData' => []
                 ]);
             }
 
-            // Ambil statistik berdasarkan periode
-            $stats = $this->dashboardService->getAdminStatistics($periodeAktif->id);
+            // Ambil statistik untuk surveyor berdasarkan periode yang dipilih
+            $stats = $this->dashboardService->getSurveyorStatistics($periodeAktif->id, $user->id);
             
-            // Ambil data chart
-            $chartData = $this->dashboardService->getChartData($periodeAktif->id);
+            // Ambil data untuk chart dengan format yang benar untuk surveyor
+            $chartData = $this->getChartDataForSurveyor($periodeAktif->id, $user->id);
             
-            // Ambil data terbaru
-            $recentData = $this->dashboardService->getRecentData($periodeAktif->id, 5);
+            // Ambil data terbaru yang diinput surveyor
+            $recentData = $this->dashboardService->getRecentDataBySurveyor($periodeAktif->id, $user->id, 5);
             
-            // Ambil comparison data
-            $monthlyComparison = $this->dashboardService->getMonthlyComparison($periodeAktif->id);
+            // Ambil perbandingan bulan ini vs bulan lalu
+            $monthlyComparison = $this->dashboardService->getMonthlyComparison();
 
             return view('dashboard.surveyor.index', [
                 'periodeAktif' => $periodeAktif,
@@ -191,11 +163,37 @@ class DashboardController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Error loading admin dashboard: ' . $e->getMessage());
+            Log::error('Error loading surveyor dashboard: ' . $e->getMessage());
             
-            return view('dashboard.admin.index')
+            return view('dashboard.surveyor.index')
                 ->with('error', 'Terjadi kesalahan saat memuat dashboard');
         }
+    }
+
+    /**
+     * Get chart data khusus untuk surveyor (4 kategori)
+     */
+    private function getChartDataForSurveyor($periodeId, $userId)
+    {
+        $stats = $this->dashboardService->getSurveyorStatistics($periodeId, $userId);
+        
+        return [
+            'labels' => ['Layak', 'Dinilai', 'Menunggu', 'Tidak Layak'],
+            'data' => [
+                $stats['layak_subsidi'] ?? 0,
+                $stats['dinilai'] ?? 0,
+                $stats['menunggu_verifikasi'] ?? 0,
+                $stats['tidak_layak'] ?? 0
+            ],
+            'percentages' => [
+                $stats['persentase_layak'] ?? 0,
+                $stats['persentase_dinilai'] ?? 0,
+                $stats['persentase_menunggu'] ?? 0,
+                $stats['persentase_tidak_layak'] ?? 0
+            ],
+            'colors' => ['#14a2ba', '#3b82f6', '#f59e0b', '#ef4444'],
+            'total' => $stats['total_input'] ?? 0
+        ];
     }
 
     /**
@@ -204,7 +202,14 @@ class DashboardController extends Controller
     public function getStats(Request $request)
     {
         try {
-            $periodeAktif = $this->periodeService->getPeriodeAktif();
+            $periodeId = $request->get('periode_id');
+            $periodeAktif = null;
+            
+            if ($periodeId) {
+                $periodeAktif = Periode::find($periodeId);
+            } else {
+                $periodeAktif = $this->periodeService->getPeriodeAktif();
+            }
 
             if (!$periodeAktif) {
                 return response()->json([
@@ -239,7 +244,14 @@ class DashboardController extends Controller
     public function getChartData(Request $request)
     {
         try {
-            $periodeAktif = $this->periodeService->getPeriodeAktif();
+            $periodeId = $request->get('periode_id');
+            $periodeAktif = null;
+            
+            if ($periodeId) {
+                $periodeAktif = Periode::find($periodeId);
+            } else {
+                $periodeAktif = $this->periodeService->getPeriodeAktif();
+            }
 
             if (!$periodeAktif) {
                 return response()->json([
@@ -251,7 +263,11 @@ class DashboardController extends Controller
             $user = Auth::user();
             $userId = $user->hasRole('surveyor') ? $user->id : null;
             
-            $chartData = $this->dashboardService->getChartData($periodeAktif->id, $userId);
+            if ($userId) {
+                $chartData = $this->getChartDataForSurveyor($periodeAktif->id, $userId);
+            } else {
+                $chartData = $this->dashboardService->getChartData($periodeAktif->id);
+            }
 
             return response()->json([
                 'success' => true,

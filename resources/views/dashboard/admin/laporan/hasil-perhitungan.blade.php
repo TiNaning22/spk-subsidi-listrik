@@ -285,9 +285,9 @@
                                 <button 
                                     @click="openDetailModal({{ json_encode([
                                         'id' => $item->id,
-                                        'calon_penerima' => [
-                                            'nama' => $item->calonPenerima->nama ?? '',
-                                            'nik' => $item->calonPenerima->nik ?? '',
+                                        'calonPenerima' => [
+                                            'nama_kepala_keluarga' => $item->calonPenerima->nama_kepala_keluarga ?? '',
+                                            'no_kk' => $item->calonPenerima->no_kk ?? '',
                                             'alamat' => $item->calonPenerima->alamat ?? ''
                                         ],
                                         'skor_akhir_smart' => $item->skor_akhir_smart,
@@ -376,15 +376,68 @@ function laporanManager() {
             return names[criterion] || criterion.replace(/_/g, ' ');
         },
 
-        openDetailModal(item) {
-            this.detailData = { ...item };
+        // openDetailModal(item) {
+        //     this.detailData = { ...item };
             
-            // Pastikan detail_skor adalah object jika string JSON
-            if (typeof this.detailData.detail_skor === 'string') {
+        //     // Pastikan detail_skor adalah object jika string JSON
+        //     if (typeof this.detailData.detail_skor === 'string') {
+        //         try {
+        //             this.detailData.detail_skor = JSON.parse(this.detailData.detail_skor);
+        //         } catch (e) {
+        //             this.detailData.detail_skor = {};
+        //         }
+        //     }
+            
+        //     this.showDetailModal = true;
+        //     document.body.style.overflow = 'hidden';
+        // },
+
+        openDetailModal(item) {
+            // Pastikan struktur data sesuai dengan controller
+            this.detailData = {
+                kandidat: item.calonPenerima || {},
+                hasil: {
+                    skor_akhir_smart: item.skor_akhir_smart,
+                    peringkat: item.peringkat,
+                    status_rekomendasi: item.status_rekomendasi,
+                    created_at: item.created_at,
+                    catatan: item.catatan
+                },
+                periode: item.periode || { nama_periode: "{{ $periodeAktif->nama_periode ?? '' }}" },
+                detail_skor: {},
+                detail_by_kriteria: {}
+            };
+            
+            // Proses detail_skor jika ada
+            if (item.detail_skor) {
                 try {
-                    this.detailData.detail_skor = JSON.parse(this.detailData.detail_skor);
+                    const detailSkor = typeof item.detail_skor === 'string' 
+                        ? JSON.parse(item.detail_skor) 
+                        : item.detail_skor;
+                    
+                    // Group by kriteria utama seperti di controller
+                    const detailByKriteria = {};
+                    for (const [kode, detail] of Object.entries(detailSkor)) {
+                        const kriteriaUtama = detail.kriteria_utama;
+                        
+                        if (!detailByKriteria[kriteriaUtama]) {
+                            detailByKriteria[kriteriaUtama] = {
+                                nama_kriteria: kriteriaUtama,
+                                sub_kriterias: [],
+                                total_utility: 0
+                            };
+                        }
+                        
+                        detailByKriteria[kriteriaUtama].sub_kriterias.push(detail);
+                        detailByKriteria[kriteriaUtama].total_utility += parseFloat(detail.utility || 0);
+                    }
+                    
+                    this.detailData.detail_skor = detailSkor;
+                    this.detailData.detail_by_kriteria = detailByKriteria;
                 } catch (e) {
+                    console.error('Error parsing detail_skor:', e);
                     this.detailData.detail_skor = {};
+                    this.detailData.detail_by_kriteria = {};
                 }
             }
             

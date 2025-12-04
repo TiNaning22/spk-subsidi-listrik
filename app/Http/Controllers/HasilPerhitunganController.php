@@ -6,6 +6,7 @@ use App\Services\SMARTCalculationService;
 use App\Services\PeriodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Routing\Controller;
 
 class HasilPerhitunganController extends Controller
 {
@@ -234,4 +235,5 @@ class HasilPerhitunganController extends Controller
                 ->with('error', 'Terjadi kesalahan saat export');
         }
     }
+
 }

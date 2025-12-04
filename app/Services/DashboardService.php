@@ -81,7 +81,7 @@ class DashboardService
      * Get statistics untuk Surveyor Dashboard
      * Bisa difilter berdasarkan surveyor jika ada kolom created_by
      */
-    public function getSurveyorStatistics($periodeId, $userId = null)
+    public function getSurveyorStatisticsOld($periodeId, $userId = null)
     {
         try {
             $query = CalonPenerima::where('periode_id', $periodeId);
@@ -148,6 +148,93 @@ class DashboardService
         }
     }
 
+    public function getSurveyorStatistics($periodeId, $userId = null)
+    {
+        try {
+            $query = CalonPenerima::where('periode_id', $periodeId);
+            
+            // Filter by surveyor jika ada kolom created_by atau user_id
+            if ($userId && \Schema::hasColumn('calon_penerima', 'created_by')) {
+                $query->where('created_by', $userId);
+            }
+
+            $totalInput = $query->count();
+
+            // Hitung berdasarkan status
+            $pending = (clone $query)->where('status', 'pending')->count();
+            $dinilai = (clone $query)->where('status', 'dinilai')->count();
+            $final = (clone $query)->where('status', 'final')->count();
+
+            // Cek apakah sudah ada hasil perhitungan
+            $hasilQuery = HasilPerhitungan::where('periode_id', $periodeId);
+            
+            if ($userId && \Schema::hasColumn('calon_penerima', 'created_by')) {
+                $hasilQuery->whereHas('calonPenerima', function($q) use ($userId) {
+                    $q->where('created_by', $userId);
+                });
+            }
+
+            $hasCalculation = $hasilQuery->exists();
+
+            if (!$hasCalculation) {
+                // Belum ada perhitungan, semua masih berdasarkan status di calon penerima
+                return [
+                    'total_input' => $totalInput,
+                    'layak_subsidi' => 0,
+                    'dinilai' => $dinilai, // Tambahkan status dinilai
+                    'menunggu_verifikasi' => $pending, // Pending = menunggu verifikasi
+                    'tidak_layak' => 0,
+                    'final' => $final, // Tambahkan status final
+                    'persentase_layak' => 0,
+                    'persentase_dinilai' => $totalInput > 0 ? round(($dinilai / $totalInput) * 100, 1) : 0, // Tambahkan persentase dinilai
+                    'persentase_menunggu' => $totalInput > 0 ? round(($pending / $totalInput) * 100, 1) : 0,
+                    'persentase_tidak_layak' => 0,
+                    'persentase_final' => $totalInput > 0 ? round(($final / $totalInput) * 100, 1) : 0, // Tambahkan persentase final
+                    'has_calculation' => false
+                ];
+            }
+
+            // Jika sudah ada hasil perhitungan
+            $layakSubsidi = (clone $hasilQuery)->where('status_rekomendasi', 'Layak')->count();
+            $tidakLayak = (clone $hasilQuery)->where('status_rekomendasi', 'Tidak Layak')->count();
+            
+            // Data yang sudah dinilai tapi belum dihitung (status dinilai tapi belum ada di hasil perhitungan)
+            $dinilaiBelumHitung = (clone $query)
+                ->where('status', 'dinilai')
+                ->whereNotIn('id', function($subquery) use ($periodeId) {
+                    $subquery->select('calon_penerima_id')
+                        ->from('hasil_perhitungans')
+                        ->where('periode_id', $periodeId);
+                })
+                ->count();
+
+            // Data pending (menunggu verifikasi/penilaian)
+            $pending = (clone $query)->where('status', 'pending')->count();
+            
+            // Data final (sudah selesai)
+            $final = (clone $query)->where('status', 'final')->count();
+
+            return [
+                'total_input' => $totalInput,
+                'layak_subsidi' => $layakSubsidi,
+                'dinilai' => $dinilaiBelumHitung, // Data yang sudah dinilai tapi belum dihitung
+                'menunggu_verifikasi' => $pending, // Data yang masih pending
+                'tidak_layak' => $tidakLayak,
+                'final' => $final, // Data yang sudah final
+                'persentase_layak' => $totalInput > 0 ? round(($layakSubsidi / $totalInput) * 100, 1) : 0,
+                'persentase_dinilai' => $totalInput > 0 ? round(($dinilaiBelumHitung / $totalInput) * 100, 1) : 0,
+                'persentase_menunggu' => $totalInput > 0 ? round(($pending / $totalInput) * 100, 1) : 0,
+                'persentase_tidak_layak' => $totalInput > 0 ? round(($tidakLayak / $totalInput) * 100, 1) : 0,
+                'persentase_final' => $totalInput > 0 ? round(($final / $totalInput) * 100, 1) : 0,
+                'has_calculation' => true
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error getting surveyor statistics: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
     /**
      * Get data untuk chart (pie/donut chart)
      */
@@ -159,14 +246,16 @@ class DashboardService
                 : $this->getAdminStatistics($periodeId);
 
             return [
-                'labels' => ['Layak', 'Menunggu', 'Tidak Layak'],
+                'labels' => ['Layak', 'Sedang Dinilai', 'Menunggu', 'Tidak Layak'],
                 'data' => [
                     $stats['layak_subsidi'],
+                    $stats['dinilai'],
                     $stats['menunggu_verifikasi'],
                     $stats['tidak_layak']
                 ],
                 'percentages' => [
                     $stats['persentase_layak'],
+                    $stats['persentase_dinilai'],
                     $stats['persentase_menunggu'],
                     $stats['persentase_tidak_layak']
                 ],
@@ -312,7 +401,7 @@ class DashboardService
 
         return match($kandidat->status) {
             'pending' => 'Menunggu',
-            'dinilai' => 'Menunggu',
+            'dinilai' => 'Sedang Dinilai',
             'final' => 'Menunggu',
             default => 'Menunggu'
         };
