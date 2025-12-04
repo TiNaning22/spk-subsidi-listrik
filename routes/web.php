@@ -29,6 +29,9 @@ Route::get('/', function () {
 Route::get('/surveyor/dashboard', [DashboardController::class, 'surveyorDashboard'])
     ->name('surveyor.dashboard');
 
+Route::get('/admin/dashboard', [DashboardController::class, 'adminDashboard'])
+    ->name('admin.dashboard');
+
 Route::prefix('kriteria-utama')->name('admin.')->group(function () {
     Route::get('/', [KriteriaUtamaController::class, 'index'])->name('kriteria');
     Route::get('/create', [KriteriaUtamaController::class, 'create'])->name('tambah-kriteria');
@@ -82,9 +85,9 @@ Route::name('admin.')->group(function () {
     Route::get('user', [AuthController::class, 'index'])->name('user');
 });
 
-// Route::get('/hasil-perhitungan', function () {
-//     return view('dashboard.admin.laporan.hasil-perhitungan');
-// })->name('laporan.hasil-perhitungan');
+Route::get('/hasil-perhitungan', function () {
+    return view('dashboard.admin.laporan.hasil-perhitungan');
+})->name('laporan.hasil-perhitungan');
 
 // Route untuk Calon Penerima
 Route::name('surveyor.')->group(function () {

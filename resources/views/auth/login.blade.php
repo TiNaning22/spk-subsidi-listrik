@@ -174,7 +174,7 @@
                 setTimeout(() => {
                     switch(data.data.user.role) {
                         case 'admin':
-                            window.location.replace('/dashboard');
+                            window.location.replace('/admin/dashboard');
                             break;
                         case 'surveyor':
                             window.location.replace('/surveyor/dashboard');

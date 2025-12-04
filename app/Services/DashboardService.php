@@ -238,7 +238,7 @@ class DashboardService
     /**
      * Get data untuk chart (pie/donut chart)
      */
-    public function getChartData($periodeId, $userId = null)
+    public function getChartDataOld($periodeId, $userId = null)
     {
         try {
             $stats = $userId 
@@ -266,6 +266,77 @@ class DashboardService
         } catch (\Exception $e) {
             Log::error('Error getting chart data: ' . $e->getMessage());
             throw $e;
+        }
+    }
+
+    /**
+     * Get data untuk chart (pie/donut chart)
+     */
+    public function getChartData($periodeId, $userId = null)
+    {
+        try {
+            $stats = $userId 
+                ? $this->getSurveyorStatistics($periodeId, $userId)
+                : $this->getAdminStatistics($periodeId);
+
+            // Handle untuk admin vs surveyor yang memiliki struktur berbeda
+            if ($userId) {
+                // Untuk surveyor - ada 4 kategori
+                return [
+                    'labels' => ['Layak', 'Dinilai', 'Menunggu', 'Tidak Layak'],
+                    'data' => [
+                        $stats['layak_subsidi'] ?? 0,
+                        $stats['dinilai'] ?? 0,
+                        $stats['menunggu_verifikasi'] ?? 0,
+                        $stats['tidak_layak'] ?? 0
+                    ],
+                    'percentages' => [
+                        $stats['persentase_layak'] ?? 0,
+                        $stats['persentase_dinilai'] ?? 0,
+                        $stats['persentase_menunggu'] ?? 0,
+                        $stats['persentase_tidak_layak'] ?? 0
+                    ],
+                    'colors' => ['#14a2ba', '#3b82f6', '#f59e0b', '#ef4444'],
+                    'total' => $stats['total_input'] ?? 0
+                ];
+            } else {
+                // Untuk admin - 3 kategori
+                return [
+                    'labels' => ['Layak', 'Menunggu', 'Tidak Layak'],
+                    'data' => [
+                        $stats['layak_subsidi'] ?? 0,
+                        $stats['menunggu_verifikasi'] ?? 0,
+                        $stats['tidak_layak'] ?? 0
+                    ],
+                    'percentages' => [
+                        $stats['persentase_layak'] ?? 0,
+                        $stats['persentase_menunggu'] ?? 0,
+                        $stats['persentase_tidak_layak'] ?? 0
+                    ],
+                    'colors' => ['#14a2ba', '#f59e0b', '#ef4444'],
+                    'total' => $stats['total_input'] ?? 0
+                ];
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Error getting chart data: ' . $e->getMessage());
+            
+            // Return empty chart data
+            return $userId 
+                ? [
+                    'labels' => ['Layak', 'Dinilai', 'Menunggu', 'Tidak Layak'],
+                    'data' => [0, 0, 0, 0],
+                    'percentages' => [0, 0, 0, 0],
+                    'colors' => ['#14a2ba', '#3b82f6', '#f59e0b', '#ef4444'],
+                    'total' => 0
+                ]
+                : [
+                    'labels' => ['Layak', 'Menunggu', 'Tidak Layak'],
+                    'data' => [0, 0, 0],
+                    'percentages' => [0, 0, 0],
+                    'colors' => ['#14a2ba', '#f59e0b', '#ef4444'],
+                    'total' => 0
+                ];
         }
     }
 
@@ -345,7 +416,7 @@ class DashboardService
     /**
      * Get monthly comparison (bulan ini vs bulan lalu)
      */
-    public function getMonthlyComparison()
+    public function getMonthlyComparisonOld()
     {
         try {
             $bulanIni = Carbon::now();
@@ -381,6 +452,114 @@ class DashboardService
         } catch (\Exception $e) {
             Log::error('Error getting monthly comparison: ' . $e->getMessage());
             return [
+                'bulan_ini' => 0,
+                'bulan_lalu' => 0,
+                'persentase_perubahan' => 0,
+                'is_increase' => true,
+                'label' => '↑'
+            ];
+        }
+    }
+
+    public function getMonthlyComparison($periodeId = null)
+    {
+        try {
+            $bulanIni = Carbon::now();
+            $bulanLalu = Carbon::now()->subMonth();
+
+            // Query untuk calon penerima
+            $queryCalonBulanIni = CalonPenerima::whereYear('created_at', $bulanIni->year)
+                ->whereMonth('created_at', $bulanIni->month);
+            
+            $queryCalonBulanLalu = CalonPenerima::whereYear('created_at', $bulanLalu->year)
+                ->whereMonth('created_at', $bulanLalu->month);
+
+            // Filter berdasarkan periode jika ada
+            if ($periodeId) {
+                $queryCalonBulanIni->where('periode_id', $periodeId);
+                $queryCalonBulanLalu->where('periode_id', $periodeId);
+            }
+
+            $totalBulanIni = $queryCalonBulanIni->count();
+            $totalBulanLalu = $queryCalonBulanLalu->count();
+
+            $persentasePerubahan = 0;
+            $isIncrease = true;
+
+            if ($totalBulanLalu > 0) {
+                $persentasePerubahan = round((($totalBulanIni - $totalBulanLalu) / $totalBulanLalu) * 100, 1);
+                $isIncrease = $persentasePerubahan >= 0;
+            } else if ($totalBulanIni > 0) {
+                $persentasePerubahan = 100;
+                $isIncrease = true;
+            }
+
+            // Comparison untuk surveyor
+            $surveyorBulanIni = \App\Models\User::where('role', 'surveyor')
+                ->where('is_active', true)
+                ->whereYear('created_at', $bulanIni->year)
+                ->whereMonth('created_at', $bulanIni->month)
+                ->count();
+
+            $surveyorBulanLalu = \App\Models\User::where('role', 'surveyor')
+                ->where('is_active', true)
+                ->whereYear('created_at', $bulanLalu->year)
+                ->whereMonth('created_at', $bulanLalu->month)
+                ->count();
+
+            $persentasePerubahanSurveyor = 0;
+            $isIncreaseSurveyor = true;
+
+            if ($surveyorBulanLalu > 0) {
+                $persentasePerubahanSurveyor = round((($surveyorBulanIni - $surveyorBulanLalu) / $surveyorBulanLalu) * 100, 1);
+                $isIncreaseSurveyor = $persentasePerubahanSurveyor >= 0;
+            } else if ($surveyorBulanIni > 0) {
+                $persentasePerubahanSurveyor = 100;
+                $isIncreaseSurveyor = true;
+            }
+
+            return [
+                // Data Penilaian Masuk
+                'data_penilaian' => [
+                    'bulan_ini' => $totalBulanIni,
+                    'bulan_lalu' => $totalBulanLalu,
+                    'persentase_perubahan' => abs($persentasePerubahan),
+                    'is_increase' => $isIncrease,
+                    'label' => $isIncrease ? '↑' : '↓'
+                ],
+                // Surveyor
+                'surveyor' => [
+                    'bulan_ini' => $surveyorBulanIni,
+                    'bulan_lalu' => $surveyorBulanLalu,
+                    'persentase_perubahan' => abs($persentasePerubahanSurveyor),
+                    'is_increase' => $isIncreaseSurveyor,
+                    'label' => $isIncreaseSurveyor ? '↑' : '↓'
+                ],
+                // Backward compatibility (default ke data penilaian)
+                'bulan_ini' => $totalBulanIni,
+                'bulan_lalu' => $totalBulanLalu,
+                'persentase_perubahan' => abs($persentasePerubahan),
+                'is_increase' => $isIncrease,
+                'label' => $isIncrease ? '↑' : '↓'
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error getting monthly comparison: ' . $e->getMessage());
+            return [
+                'data_penilaian' => [
+                    'bulan_ini' => 0,
+                    'bulan_lalu' => 0,
+                    'persentase_perubahan' => 0,
+                    'is_increase' => true,
+                    'label' => '↑'
+                ],
+                'surveyor' => [
+                    'bulan_ini' => 0,
+                    'bulan_lalu' => 0,
+                    'persentase_perubahan' => 0,
+                    'is_increase' => true,
+                    'label' => '↑'
+                ],
                 'bulan_ini' => 0,
                 'bulan_lalu' => 0,
                 'persentase_perubahan' => 0,
