@@ -48,6 +48,20 @@
     </div>
     @endif
 
+    {{-- Error Alert --}}
+    @if(session('error'))
+    <div x-data="{ showError: true }">
+        <x-alert 
+            type="danger" 
+            title="Terjadi Kesalahan!" 
+            dismissible="true"
+            @close="showError = false"
+            x-show="showError">
+            {{ session('error') }}
+        </x-alert>
+    </div>
+    @endif
+
     {{-- Form Card --}}
     <div class="bg-white rounded-lg shadow-md p-8">
         <form method="POST" action="{{ route('admin.kriteria.store') }}" class="space-y-6">

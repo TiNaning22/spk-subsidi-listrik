@@ -66,7 +66,7 @@
         </div>
 
         {{-- Data Penilaian Masuk Card --}}
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6 border-l-4 border-orange-500">
+        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm font-medium">Data Penilaian Masuk</p>
@@ -85,7 +85,7 @@
         </div>
 
         {{-- Rekomendasi Layak Card --}}
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6 border-l-4 border-green-500">
+        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm font-medium">Rekomendasi Layak</p>
@@ -103,7 +103,7 @@
         </div>
 
         {{-- Rekomendasi Tidak Layak Card --}}
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6 border-l-4 border-red-500">
+        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm font-medium">Rekomendasi Tidak Layak</p>

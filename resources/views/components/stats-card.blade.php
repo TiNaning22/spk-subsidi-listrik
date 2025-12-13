@@ -9,7 +9,7 @@
     'icon' => null
 ])
 
-<div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6 border-l-4 {{ $borderColor }}">
+<div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6">
     <div class="flex items-center justify-between">
         <div>
             <p class="text-gray-500 text-sm font-medium">{{ $title }}</p>

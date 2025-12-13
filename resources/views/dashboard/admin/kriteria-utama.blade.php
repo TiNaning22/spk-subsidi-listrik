@@ -141,20 +141,6 @@
     </div>
     @endif
 
-    {{-- Error Alert --}}
-    @if(session('error'))
-    <div x-data="{ showError: true }">
-        <x-alert 
-            type="danger" 
-            title="Terjadi Kesalahan!" 
-            dismissible="true"
-            @close="showError = false"
-            x-show="showError">
-            {{ session('error') }}
-        </x-alert>
-    </div>
-    @endif
-
     {{-- Stats Cards --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <x-stats-card 
