@@ -9,7 +9,7 @@
             <h1 class="text-3xl font-bold text-gray-800">Kelola Parameter Nilai</h1>
             <p class="text-gray-500 mt-2">Kelola nilai/deskripsi detail untuk setiap sub kriteria</p>
         </div>
-        <a href="{{ route('admin.tambah-parameter') }}" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-pln-darkblue to-pln-lightblue text-white rounded-lg hover:shadow-lg transition-all duration-200">
+        <a href="{{ route('admin.tambah-parameter') }}" class="flex items-center gap-2 px-4 py-2 bg-pln-lightblue text-white rounded-lg hover:bg-pln-darkblue hover:shadow-lg transition-all duration-200">
             <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -281,10 +281,10 @@
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-2">
-                                <div class="flex-1 bg-gray-200 rounded-full h-2 max-w-[80px]">
+                                {{-- <div class="flex-1 bg-gray-200 rounded-full h-2 max-w-[80px]">
                                     <div class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue h-2 rounded-full" 
                                          style="width: {{ ($item->nilai_mentah / 5) * 100 }}%"></div>
-                                </div>
+                                </div> --}}
                                 <span class="font-semibold text-pln-darkblue">{{ $item->nilai_mentah }}</span>
                             </div>
                         </td>
@@ -398,7 +398,7 @@
                     <div class="hidden sm:flex items-center gap-1">
                         @foreach ($parameterNilai->getUrlRange(1, $parameterNilai->lastPage()) as $page => $url)
                             @if ($page == $parameterNilai->currentPage())
-                                <span class="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-pln-darkblue to-pln-lightblue rounded-lg">
+                                <span class="px-4 py-2 text-sm font-semibold text-white bg-pln-lightblue rounded-lg">
                                     {{ $page }}
                                 </span>
                             @elseif ($page == 1 || $page == $parameterNilai->lastPage() || abs($page - $parameterNilai->currentPage()) <= 2)

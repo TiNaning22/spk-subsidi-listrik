@@ -442,11 +442,11 @@ class PeriodeService
             $periodes = Periode::latest('created_at')
                 ->paginate($perPage);
 
-            Log::info('Periodes loaded', [
-                'total' => $periodes->total(),
-                'per_page' => $perPage,
-                'current_page' => $periodes->currentPage()
-            ]);
+            // Log::info('Periodes loaded', [
+            //     'total' => $periodes->total(),
+            //     'per_page' => $perPage,
+            //     'current_page' => $periodes->currentPage()
+            // ]);
 
             return $periodes;
         } catch (\Exception $e) {

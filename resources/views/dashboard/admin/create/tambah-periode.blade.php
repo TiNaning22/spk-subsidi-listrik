@@ -118,7 +118,7 @@
                 <button type="button" 
                         @click="applyTemplate()"
                         :disabled="!templateChoice"
-                        class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2">
+                        class="px-4 py-2 bg-pln-lightblue text-white rounded-lg hover:bg-pln-darkblue transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2">
                     <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
@@ -316,7 +316,7 @@
             {{-- Form Actions --}}
             <div class="flex gap-4 pt-6 border-t">
                 <button type="submit" 
-                        class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pln-darkblue to-pln-lightblue text-white rounded-lg font-semibold hover:shadow-lg transition-all duration-200"
+                        class="flex items-center gap-2 px-6 py-3 bg-pln-lightblue text-white rounded-lg font-semibold hover:bg-pln-darkblue hover:shadow-lg transition-all duration-200"
                         :disabled="loading">
                     <svg x-show="!loading" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>

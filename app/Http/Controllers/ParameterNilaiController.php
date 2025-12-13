@@ -13,13 +13,13 @@ use Illuminate\Support\Facades\Validator;
 
 class ParameterNilaiController extends Controller
 {
-
     protected $periodeService;
 
     public function __construct(PeriodeService $periodeService)
     {
         $this->periodeService = $periodeService;
     }
+
     /**
      * Display a listing of the resource.
      */
@@ -175,15 +175,23 @@ class ParameterNilaiController extends Controller
     public function create()
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                return redirect()->route('periode.create')
+                    ->with('warning', 'Tidak ada periode aktif. Silakan buat periode terlebih dahulu.');
+            }
+
             $subKriteriaList = SubKriteria::with('kriteriaUtama')
+                ->where('periode_id', $periodeAktif->id)
                 ->where('is_active', true)
                 ->get();
             
             if ($subKriteriaList->isEmpty()) {
-                return back()->with('warning', 'Tidak ada sub kriteria aktif. Silakan tambahkan sub kriteria terlebih dahulu.');
+                return back()->with('warning', 'Tidak ada sub kriteria aktif di periode ini. Silakan tambahkan sub kriteria terlebih dahulu.');
             }
 
-            return view('dashboard.admin.create.tambah-parameter', compact('subKriteriaList'));
+            return view('dashboard.admin.create.tambah-parameter', compact('subKriteriaList', 'periodeAktif'));
             
         } catch (\Exception $e) {
             Log::error('Error loading create form: ' . $e->getMessage());
@@ -329,7 +337,8 @@ class ParameterNilaiController extends Controller
                 return response()->json([
                     'success' => true,
                     'message' => 'Parameter nilai berhasil ditambahkan',
-                    'data' => $parameterNilai
+                    'data' => $parameterNilai,
+                    'periode' => $periodeAktif
                 ], 201);
             }
 
@@ -354,24 +363,37 @@ class ParameterNilaiController extends Controller
         }
     }
 
-
     /**
      * Display the specified resource.
      */
     public function show(Request $request, $id)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
             $parameterNilai = ParameterNilai::with('subKriteria.kriteriaUtama')->findOrFail($id);
+
+            // ✅ VALIDASI: Parameter harus dari periode aktif
+            if ($parameterNilai->periode_id !== $periodeAktif->id) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Parameter ini bukan dari periode aktif saat ini'
+                    ], 403);
+                }
+                
+                return back()->with('warning', 'Parameter ini bukan dari periode aktif saat ini');
+            }
 
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
                     'message' => 'Data berhasil diambil',
-                    'data' => $parameterNilai
+                    'data' => $parameterNilai,
+                    'periode' => $periodeAktif
                 ], 200);
             }
 
-            return view('dashboard.parameter-nilai.show', compact('parameterNilai'));
+            return view('dashboard.parameter-nilai.show', compact('parameterNilai', 'periodeAktif'));
             
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::error('Parameter nilai not found: ' . $id);
@@ -406,12 +428,26 @@ class ParameterNilaiController extends Controller
     public function edit($id)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                return redirect()->route('periode.create')
+                    ->with('warning', 'Tidak ada periode aktif. Silakan buat periode terlebih dahulu.');
+            }
+
             $parameterNilai = ParameterNilai::with('subKriteria.kriteriaUtama')->findOrFail($id);
+            
+            // ✅ VALIDASI: Parameter harus dari periode aktif
+            if ($parameterNilai->periode_id !== $periodeAktif->id) {
+                return back()->with('warning', 'Tidak dapat mengedit parameter dari periode yang tidak aktif.');
+            }
+
             $subKriteriaList = SubKriteria::with('kriteriaUtama')
+                ->where('periode_id', $periodeAktif->id)
                 ->where('is_active', true)
                 ->get();
             
-            return view('dashboard.parameter-nilai.edit', compact('parameterNilai', 'subKriteriaList'));
+            return view('dashboard.parameter-nilai.edit', compact('parameterNilai', 'subKriteriaList', 'periodeAktif'));
             
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::error('Parameter nilai not found: ' . $id);
@@ -429,7 +465,36 @@ class ParameterNilaiController extends Controller
     public function update(Request $request, $id)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                $message = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 400);
+                }
+
+                return back()->withErrors(['error' => $message])->withInput();
+            }
+
             $parameterNilai = ParameterNilai::findOrFail($id);
+
+            // ✅ VALIDASI: Parameter harus dari periode aktif
+            if ($parameterNilai->periode_id !== $periodeAktif->id) {
+                $message = 'Tidak dapat mengedit parameter dari periode yang tidak aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 403);
+                }
+
+                return back()->withErrors(['error' => $message])->withInput();
+            }
 
             $validator = Validator::make($request->all(), [
                 'sub_kriteria_id' => 'required|exists:sub_kriterias,id',
@@ -464,8 +529,28 @@ class ParameterNilaiController extends Controller
                     ->withInput();
             }
 
+            // ✅ VALIDASI: Sub kriteria harus dari periode aktif
+            $subKriteria = SubKriteria::with('kriteriaUtama')
+                ->where('id', $request->sub_kriteria_id)
+                ->where('periode_id', $periodeAktif->id)
+                ->first();
+
+            if (!$subKriteria) {
+                $message = 'Sub kriteria tidak valid atau bukan dari periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message
+                    ], 422);
+                }
+
+                return back()
+                    ->with('error', $message)
+                    ->withInput();
+            }
+
             // Validasi sub kriteria aktif
-            $subKriteria = SubKriteria::with('kriteriaUtama')->find($request->sub_kriteria_id);
             if (!$subKriteria->is_active) {
                 $message = 'Sub kriteria yang dipilih sedang tidak aktif';
                 
@@ -481,14 +566,15 @@ class ParameterNilaiController extends Controller
                     ->withInput();
             }
 
-            // Validasi duplikasi nilai mentah dalam sub kriteria yang sama (exclude current record)
+            // ✅ VALIDASI: Duplikasi nilai mentah dalam sub kriteria & periode yang sama (exclude current record)
             $existingNilai = ParameterNilai::where('sub_kriteria_id', $request->sub_kriteria_id)
+                ->where('periode_id', $periodeAktif->id)
                 ->where('nilai_mentah', $request->nilai_mentah)
                 ->where('id', '!=', $id)
                 ->exists();
 
             if ($existingNilai) {
-                $message = 'Nilai mentah ' . $request->nilai_mentah . ' sudah digunakan untuk sub kriteria ini';
+                $message = 'Nilai mentah ' . $request->nilai_mentah . ' sudah digunakan untuk sub kriteria ini di periode ini';
                 
                 if ($request->wantsJson()) {
                     return response()->json([
@@ -519,7 +605,8 @@ class ParameterNilaiController extends Controller
                 return response()->json([
                     'success' => true,
                     'message' => 'Parameter nilai berhasil diperbarui',
-                    'data' => $parameterNilai->fresh(['subKriteria.kriteriaUtama'])
+                    'data' => $parameterNilai->fresh(['subKriteria.kriteriaUtama']),
+                    'periode' => $periodeAktif
                 ], 200);
             }
 
@@ -599,7 +686,8 @@ class ParameterNilaiController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Parameter nilai berhasil dihapus'
+                    'message' => 'Parameter nilai berhasil dihapus',
+                    'periode' => $periodeAktif
                 ], 200);
             }
 
@@ -640,7 +728,17 @@ class ParameterNilaiController extends Controller
     public function getBySubKriteria(Request $request, $subKriteriaId)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tidak ada periode aktif.'
+                ], 404);
+            }
+
             $parameterNilai = ParameterNilai::where('sub_kriteria_id', $subKriteriaId)
+                ->where('periode_id', $periodeAktif->id)
                 ->orderBy('urutan')
                 ->orderBy('nilai_mentah')
                 ->get();
@@ -648,7 +746,8 @@ class ParameterNilaiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Data berhasil diambil',
-                'data' => $parameterNilai
+                'data' => $parameterNilai,
+                'periode' => $periodeAktif
             ], 200);
             
         } catch (\Exception $e) {
@@ -668,6 +767,15 @@ class ParameterNilaiController extends Controller
     public function updateUrutan(Request $request)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tidak ada periode aktif.'
+                ], 400);
+            }
+
             $validator = Validator::make($request->all(), [
                 'items' => 'required|array',
                 'items.*.id' => 'required|exists:parameter_nilais,id',
@@ -692,15 +800,19 @@ class ParameterNilaiController extends Controller
             DB::beginTransaction();
             
             foreach ($request->items as $item) {
-                ParameterNilai::where('id', $item['id'])
-                    ->update(['urutan' => $item['urutan']]);
+                // ✅ VALIDASI: Pastikan parameter dari periode aktif
+                $parameter = ParameterNilai::find($item['id']);
+                if ($parameter && $parameter->periode_id === $periodeAktif->id) {
+                    $parameter->update(['urutan' => $item['urutan']]);
+                }
             }
             
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Urutan berhasil diperbarui'
+                'message' => 'Urutan berhasil diperbarui',
+                'periode' => $periodeAktif
             ], 200);
             
         } catch (\Exception $e) {

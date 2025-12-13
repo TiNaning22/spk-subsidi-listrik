@@ -190,16 +190,46 @@ class AuthController extends Controller
             $credentials = $request->only('email', 'password');
             $remember = $request->boolean('remember');
 
-            if (!Auth::attempt($credentials, $remember)) {
+            // Cek apakah user ada
+            $user = User::where('email', $request->email)->first();
+
+            if (!$user) {
                 if ($request->wantsJson()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Email atau password salah'
+                        'message' => 'Email tidak ditemukan'
                     ], 401);
                 }
 
                 return back()
-                    ->with('error', 'Email atau password salah')
+                    ->with('error', 'Email tidak ditemukan')
+                    ->withInput();
+            }
+
+            // Cek apakah user aktif
+            if (!$user->is_active) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Akun Anda tidak aktif. Silakan hubungi administrator.'
+                    ], 401);
+                }
+
+                return back()
+                    ->with('error', 'Akun Anda tidak aktif. Silakan hubungi administrator.')
+                    ->withInput();
+            }
+
+            if (!Auth::attempt($credentials, $remember)) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Password salah'
+                    ], 401);
+                }
+
+                return back()
+                    ->with('error', 'Password salah')
                     ->withInput();
             }
 
@@ -518,15 +548,16 @@ class AuthController extends Controller
     {
         try {
             // Check authorization
-            if (Auth::user()->role !== 'admin') {
+            $user = Auth::user();
+            if ($user->role !== 'admin') {
                 if ($request->wantsJson()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Unauthorized'
+                        'message' => 'Unauthorized. Hanya admin yang dapat mengakses.'
                     ], 403);
                 }
 
-                abort(403, 'Unauthorized');
+                abort(403, 'Unauthorized. Hanya admin yang dapat mengakses.');
             }
 
             $users = User::when($request->role, function ($query, $role) {
@@ -538,13 +569,23 @@ class AuthController extends Controller
                           ->orWhere('email', 'like', "%{$search}%");
                     });
                 })
-                ->latest()
-                ->get();
+                ->when($request->has('is_active'), function ($query) use ($request) {
+                    return $query->where('is_active', $request->boolean('is_active'));
+                })
+                ->orderBy('created_at', 'desc')
+                ->paginate($request->input('per_page', 15));
 
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
-                    'data' => $users
+                    'message' => 'Data user berhasil diambil',
+                    'data' => $users,
+                    'meta' => [
+                        'current_page' => $users->currentPage(),
+                        'total' => $users->total(),
+                        'per_page' => $users->perPage(),
+                        'last_page' => $users->lastPage(),
+                    ]
                 ]);
             }
 
@@ -571,7 +612,8 @@ class AuthController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if (Auth::user()->role !== 'admin') {
+            $user = Auth::user();
+            if ($user->role !== 'admin') {
                 if ($request->wantsJson()) {
                     return response()->json([
                         'success' => false,
@@ -587,6 +629,7 @@ class AuthController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
+                    'message' => 'Data user berhasil diambil',
                     'data' => $user
                 ]);
             }
@@ -626,7 +669,8 @@ class AuthController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if (Auth::user()->role !== 'admin') {
+            $authUser = Auth::user();
+            if ($authUser->role !== 'admin') {
                 if ($request->wantsJson()) {
                     return response()->json([
                         'success' => false,
@@ -644,6 +688,7 @@ class AuthController extends Controller
                 'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $id,
                 'password' => 'nullable|string|min:8',
                 'role' => 'sometimes|required|in:admin,surveyor',
+                'is_active' => 'sometimes|boolean',
             ], [
                 'name.required' => 'Nama harus diisi',
                 'email.required' => 'Email harus diisi',
@@ -673,8 +718,9 @@ class AuthController extends Controller
                 $user->name = $request->name;
             }
 
-            if ($request->has('email')) {
+            if ($request->has('email') && $request->email !== $user->email) {
                 $user->email = $request->email;
+                $user->email_verified_at = null;
             }
 
             if ($request->filled('password')) {
@@ -683,6 +729,10 @@ class AuthController extends Controller
 
             if ($request->has('role')) {
                 $user->role = $request->role;
+            }
+
+            if ($request->has('is_active')) {
+                $user->is_active = $request->boolean('is_active');
             }
 
             $user->save();
@@ -735,7 +785,8 @@ class AuthController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if (Auth::user()->role !== 'admin') {
+            $authUser = Auth::user();
+            if ($authUser->role !== 'admin') {
                 if ($request->wantsJson()) {
                     return response()->json([
                         'success' => false,
@@ -749,7 +800,7 @@ class AuthController extends Controller
             $user = User::findOrFail($id);
 
             // Prevent deleting own account
-            if ($user->id === Auth::id()) {
+            if ($user->id === $authUser->id) {
                 if ($request->wantsJson()) {
                     return response()->json([
                         'success' => false,
@@ -804,6 +855,80 @@ class AuthController extends Controller
             }
 
             return back()->with('error', 'Gagal menghapus pengguna');
+        }
+    }
+
+    /**
+     * Toggle user status (Admin only)
+     */
+    public function toggleStatus(Request $request, $id)
+    {
+        try {
+            $authUser = Auth::user();
+            if ($authUser->role !== 'admin') {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Unauthorized'
+                    ], 403);
+                }
+
+                abort(403, 'Unauthorized');
+            }
+
+            $user = User::findOrFail($id);
+
+            // Prevent deactivating own account
+            if ($user->id === $authUser->id) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tidak dapat menonaktifkan akun Anda sendiri'
+                    ], 403);
+                }
+
+                return back()->with('error', 'Tidak dapat menonaktifkan akun Anda sendiri');
+            }
+
+            $user->is_active = !$user->is_active;
+            $user->save();
+
+            $status = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => "User berhasil {$status}",
+                    'data' => $user
+                ]);
+            }
+
+            return back()->with('success', "User berhasil {$status}");
+
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            Log::error('User not found for toggle status: ' . $id);
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pengguna tidak ditemukan'
+                ], 404);
+            }
+
+            return back()->with('error', 'Pengguna tidak ditemukan');
+
+        } catch (Exception $e) {
+            Log::error('Error toggling user status: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal mengubah status pengguna',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', 'Gagal mengubah status pengguna');
         }
     }
 }

@@ -30,7 +30,6 @@
             padding: 20px;
             border-radius: 5px;
             margin: 20px 0;
-            border-left: 4px solid #4F46E5;
         }
         .password {
             font-size: 18px;
@@ -50,7 +49,6 @@
         }
         .warning {
             background-color: #FEF3C7;
-            border-left: 4px solid #F59E0B;
             padding: 15px;
             margin: 20px 0;
             border-radius: 5px;

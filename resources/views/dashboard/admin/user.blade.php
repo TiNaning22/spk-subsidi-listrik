@@ -10,7 +10,7 @@
             <h1 class="text-3xl font-bold text-gray-800">Kelola Pengguna</h1>
             <p class="text-gray-500 mt-2">Kelola akses admin dan surveyor sistem</p>
         </div>
-        <a href="{{ route('admin.tambah-user') }}" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-pln-darkblue to-pln-lightblue text-white rounded-lg hover:shadow-lg transition-all duration-200">
+        <a href="{{ route('admin.tambah-user') }}" class="flex items-center gap-2 px-4 py-2 bg-pln-lightblue text-white rounded-lg hover:bg-pln-darkblue hover:shadow-lg transition-all duration-200">
             <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -162,7 +162,7 @@
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">User</th>
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Role</th>
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Login Terakhir</th>
+                        {{-- <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Login Terakhir</th> --}}
                         {{-- <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Verifikasi Email</th> --}}
                         <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">Aksi</th>
                     </tr>
@@ -214,7 +214,7 @@
                             </span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 text-sm text-gray-600">
+                        {{-- <td class="px-6 py-4 text-sm text-gray-600">
                             @if($user->last_login_at)
                             <div class="space-y-1">
                                 <p>{{ \Carbon\Carbon::parse($user->last_login_at)->format('d M Y') }}</p>
@@ -223,7 +223,7 @@
                             @else
                             <span class="text-gray-400">Belum login</span>
                             @endif
-                        </td>
+                        </td> --}}
                         {{-- <td class="px-6 py-4">
                             @if($user->email_verified_at)
                             <span class="px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">

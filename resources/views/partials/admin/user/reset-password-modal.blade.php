@@ -75,7 +75,7 @@
                 <button 
                     @click="confirmResetPassword"
                     type="button"
-                    class="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-lg font-semibold hover:shadow-md transition-all"
+                    class="flex items-center gap-2 px-6 py-2 bg-pln-lightblue text-white rounded-lg font-semibold hover:bg-pln-darkblue hover:shadow-md transition-all"
                 >
                     <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                          fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

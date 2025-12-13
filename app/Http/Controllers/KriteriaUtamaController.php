@@ -12,20 +12,19 @@ use Illuminate\Support\Facades\Validator;
 
 class KriteriaUtamaController extends Controller
 {
-
     protected $periodeService;
 
     public function __construct(PeriodeService $periodeService)
     {
         $this->periodeService = $periodeService;
     }
-        /**
+
+    /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         try {
-
             $periodeAktif = $this->periodeService->getPeriodeAktif();
 
             // Jika tidak ada periode aktif
@@ -111,7 +110,14 @@ class KriteriaUtamaController extends Controller
     public function create()
     {
         try {
-            return view('dashboard.admin.create.tambah-kriteria');
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                return redirect()->route('periode.create')
+                    ->with('warning', 'Tidak ada periode aktif. Silakan buat periode terlebih dahulu.');
+            }
+
+            return view('dashboard.admin.create.tambah-kriteria', compact('periodeAktif'));
         } catch (\Exception $e) {
             Log::error('Error loading create form: ' . $e->getMessage());
             return back()->with('error', 'Gagal memuat form: ' . $e->getMessage());
@@ -158,7 +164,16 @@ class KriteriaUtamaController extends Controller
             $periodeAktif = $this->periodeService->getPeriodeAktif();
 
             if (!$periodeAktif) {
-                return back()->withErrors(['error' => 'Tidak ada periode aktif!']);
+                $errorMessage = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 422);
+                }
+
+                return back()->withErrors(['error' => $errorMessage]);
             }
 
             // Periksa apakah kode kriteria sudah ada di periode ini
@@ -180,7 +195,6 @@ class KriteriaUtamaController extends Controller
             }
 
             // Validasi total bobot tidak melebihi 1 (100%)
-            // Perhatikan: Anda mungkin ingin membatasi hanya kriteria aktif pada periode tertentu
             $totalBobotExisting = KriteriaUtama::where('periode_id', $periodeAktif->id)
                 ->where('is_active', true)
                 ->sum('bobot_global');
@@ -246,16 +260,30 @@ class KriteriaUtamaController extends Controller
     {
         try {
             $kriteriaUtama = KriteriaUtama::findOrFail($id);
+            
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+            
+            if ($kriteriaUtama->periode_id !== $periodeAktif->id) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Kriteria ini bukan dari periode aktif saat ini'
+                    ], 403);
+                }
+                
+                return back()->with('warning', 'Kriteria ini bukan dari periode aktif saat ini');
+            }
 
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
                     'message' => 'Data berhasil diambil',
-                    'data' => $kriteriaUtama
+                    'data' => $kriteriaUtama,
+                    'periode' => $periodeAktif
                 ], 200);
             }
 
-            return view('dashboard.kriteria-utama.show', compact('kriteriaUtama'));
+            return view('dashboard.kriteria-utama.show', compact('kriteriaUtama', 'periodeAktif'));
             
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::error('Kriteria utama not found: ' . $id);
@@ -290,8 +318,21 @@ class KriteriaUtamaController extends Controller
     public function edit($id)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                return redirect()->route('periode.create')
+                    ->with('warning', 'Tidak ada periode aktif. Silakan buat periode terlebih dahulu.');
+            }
+
             $kriteriaUtama = KriteriaUtama::findOrFail($id);
-            return view('dashboard.kriteria-utama.edit', compact('kriteriaUtama'));
+            
+            // Cek apakah kriteria berasal dari periode aktif
+            if ($kriteriaUtama->periode_id !== $periodeAktif->id) {
+                return back()->with('warning', 'Tidak dapat mengedit kriteria dari periode yang tidak aktif.');
+            }
+
+            return view('dashboard.kriteria-utama.edit', compact('kriteriaUtama', 'periodeAktif'));
             
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::error('Kriteria utama not found: ' . $id);
@@ -313,10 +354,30 @@ class KriteriaUtamaController extends Controller
 
             $periodeAktif = $this->periodeService->getPeriodeAktif();
 
+            if (!$periodeAktif) {
+                $errorMessage = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 422);
+                }
+
+                return back()->withErrors(['error' => $errorMessage]);
+            }
+
             if ($kriteriaUtama->periode_id !== $periodeAktif->id) {
-                return back()->withErrors([
-                    'error' => 'Tidak dapat mengedit kriteria dari periode yang tidak aktif!'
-                ]);
+                $errorMessage = 'Tidak dapat mengedit kriteria dari periode yang tidak aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 403);
+                }
+
+                return back()->withErrors(['error' => $errorMessage]);
             }
 
             $validator = Validator::make($request->all(), [
@@ -341,15 +402,23 @@ class KriteriaUtamaController extends Controller
                 'tipe.in' => 'Tipe kriteria harus benefit atau cost'
             ]);
 
+            // Periksa apakah kode kriteria sudah ada di periode ini (kecuali untuk data ini sendiri)
             $exists = KriteriaUtama::where('periode_id', $periodeAktif->id)
-                ->where('kode_kriteria', $validated['kode_kriteria'])
+                ->where('kode_kriteria', $request->kode_kriteria)
                 ->where('id', '!=', $kriteriaUtama->id)
                 ->exists();
 
             if ($exists) {
-                return back()->withErrors([
-                    'kode_kriteria' => 'Kode kriteria sudah digunakan di periode ini!'
-                ]);
+                $errorMessage = 'Kode kriteria sudah digunakan di periode ini!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 422);
+                }
+
+                return back()->withErrors(['kode_kriteria' => $errorMessage]);
             }
 
             if ($validator->fails()) {
@@ -367,13 +436,15 @@ class KriteriaUtamaController extends Controller
             }
 
             // Validasi total bobot tidak melebihi 1 (100%)
-            $totalBobotExisting = KriteriaUtama::where('is_active', true)
+            $totalBobotExisting = KriteriaUtama::where('periode_id', $periodeAktif->id)
+                ->where('is_active', true)
                 ->where('id', '!=', $id)
                 ->sum('bobot_global');
+            
             $newBobot = $request->bobot_global;
             
             if (($totalBobotExisting + $newBobot) > 1) {
-                $message = 'Total bobot global tidak boleh melebihi 1 (100%). Sisa bobot yang tersedia: ' . (1 - $totalBobotExisting);
+                $message = 'Total bobot global tidak boleh melebihi 1 (100%). Sisa bobot yang tersedia: ' . number_format((1 - $totalBobotExisting), 2);
                 
                 if ($request->wantsJson()) {
                     return response()->json([
@@ -399,7 +470,8 @@ class KriteriaUtamaController extends Controller
                 return response()->json([
                     'success' => true,
                     'message' => 'Kriteria utama berhasil diperbarui',
-                    'data' => $kriteriaUtama->fresh()
+                    'data' => $kriteriaUtama->fresh(),
+                    'periode' => $periodeAktif
                 ], 200);
             }
 
@@ -446,10 +518,30 @@ class KriteriaUtamaController extends Controller
             
             $periodeAktif = $this->periodeService->getPeriodeAktif();
 
+            if (!$periodeAktif) {
+                $errorMessage = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 422);
+                }
+
+                return back()->withErrors(['error' => $errorMessage]);
+            }
+
             if ($kriteriaUtama->periode_id !== $periodeAktif->id) {
-                return back()->withErrors([
-                    'error' => 'Tidak dapat menghapus kriteria dari periode yang tidak aktif!'
-                ]);
+                $errorMessage = 'Tidak dapat menghapus kriteria dari periode yang tidak aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 403);
+                }
+
+                return back()->withErrors(['error' => $errorMessage]);
             }
             
             $kriteriaUtama->delete();
@@ -457,7 +549,8 @@ class KriteriaUtamaController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Kriteria utama berhasil dihapus'
+                    'message' => 'Kriteria utama berhasil dihapus',
+                    'periode' => $periodeAktif
                 ], 200);
             }
 
@@ -500,10 +593,40 @@ class KriteriaUtamaController extends Controller
         try {
             $kriteriaUtama = KriteriaUtama::findOrFail($id);
             
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                $errorMessage = 'Tidak ada periode aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 422);
+                }
+
+                return back()->withErrors(['error' => $errorMessage]);
+            }
+
+            if ($kriteriaUtama->periode_id !== $periodeAktif->id) {
+                $errorMessage = 'Tidak dapat mengubah status kriteria dari periode yang tidak aktif!';
+                
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 403);
+                }
+
+                return back()->withErrors(['error' => $errorMessage]);
+            }
+
             // Jika akan dinonaktifkan, tidak perlu validasi bobot
             // Jika akan diaktifkan, validasi total bobot
             if (!$kriteriaUtama->is_active) {
-                $totalBobotExisting = KriteriaUtama::where('is_active', true)->sum('bobot_global');
+                $totalBobotExisting = KriteriaUtama::where('periode_id', $periodeAktif->id)
+                    ->where('is_active', true)
+                    ->sum('bobot_global');
                 
                 if (($totalBobotExisting + $kriteriaUtama->bobot_global) > 1) {
                     $message = 'Tidak dapat mengaktifkan kriteria. Total bobot akan melebihi 1 (100%)';
@@ -528,7 +651,8 @@ class KriteriaUtamaController extends Controller
                 return response()->json([
                     'success' => true,
                     'message' => "Kriteria berhasil {$status}",
-                    'data' => $kriteriaUtama
+                    'data' => $kriteriaUtama,
+                    'periode' => $periodeAktif
                 ], 200);
             }
 

@@ -34,11 +34,17 @@
             </div>
         </div>
         </div>
-        <a href="{{ route('admin.tambah-kriteria') }}" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-pln-darkblue to-pln-lightblue text-white rounded-lg hover:shadow-lg transition-all duration-200">
+        <a href="{{ route('admin.tambah-kriteria') }}"
+            class="flex items-center gap-2 px-4 py-2 
+                    bg-pln-lightblue text-white rounded-lg
+                    hover:bg-pln-darkblue hover:shadow-lg
+                    transition-all duration-300 ease-in-out">
+            
             <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
+
             Tambah Kriteria
         </a>
 
@@ -230,10 +236,10 @@
                         <td class="px-6 py-4 text-sm text-gray-800 font-medium">{{ $item->nama_kriteria }}</td>
                         <td class="px-6 py-4 text-sm text-gray-800">
                             <div class="flex items-center gap-2">
-                                <div class="flex-1 bg-gray-200 rounded-full h-2 max-w-[100px]">
+                                {{-- <div class="flex-1 bg-gray-200 rounded-full h-2 max-w-[100px]">
                                     <div class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue h-2 rounded-full" 
                                          style="width: {{ $item->bobot_global * 100 }}%"></div>
-                                </div>
+                                </div> --}}
                                 <span class="font-semibold">{{ number_format($item->bobot_global, 2) }}</span>
                             </div>
                         </td>

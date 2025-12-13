@@ -43,9 +43,9 @@
         <button @click="userMenuOpen = !userMenuOpen" 
                 class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors duration-200 focus:outline-none">
             {{-- User Avatar --}}
-            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-pln-lightblue to-pln-darkblue text-white flex items-center justify-center text-sm font-semibold shadow-sm">
+            {{-- <div class="w-8 h-8 rounded-full bg-gradient-to-br from-pln-lightblue to-pln-darkblue text-white flex items-center justify-center text-sm font-semibold shadow-sm">
                 {{ substr(Auth::user()->name, 0, 1) }}
-            </div>
+            </div> --}}
             
             {{-- User Name --}}
             <span class="hidden sm:block text-sm font-medium text-gray-700">{{ Auth::user()->name }}</span>
@@ -76,7 +76,7 @@
             </div>
             
             {{-- Menu Items --}}
-            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-150">
+            {{-- <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-150">
                 <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                     <circle cx="12" cy="7" r="4"></circle>
@@ -90,7 +90,7 @@
                     <path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m2.12 0l4.24-4.24M1 12h6m6 0h6m-9.78 9.78l4.24-4.24m2.12 0l4.24 4.24"></path>
                 </svg>
                 Pengaturan
-            </a>
+            </a> --}}
             
             {{-- Logout Button --}}
             <form method="POST" action="{{ route('logout') }}" class="w-full">

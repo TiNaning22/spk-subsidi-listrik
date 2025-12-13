@@ -252,10 +252,10 @@
                         <td class="px-6 py-4 text-sm text-gray-800 font-mono">{{ $item->calonPenerima->no_kk ?? 'N/A' }}</td>
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
-                                <div class="flex-1 bg-gray-200 rounded-full h-2 max-w-[120px]">
+                                {{-- <div class="flex-1 bg-gray-200 rounded-full h-2 max-w-[120px]">
                                     <div class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue h-2 rounded-full" 
                                          style="width: {{ ($item->skor_akhir_smart ?? 0) * 100 }}%"></div>
-                                </div>
+                                </div> --}}
                                 <span class="font-bold text-gray-800">{{ number_format($item->skor_akhir_smart ?? 0, 3) }}</span>
                             </div>
                         </td>
