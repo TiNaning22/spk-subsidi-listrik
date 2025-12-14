@@ -4,7 +4,7 @@
 
 <div class="space-y-6" x-data="antrianManager()">
     {{-- Header --}}
-    <div class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue rounded-lg shadow-md p-6 text-white">
+    <div class="bg-pln-darkblue rounded-lg shadow-md p-6 text-white">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-3xl font-bold mb-2">Antrian Penilaian</h1>
@@ -92,7 +92,7 @@
                 <form method="POST" action="{{ route('hasil.calculate') }}">
                     @csrf
                     <button type="submit"
-                            class="w-full md:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 text-white font-medium rounded-lg transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]">
+                            class="w-full md:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-pln-lightblue hover:bg-pln-darkblue text-white font-medium rounded-lg transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]">
                         <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M2 20h20"></path>
                             <path d="M9 8h6"></path>

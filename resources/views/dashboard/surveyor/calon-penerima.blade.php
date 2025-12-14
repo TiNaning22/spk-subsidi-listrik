@@ -96,7 +96,7 @@
             <p class="text-gray-500 mt-2">Data calon penerima bantuan beserta informasi surveyor</p>
             <div>
             
-            @if($periodeAktif)
+            {{-- @if($periodeAktif)
             <div class="mt-2 flex items-center gap-2 text-sm">
                 <span class="px-2 py-1 bg-blue-100 text-blue-700 rounded">Periode: {{ $periodeAktif->nama_periode }}</span>
                 <span class="text-gray-500">
@@ -104,10 +104,10 @@
                     {{ \Carbon\Carbon::parse($periodeAktif->tanggal_selesai)->format('d M Y') }}
                 </span>
             </div>
-            @endif
+            @endif --}}
         </div>
         </div>
-        <a href="{{ route('surveyor.tambah-calon-penerima') }}" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-pln-darkblue to-pln-lightblue text-white rounded-lg hover:shadow-lg transition-all duration-200">
+        <a href="{{ route('surveyor.tambah-calon-penerima') }}" class="flex items-center gap-2 px-4 py-2 bg-pln-lightblue text-white rounded-lg hover:bg-pln-darkblue hover:shadow-lg transition-all duration-200">
             <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>

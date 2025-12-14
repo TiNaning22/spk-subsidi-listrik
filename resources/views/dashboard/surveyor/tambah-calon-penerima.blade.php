@@ -402,7 +402,7 @@
                 <button 
                     type="submit" 
                     id="submitBtn"
-                    class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pln-darkblue to-pln-lightblue text-white rounded-lg font-semibold hover:shadow-lg transition-all duration-200"
+                    class="flex items-center gap-2 px-6 py-3 bg-pln-lightblue text-white rounded-lg font-semibold hover:bg-pln-darkblue hover:shadow-lg transition-all duration-200"
                 >
                     <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
