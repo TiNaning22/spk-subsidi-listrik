@@ -119,7 +119,7 @@ Route::name('admin.')->group(function () {
     Route::get('/master/penilaian', [PenilaianController::class, 'index'])->name('master.penilaian');
     Route::get('/penilaian/{id}', [PenilaianController::class, 'create'])->name('penilaian');
     Route::post('/penilaian/store', [PenilaianController::class, 'store'])->name('penilaian.store');
-    Route::get('/detail/{id}', [PenilaianController::class, 'show'])->name('show');
+    Route::get('/penilaian/{id}/detail', [PenilaianController::class, 'show'])->name('show');
     Route::put('/update/{id}', [PenilaianController::class, 'update'])->name('update');
     Route::delete('/delete/{id}', [PenilaianController::class, 'destroy'])->name('destroy');
 });

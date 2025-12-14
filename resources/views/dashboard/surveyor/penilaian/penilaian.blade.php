@@ -4,7 +4,7 @@
 
 <div class="space-y-6" x-data="penilaianManager({{ json_encode($kriteriaData) }}, {{ json_encode($kandidat) }})">
     {{-- Header dengan Info Kandidat --}}
-    <div class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue rounded-lg shadow-md p-6 text-white">
+    <div class="bg-pln-darkblue rounded-lg shadow-md p-6 text-white">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm opacity-90 mb-1">Menilai Kandidat</p>
@@ -221,7 +221,7 @@
                 <button x-show="currentStep < totalSteps"
                         @click="nextStep()"
                         :disabled="!isStepComplete(currentStep)"
-                        :class="!isStepComplete(currentStep) ? 'bg-gray-300 cursor-not-allowed' : 'bg-gradient-to-r from-pln-darkblue to-pln-lightblue hover:shadow-lg'"
+                        :class="!isStepComplete(currentStep) ? 'bg-gray-300 cursor-not-allowed' : 'bg-pln-lightblue hover:bg-pln-darkblue hover:shadow-lg'"
                         class="px-6 py-3 text-white rounded-lg transition-all duration-200 font-medium flex items-center gap-2">
                     Selanjutnya
                     <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -232,7 +232,7 @@
                 <button x-show="currentStep === totalSteps"
                         @click="submitPenilaian()"
                         :disabled="filledCount < totalFields"
-                        :class="filledCount < totalFields ? 'bg-gray-300 cursor-not-allowed' : 'bg-gradient-to-r from-green-500 to-green-600 hover:shadow-lg'"
+                        :class="filledCount < totalFields ? 'bg-gray-300 cursor-not-allowed' : 'bg-pln-lightblue hover:bg-pln-darkblue hover:shadow-lg'"
                         class="px-6 py-3 text-white rounded-lg transition-all duration-200 font-medium flex items-center gap-2">
                     <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>

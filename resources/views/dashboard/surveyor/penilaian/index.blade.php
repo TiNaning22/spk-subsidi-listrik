@@ -194,7 +194,7 @@
                             {{-- Button Proses Penilaian (untuk kandidat pending) --}}
                             <template x-if="kandidat.status === 'pending'">
                                 <a :href="'/penilaian/' + kandidat.id" 
-                                   class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue hover:from-pln-lightblue hover:to-pln-darkblue text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 flex items-center space-x-2 shadow-md hover:shadow-lg">
+                                   class="bg-pln-lightblue text-white px-6 py-3 rounded-lg font-semibold hover:bg-pln-darkblue transition-all duration-200 flex items-center space-x-2 shadow-md hover:shadow-lg">
                                     <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>

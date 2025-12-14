@@ -29,7 +29,7 @@
              x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
 
             {{-- Header --}}
-            <div class="bg-gradient-to-r from-pln-darkblue to-pln-lightblue px-6 py-4 rounded-t-lg">
+            <div class="bg-pln-darkblue px-6 py-4 rounded-t-lg">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xl font-bold text-white">Detail Calon Penerima</h3>
                     <button @click="closeDetailModal()" 
@@ -144,11 +144,11 @@
                 </button>
 
                 {{-- Primary --}}
-                <button 
+                {{-- <button 
                     @click="openEditModal(detailData)"
-                    class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pln-darkblue to-pln-lightblue text-white rounded-lg font-semibold hover:shadow-lg transition-all">
+                    class="flex items-center gap-2 px-6 py-3 bg-pln-lightblue text-white rounded-lg font-semibold hover:bg-pln-darkblue hover:shadow-lg transition-all">
                     Edit Data
-                </button>
+                </button> --}}
 
             </div>
         </div>

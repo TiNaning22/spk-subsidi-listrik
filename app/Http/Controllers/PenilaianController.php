@@ -211,7 +211,7 @@ class PenilaianController extends Controller
         try {
             $data = $this->penilaianService->getPenilaianDetail($id);
 
-            return view('dashboard.surveyor.penilaian.show', [
+            return view('dashboard.surveyor.penilaian.detail-penilaian-kandidat', [
                 'kandidat' => $data['kandidat'],
                 'penilaianByKriteria' => $data['penilaian_by_kriteria'],
                 'periodeAktif' => $data['periode']
@@ -220,7 +220,7 @@ class PenilaianController extends Controller
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::error('Kandidat not found: ' . $id);
 
-            return redirect()->route('penilaian.index')
+            return redirect()->route('admin.master.penilaian')
                 ->with('error', 'Kandidat tidak ditemukan atau bukan dari periode aktif');
 
         } catch (\Exception $e) {
@@ -231,7 +231,7 @@ class PenilaianController extends Controller
                     ->with('info', 'Kandidat ini belum dinilai.');
             }
 
-            return redirect()->route('penilaian.index')
+            return redirect()->route('admin.master.penilaian')
                 ->with('error', 'Terjadi kesalahan saat memuat detail penilaian');
         }
     }

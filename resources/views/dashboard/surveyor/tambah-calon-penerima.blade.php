@@ -308,24 +308,18 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {{-- Surveyor --}}
                 <div>
-                    <label for="user_id" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label for="user_id_display" class="block text-sm font-semibold text-gray-700 mb-2">
                         Surveyor <span class="text-red-500">*</span>
                     </label>
-                    <select 
-                        id="user_id" 
-                        name="user_id" 
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pln-lightblue focus:border-transparent transition-all @error('user_id') border-red-300 @enderror"
-                        required
-                    >
-                        <option value="">-- Pilih Surveyor --</option>
-                        @foreach($surveyors as $surveyor)
-                            <option value="{{ $surveyor->id }}" {{ old('user_id') == $surveyor->id ? 'selected' : '' }}>
-                                {{ $surveyor->name }} ({{ $surveyor->email }})
-                            </option>
-                        @endforeach
-                    </select>
-                    <div id="error-user_id" class="text-red-500 text-xs mt-1 hidden"></div>
-                    <p class="text-xs text-gray-500 mt-1">Pilih surveyor yang akan bertugas</p>
+                    <input 
+                        type="text" 
+                        id="user_id_display" 
+                        value="{{ auth()->user()->name }} ({{ auth()->user()->email }})"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700"
+                        readonly
+                    />
+                    <input type="hidden" name="user_id" value="{{ auth()->id() }}">
+                    <p class="text-xs text-gray-500 mt-1">Anda Surveyor yang sedang bertugas</p>
                 </div>
 
                 {{-- Status --}}
