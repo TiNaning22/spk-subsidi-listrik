@@ -129,7 +129,10 @@ Route::prefix('hasil')->name('hasil.')->group(function () {
     Route::get('/detail/{id}', [HasilPerhitunganController::class, 'show'])->name('show');
     Route::post('/calculate', [HasilPerhitunganController::class, 'calculate'])->name('calculate');
     Route::post('/recalculate-normalization', [HasilPerhitunganController::class, 'recalculateNormalization'])->name('recalculate');
-    Route::get('/export', [HasilPerhitunganController::class, 'export'])->name('export');
+    Route::get('/perhitungan/export', [HasilPerhitunganController::class, 'export'])->name('export');
+    Route::get('perhitugnan/export/excel', [HasilPerhitunganController::class, 'exportExcel'])->name('perhitungan.export.excel');
+    Route::get('/export/pdf', [HasilPerhitunganController::class, 'exportPdf'])
+    ->name('perhitungan.export.pdf');
 });
 
 Route::name('admin.')->group(function () {

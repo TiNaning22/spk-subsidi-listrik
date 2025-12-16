@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\SMARTCalculationService;
-use App\Services\PeriodeService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use App\Services\PeriodeService;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\HasilPerhitunganExport;
+use App\Services\SMARTCalculationService;
 
 class HasilPerhitunganController extends Controller
 {
@@ -210,29 +212,118 @@ class HasilPerhitunganController extends Controller
     /**
      * Export hasil perhitungan
      */
-    public function export(Request $request)
+public function exportExcel(Request $request)
     {
         try {
             $periodeAktif = $this->periodeService->getPeriodeAktif();
 
             if (!$periodeAktif) {
                 return redirect()->back()
-                    ->with('error', 'Tidak ada periode aktif');
+                    ->with('error', 'Tidak ada periode aktif untuk di-export');
             }
 
-            $data = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
+            // Ambil data hasil perhitungan
+            $hasilPerhitungan = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
 
-            // TODO: Implement export logic (Excel, PDF, CSV)
-            // return Excel::download(new HasilPerhitunganExport($data), 'hasil-perhitungan.xlsx');
+            // Convert to collection if array
+            if (is_array($hasilPerhitungan)) {
+                $hasilPerhitungan = collect($hasilPerhitungan);
+            }
 
-            return redirect()->back()
-                ->with('info', 'Fitur export sedang dalam pengembangan');
+            if ($hasilPerhitungan->isEmpty()) {
+                return redirect()->back()
+                    ->with('warning', 'Tidak ada data untuk di-export');
+            }
+
+            // Generate filename
+            $filename = 'Hasil_Perhitungan_' . 
+                        str_replace(' ', '_', $periodeAktif->nama_periode) . '_' . 
+                        date('YmdHis') . '.xlsx';
+
+            // Export menggunakan Laravel Excel
+            return Excel::download(
+                new HasilPerhitunganExport($hasilPerhitungan, $periodeAktif), 
+                $filename
+            );
 
         } catch (\Exception $e) {
-            Log::error('Error exporting hasil: ' . $e->getMessage());
+            Log::error('Error exporting Excel: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
 
             return redirect()->back()
-                ->with('error', 'Terjadi kesalahan saat export');
+                ->with('error', 'Terjadi kesalahan saat export Excel: ' . $e->getMessage());
+        }
+    }
+
+    public function exportCsv(Request $request)
+    {
+        try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                return redirect()->back()
+                    ->with('error', 'Tidak ada periode aktif untuk di-export');
+            }
+
+            $hasilPerhitungan = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
+
+            if ($hasilPerhitungan->isEmpty()) {
+                return redirect()->back()
+                    ->with('warning', 'Tidak ada data untuk di-export');
+            }
+
+            // Generate filename
+            $filename = 'Hasil_Perhitungan_' . 
+                        str_replace(' ', '_', $periodeAktif->nama_periode) . '_' . 
+                        date('YmdHis') . '.csv';
+
+            // Set headers untuk download CSV
+            $headers = [
+                'Content-Type' => 'text/csv',
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            ];
+
+            // Callback untuk generate CSV
+            $callback = function() use ($hasilPerhitungan) {
+                $file = fopen('php://output', 'w');
+
+                // Header CSV
+                fputcsv($file, [
+                    'Peringkat',
+                    'Nama Kepala Keluarga',
+                    'No. KK',
+                    'Alamat',
+                    'Skor Akhir',
+                    'Status Rekomendasi',
+                    'Tanggal Perhitungan'
+                ]);
+
+                // Data rows
+                foreach ($hasilPerhitungan as $item) {
+                    fputcsv($file, [
+                        $item->peringkat,
+                        $item->calonPenerima->nama_kepala_keluarga ?? 'N/A',
+                        $item->calonPenerima->no_kk ?? 'N/A',
+                        $item->calonPenerima->alamat ?? 'N/A',
+                        number_format($item->skor_akhir_smart, 3),
+                        $item->status_rekomendasi,
+                        \Carbon\Carbon::parse($item->created_at)->format('d/m/Y H:i')
+                    ]);
+                }
+
+                fclose($file);
+            };
+
+            return response()->stream($callback, 200, $headers);
+
+        } catch (\Exception $e) {
+            Log::error('Error exporting CSV: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat export CSV: ' . $e->getMessage());
         }
     }
 

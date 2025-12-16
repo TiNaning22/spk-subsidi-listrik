@@ -348,12 +348,14 @@
 </div>
 
 <script>
+// Update script Alpine.js di bagian bawah view
 function laporanManager() {
     return {
         searchQuery: '',
         statusFilter: '',
         showDetailModal: false,
         detailData: {},
+        isExporting: false,
 
         searchFilter(nama, nik, status) {
             if (this.searchQuery === '' && this.statusFilter === '') return true;
@@ -375,22 +377,6 @@ function laporanManager() {
             };
             return names[criterion] || criterion.replace(/_/g, ' ');
         },
-
-        // openDetailModal(item) {
-        //     this.detailData = { ...item };
-            
-        //     // Pastikan detail_skor adalah object jika string JSON
-        //     if (typeof this.detailData.detail_skor === 'string') {
-        //         try {
-        //             this.detailData.detail_skor = JSON.parse(this.detailData.detail_skor);
-        //         } catch (e) {
-        //             this.detailData.detail_skor = {};
-        //         }
-        //     }
-            
-        //     this.showDetailModal = true;
-        //     document.body.style.overflow = 'hidden';
-        // },
 
         openDetailModal(item) {
             // Pastikan struktur data sesuai dengan controller
@@ -450,16 +436,133 @@ function laporanManager() {
             document.body.style.overflow = 'auto';
         },
 
-        exportPDF() {
-            const periodeName = "{{ $periodeAktif->nama_periode ?? 'Laporan' }}";
-            alert(`Export PDF untuk periode: ${periodeName}`);
-            console.log('Export PDF untuk data:', this.filteredData);
+        /**
+         * Export ke PDF
+         */
+        async exportPDF() {
+            if (this.isExporting) return;
+            
+            this.isExporting = true;
+            
+            try {
+                // Show loading
+                this.showNotification('Memproses export PDF...', 'info');
+                
+                // Redirect to export PDF route
+                window.location.href = '{{ route("hasil.perhitungan.export.pdf") }}';
+                
+                // Reset after delay
+                setTimeout(() => {
+                    this.isExporting = false;
+                    this.showNotification('Export PDF berhasil!', 'success');
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Error exporting PDF:', error);
+                this.showNotification('Gagal export PDF: ' + error.message, 'error');
+                this.isExporting = false;
+            }
         },
 
-        exportExcel() {
-            const periodeName = "{{ $periodeAktif->nama_periode ?? 'Laporan' }}";
-            alert(`Export Excel untuk periode: ${periodeName}`);
-            console.log('Export Excel untuk data:', this.filteredData);
+        /**
+         * Export ke Excel
+         */
+        async exportExcel() {
+            if (this.isExporting) return;
+            
+            this.isExporting = true;
+            
+            try {
+                // Show loading
+                this.showNotification('Memproses export Excel...', 'info');
+                
+                // Redirect to export Excel route
+                window.location.href = '{{ route("hasil.perhitungan.export.excel") }}';
+                
+                // Reset after delay
+                setTimeout(() => {
+                    this.isExporting = false;
+                    this.showNotification('Export Excel berhasil!', 'success');
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Error exporting Excel:', error);
+                this.showNotification('Gagal export Excel: ' + error.message, 'error');
+                this.isExporting = false;
+            }
+        },
+
+        /**
+         * Export ke CSV
+         */
+        async exportCSV() {
+            if (this.isExporting) return;
+            
+            this.isExporting = true;
+            
+            try {
+                // Show loading
+                this.showNotification('Memproses export CSV...', 'info');
+                
+                // Redirect to export CSV route
+                window.location.href = '{{ route("hasil.export") }}';
+                
+                // Reset after delay
+                setTimeout(() => {
+                    this.isExporting = false;
+                    this.showNotification('Export CSV berhasil!', 'success');
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Error exporting CSV:', error);
+                this.showNotification('Gagal export CSV: ' + error.message, 'error');
+                this.isExporting = false;
+            }
+        },
+
+        /**
+         * Export detail single kandidat ke PDF
+         */
+        // async exportDetailPDF(hasilId) {
+        //     if (this.isExporting) return;
+            
+        //     this.isExporting = true;
+            
+        //     try {
+        //         this.showNotification('Memproses export detail...', 'info');
+                
+        //         window.location.href = `/hasil/perhitungan/export/detail/${hasilId}/pdf`;
+                
+        //         setTimeout(() => {
+        //             this.isExporting = false;
+        //             this.showNotification('Export detail berhasil!', 'success');
+        //         }, 2000);
+                
+        //     } catch (error) {
+        //         console.error('Error exporting detail PDF:', error);
+        //         this.showNotification('Gagal export detail PDF: ' + error.message, 'error');
+        //         this.isExporting = false;
+        //     }
+        // },
+
+        /**
+         * Show notification (gunakan library notifikasi atau implementasi sendiri)
+         */
+        showNotification(message, type) {
+            // Implementasi sederhana dengan alert
+            // Anda bisa ganti dengan library seperti SweetAlert2 atau Toastr
+            
+            // Jika menggunakan SweetAlert2:
+            // Swal.fire({
+            //     title: type === 'success' ? 'Berhasil!' : type === 'error' ? 'Error!' : 'Info',
+            //     text: message,
+            //     icon: type,
+            //     timer: 3000,
+            //     showConfirmButton: false
+            // });
+            
+            // Implementasi sederhana:
+            console.log(`[${type.toUpperCase()}] ${message}`);
         }
     }
 }
