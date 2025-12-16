@@ -58,6 +58,90 @@
         </div>
     </div>
 
+    {{-- Notification Alert --}}
+    <div x-show="alertState.show" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 transform translate-y-2"
+         x-transition:enter-end="opacity-100 transform translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 transform translate-y-0"
+         x-transition:leave-end="opacity-0 transform translate-y-2"
+         class="fixed top-4 right-4 z-50 max-w-sm w-full">
+        <div class="rounded-lg border p-4 shadow-lg"
+             :class="{
+                 'bg-green-50 border-green-200': alertState.type === 'success',
+                 'bg-red-50 border-red-200': alertState.type === 'danger',
+                 'bg-amber-50 border-amber-200': alertState.type === 'warning',
+                 'bg-blue-50 border-blue-200': alertState.type === 'info'
+             }">
+            <div class="flex gap-3">
+                {{-- Icon --}}
+                <div class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                     :class="{
+                         'text-green-600': alertState.type === 'success',
+                         'text-red-600': alertState.type === 'danger',
+                         'text-amber-600': alertState.type === 'warning',
+                         'text-blue-600': alertState.type === 'info'
+                     }">
+                    <svg x-show="alertState.type === 'success'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <svg x-show="alertState.type === 'danger'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                    <svg x-show="alertState.type === 'warning'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <svg x-show="alertState.type === 'info'" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </div>
+
+                {{-- Content --}}
+                <div class="flex-1">
+                    <p class="font-semibold" 
+                       :class="{
+                           'text-green-800': alertState.type === 'success',
+                           'text-red-800': alertState.type === 'danger',
+                           'text-amber-800': alertState.type === 'warning',
+                           'text-blue-800': alertState.type === 'info'
+                       }">
+                        <span x-text="alertState.title"></span>
+                    </p>
+                    <div class="text-sm mt-1"
+                         :class="{
+                             'text-green-700': alertState.type === 'success',
+                             'text-red-700': alertState.type === 'danger',
+                             'text-amber-700': alertState.type === 'warning',
+                             'text-blue-700': alertState.type === 'info'
+                         }">
+                        <span x-text="alertState.message"></span>
+                    </div>
+                </div>
+
+                {{-- Close Button --}}
+                <button @click="closeAlert()" class="flex-shrink-0 hover:opacity-70 transition-opacity"
+                        :class="{
+                            'text-green-600': alertState.type === 'success',
+                            'text-red-600': alertState.type === 'danger',
+                            'text-amber-600': alertState.type === 'warning',
+                            'text-blue-600': alertState.type === 'info'
+                        }">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
     {{-- Warning jika tidak ada periode aktif --}}
     @if(!$periodeAktif)
     <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
@@ -356,6 +440,12 @@ function laporanManager() {
         showDetailModal: false,
         detailData: {},
         isExporting: false,
+        alertState: {
+            show: false,
+            type: 'success',
+            title: '',
+            message: ''
+        },
 
         searchFilter(nama, nik, status) {
             if (this.searchQuery === '' && this.statusFilter === '') return true;
@@ -446,7 +536,7 @@ function laporanManager() {
             
             try {
                 // Show loading
-                this.showNotification('Memproses export PDF...', 'info');
+                this.showNotification('info', 'Tunggu Sebentar', 'Memproses export PDF...');
                 
                 // Redirect to export PDF route
                 window.location.href = '{{ route("hasil.perhitungan.export.pdf") }}';
@@ -454,12 +544,12 @@ function laporanManager() {
                 // Reset after delay
                 setTimeout(() => {
                     this.isExporting = false;
-                    this.showNotification('Export PDF berhasil!', 'success');
+                    this.showNotification('success', 'Berhasil', 'Export PDF berhasil!');
                 }, 2000);
                 
             } catch (error) {
                 console.error('Error exporting PDF:', error);
-                this.showNotification('Gagal export PDF: ' + error.message, 'error');
+                this.showNotification('error', 'Gagal', 'Gagal export PDF: ' + error.message, );
                 this.isExporting = false;
             }
         },
@@ -474,7 +564,7 @@ function laporanManager() {
             
             try {
                 // Show loading
-                this.showNotification('Memproses export Excel...', 'info');
+                this.showNotification('info', 'Tunggu Sebentar', 'Memproses export Excel...');
                 
                 // Redirect to export Excel route
                 window.location.href = '{{ route("hasil.perhitungan.export.excel") }}';
@@ -482,12 +572,12 @@ function laporanManager() {
                 // Reset after delay
                 setTimeout(() => {
                     this.isExporting = false;
-                    this.showNotification('Export Excel berhasil!', 'success');
+                    this.showNotification('success', 'Berhasil', 'Export Excel berhasil!');
                 }, 2000);
                 
             } catch (error) {
                 console.error('Error exporting Excel:', error);
-                this.showNotification('Gagal export Excel: ' + error.message, 'error');
+                this.showNotification('error', 'Gagal', 'Gagal export Excel: ' + error.message, );
                 this.isExporting = false;
             }
         },
@@ -545,25 +635,26 @@ function laporanManager() {
         //     }
         // },
 
-        /**
-         * Show notification (gunakan library notifikasi atau implementasi sendiri)
-         */
-        showNotification(message, type) {
-            // Implementasi sederhana dengan alert
-            // Anda bisa ganti dengan library seperti SweetAlert2 atau Toastr
+        showNotification(type, title, message) {
+            this.alertState = {
+                show: true,
+                type: type,
+                title: title,
+                message: message
+            };
             
-            // Jika menggunakan SweetAlert2:
-            // Swal.fire({
-            //     title: type === 'success' ? 'Berhasil!' : type === 'error' ? 'Error!' : 'Info',
-            //     text: message,
-            //     icon: type,
-            //     timer: 3000,
-            //     showConfirmButton: false
-            // });
-            
-            // Implementasi sederhana:
-            console.log(`[${type.toUpperCase()}] ${message}`);
-        }
+            // Auto hide setelah 5 detik untuk success, 8 detik untuk error
+            const duration = type === 'success' ? 5000 : 8000;
+            setTimeout(() => {
+                if (this.alertState.show) {
+                    this.alertState.show = false;
+                }
+            }, duration);
+        },
+
+        closeAlert() {
+            this.alertState.show = false;
+        },
     }
 }
 </script>
