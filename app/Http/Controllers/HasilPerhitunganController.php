@@ -155,7 +155,7 @@ class HasilPerhitunganController extends Controller
                 ], 200);
             }
 
-            return redirect()->route('master.penilaian')
+            return redirect()->route('admin.master.penilaian')
                 ->with('success', "Perhitungan SMART berhasil untuk {$result['total_kandidat']} kandidat");
 
         } catch (\Exception $e) {

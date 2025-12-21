@@ -17,7 +17,7 @@ class PeriodeSeeder extends Seeder
             'nama_periode' => 'Periode 2025-1',
             'kode_periode' => '2025-1',
             'tanggal_mulai' => '2025-01-01',
-            'tanggal_selesai' => '2026-001-01',
+            'tanggal_selesai' => '2026-01-01',
             'is_active' => true,
             'status' => 'aktif'
         ]);

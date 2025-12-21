@@ -145,7 +145,7 @@
                         <div class="flex items-start space-x-4">
                             {{-- Avatar & Status --}}
                             <div class="relative">
-                                <div class="w-12 h-12 bg-gradient-to-br from-pln-darkblue to-pln-lightblue rounded-full flex items-center justify-center text-white font-semibold text-lg"
+                                <div class="w-12 h-12 bg-pln-lightblue rounded-full flex items-center justify-center text-white font-semibold text-lg"
                                      x-text="kandidat.nama.charAt(0)"></div>
                                 <div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-2 border-white flex items-center justify-center"
                                      :class="kandidat.status === 'pending' ? 'bg-red-500' : 'bg-green-500'">
