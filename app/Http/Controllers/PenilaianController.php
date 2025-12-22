@@ -206,7 +206,7 @@ class PenilaianController extends Controller
     /**
      * Display the specified assessment
      */
-    public function show($id)
+    public function showOld($id)
     {
         try {
             $data = $this->penilaianService->getPenilaianDetail($id);
@@ -215,6 +215,52 @@ class PenilaianController extends Controller
                 'kandidat' => $data['kandidat'],
                 'penilaianByKriteria' => $data['penilaian_by_kriteria'],
                 'periodeAktif' => $data['periode']
+            ]);
+
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            Log::error('Kandidat not found: ' . $id);
+
+            return redirect()->route('admin.master.penilaian')
+                ->with('error', 'Kandidat tidak ditemukan atau bukan dari periode aktif');
+
+        } catch (\Exception $e) {
+            Log::error('Error showing penilaian: ' . $e->getMessage());
+
+            if ($e->getMessage() === 'Kandidat ini belum dinilai') {
+                return redirect()->route('penilaian.create', $id)
+                    ->with('info', 'Kandidat ini belum dinilai.');
+            }
+
+            return redirect()->route('admin.master.penilaian')
+                ->with('error', 'Terjadi kesalahan saat memuat detail penilaian');
+        }
+    }
+
+    public function show($id)
+    {
+        try {
+            $data = $this->penilaianService->getPenilaianDetail($id);
+            
+            // Get periode aktif for additional context
+            $periodeAktif = $data['periode'];
+            
+            // Get stats if needed by the view
+            $kandidatData = \App\Models\CalonPenerima::where('periode_id', $periodeAktif->id)->get();
+            $stats = [
+                'belum_dinilai' => $kandidatData->where('status', 'pending')->count(),
+                'sudah_dinilai' => $kandidatData->whereIn('status', ['dinilai', 'final'])->count(),
+                'rata_skor' => 0
+            ];
+
+            // Get kriteria structure for the view
+            $kriteriaStructure = $this->penilaianService->getKriteriaStructure($periodeAktif->id);
+
+            return view('dashboard.surveyor.penilaian.detail-penilaian-kandidat', [
+                'kandidat' => $data['kandidat'],
+                'penilaianByKriteria' => $data['penilaian_by_kriteria'],
+                'periodeAktif' => $periodeAktif,
+                'stats' => $stats,
+                'kriteriaStructure' => $kriteriaStructure  // Add this line
             ]);
 
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {

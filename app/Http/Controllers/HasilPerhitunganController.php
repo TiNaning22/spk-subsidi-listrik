@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Services\PeriodeService;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
@@ -153,7 +155,7 @@ class HasilPerhitunganController extends Controller
                 ], 200);
             }
 
-            return redirect()->route('master.penilaian')
+            return redirect()->route('admin.master.penilaian')
                 ->with('success', "Perhitungan SMART berhasil untuk {$result['total_kandidat']} kandidat");
 
         } catch (\Exception $e) {
@@ -212,7 +214,7 @@ class HasilPerhitunganController extends Controller
     /**
      * Export hasil perhitungan
      */
-public function exportExcel(Request $request)
+    public function exportExcel(Request $request)
     {
         try {
             $periodeAktif = $this->periodeService->getPeriodeAktif();
@@ -223,7 +225,9 @@ public function exportExcel(Request $request)
             }
 
             // Ambil data hasil perhitungan
-            $hasilPerhitungan = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
+            // $hasilPerhitungan = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
+            $data = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
+            $hasilPerhitungan = $data['hasil'];
 
             // Convert to collection if array
             if (is_array($hasilPerhitungan)) {
@@ -324,6 +328,62 @@ public function exportExcel(Request $request)
 
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat export CSV: ' . $e->getMessage());
+        }
+    }
+
+    public function exportPdf(Request $request)
+    {
+        try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                return redirect()->back()
+                    ->with('error', 'Tidak ada periode aktif untuk di-export');
+            }
+
+            // Ambil data hasil perhitungan
+            // $hasilPerhitungan = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
+            $data = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
+            $hasilPerhitungan = $data['hasil'];
+
+            if ($hasilPerhitungan->isEmpty()) {
+                return redirect()->back()
+                    ->with('warning', 'Tidak ada data untuk di-export');
+            }
+
+            // Hitung statistik
+            $stats = [
+                'total_kandidat' => $hasilPerhitungan->count(),
+                'layak' => $hasilPerhitungan->where('status_rekomendasi', 'Layak')->count(),
+                'tidak_layak' => $hasilPerhitungan->where('status_rekomendasi', 'Tidak Layak')->count(),
+                'rata_rata_skor' => $hasilPerhitungan->avg('skor_akhir_smart'),
+            ];
+
+            // Generate PDF
+            $pdf = Pdf::loadView('pdf.hasil-perhitungan-pdf', [
+                'hasilPerhitungan' => $hasilPerhitungan,
+                'periode' => $periodeAktif,
+                'stats' => $stats
+            ]);
+
+            // Set paper dan orientasi
+            $pdf->setPaper('A4', 'landscape');
+
+            // Generate filename
+            $filename = 'Laporan_Hasil_' . 
+                        str_replace(' ', '_', $periodeAktif->nama_periode) . '_' . 
+                        date('YmdHis') . '.pdf';
+
+            // Download PDF
+            return $pdf->download($filename);
+
+        } catch (\Exception $e) {
+            Log::error('Error exporting PDF: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat export PDF: ' . $e->getMessage());
         }
     }
 

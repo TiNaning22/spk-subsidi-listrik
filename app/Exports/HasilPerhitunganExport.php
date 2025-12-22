@@ -2,16 +2,18 @@
 
 namespace App\Exports;
 
-use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithStyles;
+use Illuminate\Support\Carbon;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use App\Services\SMARTCalculationService;
+use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Style\Border;
 
 class HasilPerhitunganExport implements 
     FromCollection, 
@@ -23,7 +25,7 @@ class HasilPerhitunganExport implements
 {
     protected $hasilPerhitungan;
     protected $periode;
-
+    
     public function __construct($hasilPerhitungan, $periode)
     {
         $this->hasilPerhitungan = $hasilPerhitungan;
@@ -35,7 +37,9 @@ class HasilPerhitunganExport implements
      */
     public function collection()
     {
-        return $this->hasilPerhitungan;
+        // Pastikan collection berisi model individual, bukan nested collection
+        // Gunakan all() jika $hasilPerhitungan adalah QueryBuilder
+        return collect($this->hasilPerhitungan)->values();
     }
 
     /**
@@ -61,13 +65,13 @@ class HasilPerhitunganExport implements
     public function map($row): array
     {
         return [
-            $row->peringkat,
+            $row->peringkat ?? 'N/A',
             $row->calonPenerima->nama_kepala_keluarga ?? 'N/A',
             $row->calonPenerima->no_kk ?? 'N/A',
             $row->calonPenerima->alamat ?? 'N/A',
-            number_format($row->skor_akhir_smart, 3),
-            $row->status_rekomendasi,
-            \Carbon\Carbon::parse($row->created_at)->format('d/m/Y H:i')
+            number_format($row->skor_akhir_smart ?? 0, 3),
+            $row->status_rekomendasi ?? 'N/A',
+            $row->created_at ? \Carbon\Carbon::parse($row->created_at)->format('d/m/Y H:i') : 'N/A'
         ];
     }
 
@@ -137,7 +141,7 @@ class HasilPerhitunganExport implements
                         'bold' => true
                     ]
                 ]);
-            } else {
+            } elseif ($status === 'Tidak Layak') {
                 $sheet->getStyle('F' . $i)->applyFromArray([
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
