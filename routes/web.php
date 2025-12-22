@@ -83,6 +83,8 @@ Route::post('/user', [AuthController::class, 'register'])->name('register.user')
 
 Route::name('admin.')->group(function () {
     Route::get('user', [AuthController::class, 'index'])->name('user');
+    Route::get('/profile', [AuthController::class, 'editProfile'])->name('profile.edit');
+    Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
 });
 
 Route::get('/hasil-perhitungan', function () {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Exception;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Services\PeriodeService;
 use App\Mail\UserRegistrationMail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -17,6 +18,14 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+
+    protected $periodeService;
+
+    public function __construct(PeriodeService $periodeService)
+    {
+        $this->periodeService = $periodeService;
+    }
+
     /**
      * Show registration form
      */
@@ -313,8 +322,10 @@ class AuthController extends Controller
     public function editProfile()
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
             $user = Auth::user();
-            return view('profile.edit', compact('user'));
+            return view('auth.edit-profile', compact('user', 'periodeAktif'));
         } catch (Exception $e) {
             Log::error('Error loading edit profile form: ' . $e->getMessage());
             return back()->with('error', 'Gagal memuat halaman edit profil');
