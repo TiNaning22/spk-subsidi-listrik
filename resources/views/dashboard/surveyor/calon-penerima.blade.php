@@ -167,7 +167,7 @@
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <x-stats-card 
             title="Total Calon" 
-            :value="$calonPenerima->count()"
+            :value="$totalCalonAll"
             subtitle="Seluruh calon penerima"
             bgColor="bg-pln-softblue"
             borderColor="border-pln-lightblue">
@@ -374,6 +374,11 @@
                 </tbody>
             </table>
         </div>
+        @if($calonPenerima->hasPages())
+<div class="px-6 py-4 border-t border-gray-200">
+    {{ $calonPenerima->links('vendor.pagination.tailwind') }}
+</div>
+@endif
     </div>
 
     {{-- Detail Modal --}}

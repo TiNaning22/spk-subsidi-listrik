@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             // PeriodeSeeder::class,
             KriteriaSeeder::class,
+            CalonPenerimaSeeder::class,
+            PenilaianSeeder::class,
             // KriteriaUtamaSeeder::class,
             // SubKriteriaSeeder::class,
             // ParameterNilaiSeeder::class,

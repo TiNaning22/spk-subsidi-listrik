@@ -28,9 +28,11 @@ class HasilPerhitunganController extends Controller
     /**
      * Display hasil perhitungan SMART
      */
-    public function index(Request $request)
+    public function indexOld(Request $request)
     {
         try {
+            // $periodeList = $this->periodeService->getAllPeriodes();
+
             $periodeAktif = $this->periodeService->getPeriodeAktif();
 
             if (!$periodeAktif) {
@@ -46,6 +48,7 @@ class HasilPerhitunganController extends Controller
             );
 
             return view('dashboard.admin.laporan.hasil-perhitungan', [
+                // 'periodeList' => $periodeList,
                 'hasilList' => $hasilPerhitungan['hasil'],
                 'stats' => $hasilPerhitungan['stats'],
                 'periodeAktif' => $hasilPerhitungan['periode']
@@ -58,6 +61,50 @@ class HasilPerhitunganController extends Controller
                 ->with('error', 'Terjadi kesalahan saat memuat hasil perhitungan');
         }
     }
+
+    public function index(Request $request)
+    {
+        try {
+            $periodeList = $this->periodeService->getAllPeriodes();
+
+            // Ambil periode dari dropdown
+            $periodeId = $request->get('periode_id');
+
+            if ($periodeId) {
+                $periodeAktif = \App\Models\Periode::find($periodeId);
+
+            } else {
+                $periodeAktif = $this->periodeService->getPeriodeAktif();
+            }
+
+            if (!$periodeAktif) {
+                return redirect()->route('periode.create')
+                    ->with('warning', 'Tidak ada periode aktif.');
+            }
+
+            $perPage = $request->get('per_page', 20);
+
+            $hasilPerhitungan = $this->smartService->getHasilPerhitungan(
+                $periodeAktif->id,
+                true,
+                $perPage
+            );
+
+            return view('dashboard.admin.laporan.hasil-perhitungan', [
+                'periodeList' => $periodeList,
+                'hasilList' => $hasilPerhitungan['hasil'],
+                'stats' => $hasilPerhitungan['stats'],
+                'periodeAktif' => $periodeAktif
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error loading hasil perhitungan: ' . $e->getMessage());
+
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat memuat hasil perhitungan');
+        }
+    }
+
 
     /**
      * Show detail perhitungan untuk kandidat

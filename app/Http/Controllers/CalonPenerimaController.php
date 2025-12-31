@@ -84,7 +84,8 @@ class CalonPenerimaController extends Controller
                 })
                 ->latest()
                 ->paginate(20);
-
+            
+            $totalCalonAll = CalonPenerima::where('periode_id', $periodeAktif->id)->count();
             $totalPending = CalonPenerima::where('periode_id', $periodeAktif->id)
                 ->where('status', 'pending')
                 ->count();
@@ -102,7 +103,8 @@ class CalonPenerimaController extends Controller
                 'totalPending',
                 'totalDinilai',
                 'totalFinal',
-                'totalCalon'
+                'totalCalon',
+                'totalCalonAll'
             ));
             
         } catch (\Exception $e) {
