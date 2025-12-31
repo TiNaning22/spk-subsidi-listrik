@@ -32,7 +32,10 @@ class AuthController extends Controller
     public function showRegisterForm()
     {
         try {
-            return view('auth.register');
+
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            return view('dashboard.admin.create.tambah-user', compact('periodeAktif'));
         } catch (Exception $e) {
             Log::error('Error loading register form: ' . $e->getMessage());
             return back()->with('error', 'Gagal memuat halaman registrasi');
@@ -558,6 +561,8 @@ class AuthController extends Controller
     public function index(Request $request)
     {
         try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
             // Check authorization
             $user = Auth::user();
             if ($user->role !== 'admin') {
@@ -600,7 +605,7 @@ class AuthController extends Controller
                 ]);
             }
 
-            return view('dashboard.admin.user', compact('users'));
+            return view('dashboard.admin.user', compact('users', 'periodeAktif'));
 
         } catch (Exception $e) {
             Log::error('Error retrieving users: ' . $e->getMessage());

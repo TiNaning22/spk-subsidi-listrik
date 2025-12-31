@@ -526,10 +526,7 @@ function laporanManager() {
             document.body.style.overflow = 'auto';
         },
 
-        /**
-         * Export ke PDF
-         */
-        async exportPDF() {
+       async exportPDF() {
             if (this.isExporting) return;
             
             this.isExporting = true;
@@ -537,6 +534,16 @@ function laporanManager() {
             try {
                 // Show loading
                 this.showNotification('info', 'Tunggu Sebentar', 'Memproses export PDF...');
+                
+                // Fetch untuk cek data terlebih dahulu
+                const checkResponse = await fetch('{{ route("hasil.perhitungan.check.data") }}');
+                const checkData = await checkResponse.json();
+                
+                if (!checkData.has_data) {
+                    this.showNotification('warning', 'Tidak Ada Data', checkData.message);
+                    this.isExporting = false;
+                    return;
+                }
                 
                 // Redirect to export PDF route
                 window.location.href = '{{ route("hasil.perhitungan.export.pdf") }}';
@@ -549,7 +556,7 @@ function laporanManager() {
                 
             } catch (error) {
                 console.error('Error exporting PDF:', error);
-                this.showNotification('error', 'Gagal', 'Gagal export PDF: ' + error.message, );
+                this.showNotification('error', 'Gagal', 'Gagal export PDF: ' + error.message);
                 this.isExporting = false;
             }
         },
@@ -566,6 +573,16 @@ function laporanManager() {
                 // Show loading
                 this.showNotification('info', 'Tunggu Sebentar', 'Memproses export Excel...');
                 
+                // Fetch untuk cek data terlebih dahulu
+                const checkResponse = await fetch('{{ route("hasil.perhitungan.check.data") }}');
+                const checkData = await checkResponse.json();
+                
+                if (!checkData.has_data) {
+                    this.showNotification('warning', 'Tidak Ada Data', checkData.message);
+                    this.isExporting = false;
+                    return;
+                }
+                
                 // Redirect to export Excel route
                 window.location.href = '{{ route("hasil.perhitungan.export.excel") }}';
                 
@@ -577,63 +594,10 @@ function laporanManager() {
                 
             } catch (error) {
                 console.error('Error exporting Excel:', error);
-                this.showNotification('error', 'Gagal', 'Gagal export Excel: ' + error.message, );
+                this.showNotification('error', 'Gagal', 'Gagal export Excel: ' + error.message);
                 this.isExporting = false;
             }
         },
-
-        /**
-         * Export ke CSV
-         */
-        async exportCSV() {
-            if (this.isExporting) return;
-            
-            this.isExporting = true;
-            
-            try {
-                // Show loading
-                this.showNotification('Memproses export CSV...', 'info');
-                
-                // Redirect to export CSV route
-                window.location.href = '{{ route("hasil.export") }}';
-                
-                // Reset after delay
-                setTimeout(() => {
-                    this.isExporting = false;
-                    this.showNotification('Export CSV berhasil!', 'success');
-                }, 2000);
-                
-            } catch (error) {
-                console.error('Error exporting CSV:', error);
-                this.showNotification('Gagal export CSV: ' + error.message, 'error');
-                this.isExporting = false;
-            }
-        },
-
-        /**
-         * Export detail single kandidat ke PDF
-         */
-        // async exportDetailPDF(hasilId) {
-        //     if (this.isExporting) return;
-            
-        //     this.isExporting = true;
-            
-        //     try {
-        //         this.showNotification('Memproses export detail...', 'info');
-                
-        //         window.location.href = `/hasil/perhitungan/export/detail/${hasilId}/pdf`;
-                
-        //         setTimeout(() => {
-        //             this.isExporting = false;
-        //             this.showNotification('Export detail berhasil!', 'success');
-        //         }, 2000);
-                
-        //     } catch (error) {
-        //         console.error('Error exporting detail PDF:', error);
-        //         this.showNotification('Gagal export detail PDF: ' + error.message, 'error');
-        //         this.isExporting = false;
-        //     }
-        // },
 
         showNotification(type, title, message) {
             this.alertState = {

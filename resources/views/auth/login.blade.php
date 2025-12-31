@@ -115,9 +115,9 @@
                 </div>
             </form>
 
-            <div class="text-center text-sm text-gray-500 mt-6">
+            {{-- <div class="text-center text-sm text-gray-500 mt-6">
                 © {{ date('Y') }} RanggaPutra.
-            </div>
+            </div> --}}
         </div>
     </div>
 

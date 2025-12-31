@@ -20,6 +20,7 @@
             font-size: 9px;
             color: #333;
             line-height: 1.3;
+            background: #ffffff;
         }
         
         /* Header Section */
@@ -27,19 +28,20 @@
             text-align: center;
             margin-bottom: 15px;
             padding-bottom: 10px;
-            border-bottom: 3px solid #0066CC;
+            border-bottom: 2px solid #125d72;
         }
         
         .header-section .logo {
-            font-size: 24px;
+            font-size: 20px;
             font-weight: bold;
-            color: #0066CC;
+            color: #125d72;
             margin-bottom: 5px;
+            letter-spacing: 0.5px;
         }
         
         .header-section h1 {
             font-size: 16px;
-            color: #0066CC;
+            color: #14a2ba;
             margin: 5px 0;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -53,24 +55,26 @@
         
         .header-section .meta-info {
             font-size: 8px;
-            color: #999;
+            color: #777;
             margin-top: 5px;
+            font-style: italic;
         }
         
         /* Info Box */
         .info-box {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background: #e7f6f9;
             padding: 10px 15px;
             margin-bottom: 12px;
-            border-radius: 5px;
-            border-left: 4px solid #0066CC;
+            border-radius: 4px;
+            border: 1px solid #14a2ba;
         }
         
         .info-box h3 {
             font-size: 11px;
-            color: #0066CC;
+            color: #125d72;
             margin-bottom: 8px;
             text-transform: uppercase;
+            font-weight: bold;
         }
         
         .info-grid {
@@ -87,7 +91,7 @@
             width: 180px;
             padding: 3px 5px;
             font-weight: bold;
-            color: #555;
+            color: #125d72;
             font-size: 9px;
         }
         
@@ -111,50 +115,39 @@
             width: 25%;
             padding: 12px 10px;
             text-align: center;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 6px;
+            background: #ffffff;
+            border: 1px solid #d9d9d9;
         }
         
-        .stat-card.blue {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        
-        .stat-card.green {
-            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
-            color: #155724;
-        }
-        
-        .stat-card.red {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            color: #721c24;
-        }
-        
-        .stat-card.purple {
-            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-            color: #6f42c1;
+        .stat-card .stat-icon {
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: #125d72;
         }
         
         .stat-card .stat-value {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: bold;
             margin: 5px 0;
+            color: #125d72;
         }
         
         .stat-card .stat-label {
             font-size: 9px;
-            opacity: 0.9;
+            color: #666;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            font-weight: 500;
         }
         
         /* Table Section */
         .table-header {
-            background: #0066CC;
+            background: #125d72;
             color: white;
             padding: 8px 10px;
             margin-bottom: 8px;
-            border-radius: 5px;
+            border-radius: 4px;
             font-size: 11px;
             font-weight: bold;
             text-transform: uppercase;
@@ -168,7 +161,7 @@
         }
         
         table.data-table thead tr {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #125d72;
             color: white;
         }
         
@@ -178,21 +171,17 @@
             font-size: 8px;
             font-weight: bold;
             text-transform: uppercase;
-            border: 1px solid #5a67d8;
+            border: 1px solid #0e4a5a;
         }
         
         table.data-table td {
             padding: 6px 5px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #d9d9d9;
             vertical-align: middle;
         }
         
         table.data-table tbody tr:nth-child(even) {
             background: #f8fafc;
-        }
-        
-        table.data-table tbody tr:hover {
-            background: #edf2f7;
         }
         
         /* Rank Badge */
@@ -202,32 +191,30 @@
             height: 22px;
             line-height: 22px;
             text-align: center;
-            border-radius: 50%;
+            border-radius: 4px;
             font-weight: bold;
             font-size: 9px;
         }
         
         .rank-top1 {
-            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            background: #125d72;
             color: white;
-            box-shadow: 0 2px 4px rgba(255, 215, 0, 0.4);
         }
         
         .rank-top2 {
-            background: linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%);
+            background: #14a2ba;
             color: white;
-            box-shadow: 0 2px 4px rgba(192, 192, 192, 0.4);
         }
         
         .rank-top3 {
-            background: linear-gradient(135deg, #CD7F32 0%, #B87333 100%);
-            color: white;
-            box-shadow: 0 2px 4px rgba(205, 127, 50, 0.4);
+            background: #efe62f;
+            color: #333;
         }
         
         .rank-normal {
-            background: #e2e8f0;
-            color: #4a5568;
+            background: #e7f6f9;
+            color: #125d72;
+            border: 1px solid #14a2ba;
         }
         
         /* Status Badge */
@@ -242,13 +229,13 @@
         }
         
         .status-layak {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            background: #e7f6f9;
+            color: #125d72;
+            border: 1px solid #14a2ba;
         }
         
         .status-tidak-layak {
-            background: #f8d7da;
+            background: #f8f0f0;
             color: #721c24;
             border: 1px solid #f5c6cb;
         }
@@ -260,24 +247,23 @@
         
         .score-value {
             font-weight: bold;
-            color: #0066CC;
+            color: #125d72;
             font-size: 9px;
         }
         
         .score-bar {
             display: inline-block;
             width: 60px;
-            height: 6px;
-            background: #e2e8f0;
-            border-radius: 3px;
+            height: 4px;
+            background: #d9d9d9;
+            border-radius: 2px;
             overflow: hidden;
             margin-top: 2px;
         }
         
         .score-bar-fill {
             height: 100%;
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-            transition: width 0.3s;
+            background: linear-gradient(90deg, #125d72 0%, #14a2ba 100%);
         }
         
         /* Footer */
@@ -288,9 +274,9 @@
             right: 10mm;
             text-align: center;
             font-size: 7px;
-            color: #999;
+            color: #777;
             padding-top: 8px;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid #d9d9d9;
         }
         
         .footer-section p {
@@ -318,22 +304,22 @@
         
         /* Summary Box */
         .summary-box {
-            background: #fff3cd;
-            border: 1px solid #ffc107;
-            border-left: 4px solid #ff9800;
+            background: #e7f6f9;
+            border: 1px solid #14a2ba;
             padding: 10px;
             margin: 10px 0;
-            border-radius: 5px;
+            border-radius: 4px;
         }
         
         .summary-box h4 {
-            color: #856404;
+            color: #125d72;
             font-size: 10px;
             margin-bottom: 5px;
+            font-weight: bold;
         }
         
         .summary-box p {
-            color: #856404;
+            color: #333;
             font-size: 8px;
             line-height: 1.4;
         }
@@ -343,14 +329,15 @@
             margin: 10px 0;
             padding: 8px;
             background: #f8f9fa;
-            border-radius: 5px;
+            border-radius: 4px;
             font-size: 8px;
+            border: 1px solid #d9d9d9;
         }
         
         .legend-title {
             font-weight: bold;
             margin-bottom: 5px;
-            color: #495057;
+            color: #125d72;
         }
         
         .legend-item {
@@ -363,24 +350,61 @@
             display: inline-block;
             width: 12px;
             height: 12px;
-            border-radius: 3px;
+            border-radius: 2px;
             margin-right: 5px;
             vertical-align: middle;
+            border: 1px solid #ddd;
         }
         
-        /* Address truncate */
-        .truncate {
-            max-width: 150px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        /* Method Info */
+        .method-info {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e7f6f9;
+            border-radius: 4px;
+            border: 1px solid #14a2ba;
+        }
+        
+        .method-info strong {
+            font-size: 9px;
+            color: #125d72;
+        }
+        
+        .method-info p {
+            font-size: 8px;
+            color: #333;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+        
+        /* Additional Statistics */
+        .additional-stats {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+        }
+        
+        .additional-stats table {
+            width: 100%;
+            font-size: 8px;
+        }
+        
+        .additional-stats td {
+            padding: 5px;
+            color: #333;
+        }
+        
+        .additional-stats strong {
+            color: #125d72;
         }
     </style>
 </head>
 <body>
     {{-- Header --}}
     <div class="header-section">
-        <div class="logo">⚡ SISTEM SELEKSI PENERIMA BANTUAN</div>
+        <div class="logo">SISTEM SELEKSI PENERIMA BANTUAN</div>
         <h1>Laporan Hasil Perhitungan SMART Method</h1>
         <p class="subtitle">Seleksi Calon Penerima Bantuan Listrik</p>
         <p class="meta-info">
@@ -390,7 +414,7 @@
 
     {{-- Info Periode --}}
     <div class="info-box">
-        <h3>📋 Informasi Periode</h3>
+        <h3>Informasi Periode</h3>
         <div class="info-grid">
             <div class="info-row">
                 <div class="info-label">Nama Periode</div>
@@ -402,12 +426,11 @@
                     : {{ \Carbon\Carbon::parse($periode->tanggal_mulai)->locale('id')->isoFormat('D MMMM YYYY') }} 
                     s/d 
                     {{ \Carbon\Carbon::parse($periode->tanggal_selesai)->locale('id')->isoFormat('D MMMM YYYY') }}
-                    ({{ \Carbon\Carbon::parse($periode->tanggal_mulai)->diffInDays(\Carbon\Carbon::parse($periode->tanggal_selesai)) }} hari)
                 </div>
             </div>
             <div class="info-row">
                 <div class="info-label">Status Periode</div>
-                <div class="info-value">: <strong style="color: #28a745;">{{ strtoupper($periode->status ?? 'N/A') }}</strong></div>
+                <div class="info-value">: <strong style="color: #125d72;">{{ strtoupper($periode->status ?? 'N/A') }}</strong></div>
             </div>
             <div class="info-row">
                 <div class="info-label">Deskripsi</div>
@@ -418,19 +441,23 @@
 
     {{-- Statistics --}}
     <div class="stats-container">
-        <div class="stat-card blue">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
             <div class="stat-value">{{ $stats['total_kandidat'] ?? 0 }}</div>
             <div class="stat-label">Total Kandidat</div>
         </div>
-        <div class="stat-card green">
+        <div class="stat-card">
+            <div class="stat-icon">✓</div>
             <div class="stat-value">{{ $stats['layak'] ?? 0 }}</div>
             <div class="stat-label">Dinyatakan Layak</div>
         </div>
-        <div class="stat-card red">
+        <div class="stat-card">
+            <div class="stat-icon">✗</div>
             <div class="stat-value">{{ $stats['tidak_layak'] ?? 0 }}</div>
             <div class="stat-label">Tidak Layak</div>
         </div>
-        <div class="stat-card purple">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
             <div class="stat-value">{{ number_format($stats['rata_rata_skor'] ?? 0, 3) }}</div>
             <div class="stat-label">Skor Rata-rata</div>
         </div>
@@ -438,7 +465,7 @@
 
     {{-- Summary Box --}}
     <div class="summary-box">
-        <h4>📊 Ringkasan Hasil</h4>
+        <h4>Ringkasan Hasil</h4>
         <p>
             Dari total <strong>{{ $stats['total_kandidat'] ?? 0 }}</strong> kandidat yang mengikuti seleksi, 
             sebanyak <strong>{{ $stats['layak'] ?? 0 }}</strong> kandidat ({{ $stats['total_kandidat'] > 0 ? number_format(($stats['layak'] / $stats['total_kandidat']) * 100, 1) : 0 }}%) 
@@ -452,30 +479,30 @@
     <div class="legend">
         <div class="legend-title">Keterangan:</div>
         <div class="legend-item">
-            <span class="legend-color" style="background: linear-gradient(135deg, #FFD700, #FFA500);"></span>
-            Peringkat 1 (Emas)
+            <span class="legend-color" style="background: #125d72;"></span>
+            Peringkat 1
         </div>
         <div class="legend-item">
-            <span class="legend-color" style="background: linear-gradient(135deg, #C0C0C0, #A8A8A8);"></span>
-            Peringkat 2 (Perak)
+            <span class="legend-color" style="background: #14a2ba;"></span>
+            Peringkat 2
         </div>
         <div class="legend-item">
-            <span class="legend-color" style="background: linear-gradient(135deg, #CD7F32, #B87333);"></span>
-            Peringkat 3 (Perunggu)
+            <span class="legend-color" style="background: #efe62f;"></span>
+            Peringkat 3
         </div>
         <div class="legend-item">
-            <span class="legend-color" style="background: #d4edda;"></span>
+            <span class="legend-color" style="background: #e7f6f9; border: 1px solid #14a2ba;"></span>
             Status Layak
         </div>
         <div class="legend-item">
-            <span class="legend-color" style="background: #f8d7da;"></span>
+            <span class="legend-color" style="background: #f8f0f0;"></span>
             Status Tidak Layak
         </div>
     </div>
 
     {{-- Table Header --}}
     <div class="table-header">
-        📑 DAFTAR HASIL PERHITUNGAN SELEKSI
+        DAFTAR HASIL PERHITUNGAN SELEKSI
     </div>
 
     {{-- Data Table --}}
@@ -498,11 +525,11 @@
                 {{-- Rank --}}
                 <td style="text-align: center;">
                     @if($item->peringkat == 1)
-                        <span class="rank-badge rank-top1">🥇</span>
+                        <span class="rank-badge rank-top1">{{ $item->peringkat }}</span>
                     @elseif($item->peringkat == 2)
-                        <span class="rank-badge rank-top2">🥈</span>
+                        <span class="rank-badge rank-top2">{{ $item->peringkat }}</span>
                     @elseif($item->peringkat == 3)
-                        <span class="rank-badge rank-top3">🥉</span>
+                        <span class="rank-badge rank-top3">{{ $item->peringkat }}</span>
                     @else
                         <span class="rank-badge rank-normal">{{ $item->peringkat }}</span>
                     @endif
@@ -510,16 +537,16 @@
                 
                 {{-- Nama --}}
                 <td>
-                    <strong style="color: #2d3748;">{{ $item->calonPenerima->nama_kepala_keluarga ?? 'N/A' }}</strong>
+                    <strong style="color: #125d72;">{{ $item->calonPenerima->nama_kepala_keluarga ?? 'N/A' }}</strong>
                 </td>
                 
                 {{-- No KK --}}
-                <td style="font-family: 'Courier New', monospace; font-size: 8px;">
+                <td style="font-family: 'Courier New', monospace; font-size: 8px; color: #333;">
                     {{ $item->calonPenerima->no_kk ?? 'N/A' }}
                 </td>
                 
                 {{-- Alamat --}}
-                <td style="font-size: 7px; color: #4a5568;">
+                <td style="font-size: 7px; color: #555;">
                     {{ Str::limit($item->calonPenerima->alamat ?? 'N/A', 80) }}
                 </td>
                 
@@ -532,27 +559,27 @@
                 </td>
                 
                 {{-- Persentase --}}
-                <td style="text-align: center; font-weight: bold; color: #667eea;">
+                <td style="text-align: center; font-weight: bold; color: #125d72;">
                     {{ number_format(($item->skor_akhir_smart ?? 0) * 100, 2) }}%
                 </td>
                 
                 {{-- Status --}}
                 <td style="text-align: center;">
                     @if($item->status_rekomendasi === 'Layak')
-                        <span class="status-badge status-layak">✓ Layak</span>
+                        <span class="status-badge status-layak">LAYAK</span>
                     @else
-                        <span class="status-badge status-tidak-layak">✗ Tidak</span>
+                        <span class="status-badge status-tidak-layak">TIDAK</span>
                     @endif
                 </td>
                 
                 {{-- Tanggal --}}
-                <td style="text-align: center; font-size: 7px; color: #718096;">
+                <td style="text-align: center; font-size: 7px; color: #666;">
                     {{ \Carbon\Carbon::parse($item->created_at)->format('d/m/y') }}
                 </td>
             </tr>
             @empty
             <tr>
-                <td colspan="8" style="text-align: center; padding: 30px; color: #cbd5e0;">
+                <td colspan="8" style="text-align: center; padding: 30px; color: #999;">
                     <strong>Tidak ada data hasil perhitungan</strong>
                 </td>
             </tr>
@@ -562,19 +589,19 @@
 
     {{-- Additional Statistics --}}
     @if($hasilPerhitungan->count() > 0)
-    <div style="margin-top: 15px; padding: 10px; background: #f7fafc; border-radius: 5px; border: 1px solid #e2e8f0;">
-        <table style="width: 100%; font-size: 8px;">
+    <div class="additional-stats">
+        <table>
             <tr>
-                <td style="width: 25%; padding: 5px;">
+                <td style="width: 25%;">
                     <strong>Skor Tertinggi:</strong> {{ number_format($stats['skor_tertinggi'] ?? 0, 4) }}
                 </td>
-                <td style="width: 25%; padding: 5px;">
+                <td style="width: 25%;">
                     <strong>Skor Terendah:</strong> {{ number_format($stats['skor_terendah'] ?? 0, 4) }}
                 </td>
-                <td style="width: 25%; padding: 5px;">
+                <td style="width: 25%;">
                     <strong>Skor Rata-rata:</strong> {{ number_format($stats['rata_rata_skor'] ?? 0, 4) }}
                 </td>
-                <td style="width: 25%; padding: 5px;">
+                <td style="width: 25%;">
                     <strong>Persentase Layak:</strong> 
                     {{ $stats['total_kandidat'] > 0 ? number_format(($stats['layak'] / $stats['total_kandidat']) * 100, 1) : 0 }}%
                 </td>
@@ -584,9 +611,9 @@
     @endif
 
     {{-- Method Info --}}
-    <div style="margin-top: 15px; padding: 10px; background: #edf2f7; border-left: 4px solid #4299e1; border-radius: 5px;">
-        <strong style="font-size: 9px; color: #2c5282;">Metode SMART (Simple Multi-Attribute Rating Technique):</strong>
-        <p style="font-size: 8px; color: #4a5568; margin-top: 5px; line-height: 1.4;">
+    <div class="method-info">
+        <strong>Metode SMART (Simple Multi-Attribute Rating Technique):</strong>
+        <p>
             Hasil perhitungan ini menggunakan metode SMART dengan formula: <strong>Skor = Σ (Utility × Bobot Normalized)</strong>.
             Setiap kandidat dinilai berdasarkan kriteria yang telah ditentukan, dan skor akhir digunakan untuk menentukan 
             kelayakan penerimaan bantuan. Kandidat dengan skor lebih tinggi memiliki prioritas lebih tinggi.
@@ -602,74 +629,12 @@
         <p>
             © {{ date('Y') }} Sistem Seleksi Penerima Bantuan - Laporan digenerate secara otomatis
         </p>
-        <p style="font-style: italic; color: #a0aec0;">
+        <p style="font-style: italic; color: #777;">
             Untuk informasi lebih lanjut, hubungi administrator sistem
         </p>
     </div>
 
     {{-- Page Number --}}
     <div class="page-number"></div>
-</body>
-</html> Layak</p>
-        </div>
-        <div class="stat-box">
-            <h3 style="color: #6f42c1;">{{ number_format($stats['rata_rata_skor'] ?? 0, 2) }}</h3>
-            <p>Skor Rata-rata</p>
-        </div>
-    </div>
-
-    {{-- Data Table --}}
-    <table class="data-table">
-        <thead>
-            <tr>
-                <th style="width: 8%; text-align: center;">PERINGKAT</th>
-                <th style="width: 22%;">NAMA KEPALA KELUARGA</th>
-                <th style="width: 15%;">NO. KK</th>
-                <th style="width: 30%;">ALAMAT</th>
-                <th style="width: 10%; text-align: center;">SKOR</th>
-                <th style="width: 15%; text-align: center;">STATUS</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($hasilPerhitungan as $item)
-            <tr>
-                <td style="text-align: center;">
-                    @if($item->peringkat <= 3)
-                        <span class="rank-badge rank-top3">{{ $item->peringkat }}</span>
-                    @else
-                        <span class="rank-badge rank-normal">{{ $item->peringkat }}</span>
-                    @endif
-                </td>
-                <td>
-                    <strong>{{ $item->calonPenerima->nama_kepala_keluarga ?? 'N/A' }}</strong>
-                </td>
-                <td style="font-family: 'Courier New', monospace;">{{ $item->calonPenerima->no_kk ?? 'N/A' }}</td>
-                <td style="font-size: 9px;">{{ $item->calonPenerima->alamat ?? 'N/A' }}</td>
-                <td style="text-align: center;">
-                    <strong>{{ number_format($item->skor_akhir_smart ?? 0, 3) }}</strong>
-                </td>
-                <td style="text-align: center;">
-                    @if($item->status_rekomendasi === 'Layak')
-                        <span class="status-badge status-layak">✓ LAYAK</span>
-                    @else
-                        <span class="status-badge status-tidak-layak">✗ TIDAK LAYAK</span>
-                    @endif
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="6" style="text-align: center; padding: 20px; color: #999;">
-                    Tidak ada data hasil perhitungan
-                </td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
-
-    {{-- Footer --}}
-    <div class="footer">
-        <p>Laporan ini digenerate secara otomatis oleh Sistem Seleksi Calon Penerima Bantuan</p>
-        <p>© {{ date('Y') }} - Confidential Document</p>
-    </div>
 </body>
 </html>

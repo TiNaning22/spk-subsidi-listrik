@@ -212,20 +212,20 @@ class HasilPerhitunganController extends Controller
     }
 
     /**
-     * Export hasil perhitungan
+     * Check apakah ada data untuk export
      */
-    public function exportExcel(Request $request)
+    public function checkData(Request $request)
     {
         try {
             $periodeAktif = $this->periodeService->getPeriodeAktif();
 
             if (!$periodeAktif) {
-                return redirect()->back()
-                    ->with('error', 'Tidak ada periode aktif untuk di-export');
+                return response()->json([
+                    'has_data' => false,
+                    'message' => 'Tidak ada periode aktif. Silakan aktifkan periode terlebih dahulu.'
+                ]);
             }
 
-            // Ambil data hasil perhitungan
-            // $hasilPerhitungan = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
             $data = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
             $hasilPerhitungan = $data['hasil'];
 
@@ -235,8 +235,46 @@ class HasilPerhitunganController extends Controller
             }
 
             if ($hasilPerhitungan->isEmpty()) {
-                return redirect()->back()
-                    ->with('warning', 'Tidak ada data untuk di-export');
+                return response()->json([
+                    'has_data' => false,
+                    'message' => 'Tidak ada data hasil perhitungan untuk periode ini. Silakan lakukan perhitungan terlebih dahulu.'
+                ]);
+            }
+
+            return response()->json([
+                'has_data' => true,
+                'total_data' => $hasilPerhitungan->count()
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error checking data: ' . $e->getMessage());
+            
+            return response()->json([
+                'has_data' => false,
+                'message' => 'Terjadi kesalahan saat memeriksa data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function exportExcel(Request $request)
+    {
+        try {
+            $periodeAktif = $this->periodeService->getPeriodeAktif();
+
+            if (!$periodeAktif) {
+                return back()->with('error', 'Tidak ada periode aktif. Silakan aktifkan periode terlebih dahulu.');
+            }
+
+            $data = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
+            $hasilPerhitungan = $data['hasil'];
+
+            // Convert to collection if array
+            if (is_array($hasilPerhitungan)) {
+                $hasilPerhitungan = collect($hasilPerhitungan);
+            }
+
+            if ($hasilPerhitungan->isEmpty()) {
+                return back()->with('warning', 'Tidak ada data hasil perhitungan untuk periode ini. Silakan lakukan perhitungan terlebih dahulu.');
             }
 
             // Generate filename
@@ -255,79 +293,7 @@ class HasilPerhitunganController extends Controller
                 'trace' => $e->getTraceAsString()
             ]);
 
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan saat export Excel: ' . $e->getMessage());
-        }
-    }
-
-    public function exportCsv(Request $request)
-    {
-        try {
-            $periodeAktif = $this->periodeService->getPeriodeAktif();
-
-            if (!$periodeAktif) {
-                return redirect()->back()
-                    ->with('error', 'Tidak ada periode aktif untuk di-export');
-            }
-
-            $hasilPerhitungan = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
-
-            if ($hasilPerhitungan->isEmpty()) {
-                return redirect()->back()
-                    ->with('warning', 'Tidak ada data untuk di-export');
-            }
-
-            // Generate filename
-            $filename = 'Hasil_Perhitungan_' . 
-                        str_replace(' ', '_', $periodeAktif->nama_periode) . '_' . 
-                        date('YmdHis') . '.csv';
-
-            // Set headers untuk download CSV
-            $headers = [
-                'Content-Type' => 'text/csv',
-                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-            ];
-
-            // Callback untuk generate CSV
-            $callback = function() use ($hasilPerhitungan) {
-                $file = fopen('php://output', 'w');
-
-                // Header CSV
-                fputcsv($file, [
-                    'Peringkat',
-                    'Nama Kepala Keluarga',
-                    'No. KK',
-                    'Alamat',
-                    'Skor Akhir',
-                    'Status Rekomendasi',
-                    'Tanggal Perhitungan'
-                ]);
-
-                // Data rows
-                foreach ($hasilPerhitungan as $item) {
-                    fputcsv($file, [
-                        $item->peringkat,
-                        $item->calonPenerima->nama_kepala_keluarga ?? 'N/A',
-                        $item->calonPenerima->no_kk ?? 'N/A',
-                        $item->calonPenerima->alamat ?? 'N/A',
-                        number_format($item->skor_akhir_smart, 3),
-                        $item->status_rekomendasi,
-                        \Carbon\Carbon::parse($item->created_at)->format('d/m/Y H:i')
-                    ]);
-                }
-
-                fclose($file);
-            };
-
-            return response()->stream($callback, 200, $headers);
-
-        } catch (\Exception $e) {
-            Log::error('Error exporting CSV: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
-            ]);
-
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan saat export CSV: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat export Excel: ' . $e->getMessage());
         }
     }
 
@@ -337,18 +303,19 @@ class HasilPerhitunganController extends Controller
             $periodeAktif = $this->periodeService->getPeriodeAktif();
 
             if (!$periodeAktif) {
-                return redirect()->back()
-                    ->with('error', 'Tidak ada periode aktif untuk di-export');
+                return back()->with('error', 'Tidak ada periode aktif. Silakan aktifkan periode terlebih dahulu.');
             }
 
-            // Ambil data hasil perhitungan
-            // $hasilPerhitungan = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
             $data = $this->smartService->getHasilPerhitungan($periodeAktif->id, false);
             $hasilPerhitungan = $data['hasil'];
 
+            // Convert to collection if array
+            if (is_array($hasilPerhitungan)) {
+                $hasilPerhitungan = collect($hasilPerhitungan);
+            }
+
             if ($hasilPerhitungan->isEmpty()) {
-                return redirect()->back()
-                    ->with('warning', 'Tidak ada data untuk di-export');
+                return back()->with('warning', 'Tidak ada data hasil perhitungan untuk periode ini. Silakan lakukan perhitungan terlebih dahulu.');
             }
 
             // Hitung statistik
@@ -382,8 +349,7 @@ class HasilPerhitunganController extends Controller
                 'trace' => $e->getTraceAsString()
             ]);
 
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan saat export PDF: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat export PDF: ' . $e->getMessage());
         }
     }
 

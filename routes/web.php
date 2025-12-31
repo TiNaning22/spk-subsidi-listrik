@@ -72,17 +72,18 @@ Route::prefix('parameter')->name('admin.')->group(function () {
     Route::post('/update-urutan', [ParameterNilaiController::class, 'updateUrutan'])->name('update-urutan');
 });
 
-Route::get('/user', function () {
-    return view('dashboard.admin.user');
-})->name('admin.user');
-Route::get('/tambah-user', function () {
-    return view('dashboard.admin.create.tambah-user');
-})->name('admin.tambah-user');
+// Route::get('/user', function () {
+//     return view('dashboard.admin.user');
+// })->name('admin.user');
+// Route::get('/tambah-user', function () {
+//     return view('dashboard.admin.create.tambah-user');
+// })->name('admin.tambah-user');
 
 Route::post('/user', [AuthController::class, 'register'])->name('register.user');
 
 Route::name('admin.')->group(function () {
     Route::get('user', [AuthController::class, 'index'])->name('user');
+    Route::get('/tambah-user', [AuthController::class, 'showRegisterForm'])->name('tambah-user');
     Route::get('/profile', [AuthController::class, 'editProfile'])->name('profile.edit');
     Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
 });
@@ -133,8 +134,8 @@ Route::prefix('hasil')->name('hasil.')->group(function () {
     Route::post('/recalculate-normalization', [HasilPerhitunganController::class, 'recalculateNormalization'])->name('recalculate');
     Route::get('/perhitungan/export', [HasilPerhitunganController::class, 'export'])->name('export');
     Route::get('perhitugnan/export/excel', [HasilPerhitunganController::class, 'exportExcel'])->name('perhitungan.export.excel');
-    Route::get('/export/pdf', [HasilPerhitunganController::class, 'exportPdf'])
-    ->name('perhitungan.export.pdf');
+    Route::get('/export/pdf', [HasilPerhitunganController::class, 'exportPdf'])->name('perhitungan.export.pdf');
+    Route::get('/hasil-perhitungan/check-data', [HasilPerhitunganController::class, 'checkData'])->name('perhitungan.check.data');
 });
 
 Route::name('admin.')->group(function () {

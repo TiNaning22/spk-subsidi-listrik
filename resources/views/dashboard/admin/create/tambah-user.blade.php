@@ -32,52 +32,6 @@
 
     {{-- Form Card --}}
     <div class="bg-white rounded-lg shadow-md p-8">
-    
-        {{-- Divider --}}
-        <div class="border-t border-gray-200 pt-6">
-            <h3 class="text-lg font-semibold text-gray-800 mb-4">Informasi & Panduan</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {{-- Info Box --}}
-                <div class="bg-pln-softblue rounded-lg p-4">
-                    <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-pln-lightblue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                        </svg>
-                        Hak Akses Role
-                    </h4>
-                    <ul class="space-y-2 text-sm text-gray-700">
-                        <li class="flex items-start gap-2">
-                            <span class="text-pln-lightblue font-bold">•</span>
-                            <span><strong>Admin:</strong> Akses penuh ke semua fitur sistem</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-pln-lightblue font-bold">•</span>
-                            <span><strong>Surveyor:</strong> Hanya dapat menginput data survey dan melihat laporan</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-pln-lightblue font-bold">•</span>
-                            <span>Pastikan role sesuai dengan tugas pengguna</span>
-                        </li>
-                    </ul>
-                </div>
-
-                {{-- Example Box --}}
-                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
-                    <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-green-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                        Contoh Pengisian
-                    </h4>
-                    <div class="space-y-2 text-xs text-gray-700">
-                        <p><span class="font-semibold">Admin:</span> manager.area@pln.co.id</p>
-                        <p><span class="font-semibold">Surveyor:</span> surveyor.jakarta@pln.co.id</p>
-                        <p><span class="font-semibold">Status:</span> Aktif untuk pengguna baru</p>
-                        <p><span class="font-semibold">Password:</span> Auto-generated & secure</p>
-                    </div>
-                </div>
-            </div>
-        </div>
 
         <form method="POST" action="{{ route('register.user') }}" class="space-y-6">
             @csrf
